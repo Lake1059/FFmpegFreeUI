@@ -394,7 +394,7 @@ Partial Class Form_v6_起始页面
         ModernPanel4.Location = New Point(15, 130)
         ModernPanel4.Name = "ModernPanel4"
         ModernPanel4.OverlayColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
-        ModernPanel4.Padding = New Padding(15)
+        ModernPanel4.Padding = New Padding(15, 15, 15, 9)
         ModernPanel4.Size = New Size(300, 500)
         ModernPanel4.TabIndex = 2
         '
@@ -404,9 +404,9 @@ Partial Class Form_v6_起始页面
         MP_链接和文档列表.BackColor1 = Color.Transparent
         MP_链接和文档列表.BorderRadius = 0
         MP_链接和文档列表.BorderSize = 0
-        MP_链接和文档列表.Controls.Add(MB_FFmpegFull下载)
         MP_链接和文档列表.Controls.Add(MB_ARXChem)
         MP_链接和文档列表.Controls.Add(MB_终末诗)
+        MP_链接和文档列表.Controls.Add(MB_FFmpegFull下载)
         MP_链接和文档列表.Controls.Add(MB_FFmpegFull)
         MP_链接和文档列表.Controls.Add(MB_爱发电)
         MP_链接和文档列表.Controls.Add(MB_哔哩哔哩)
@@ -414,10 +414,10 @@ Partial Class Form_v6_起始页面
         MP_链接和文档列表.Controls.Add(MB_GitHub)
         MP_链接和文档列表.Controls.Add(MB_AI提示)
         MP_链接和文档列表.Dock = DockStyle.Fill
-        MP_链接和文档列表.Location = New Point(20, 51)
+        MP_链接和文档列表.Location = New Point(20, 46)
         MP_链接和文档列表.Name = "MP_链接和文档列表"
         MP_链接和文档列表.ScrollBarMode = LakeUI.ModernPanel.ScrollMode.Vertical
-        MP_链接和文档列表.Size = New Size(260, 379)
+        MP_链接和文档列表.Size = New Size(260, 390)
         MP_链接和文档列表.TabIndex = 1
         '
         ' MB_FFmpegFull下载
@@ -428,14 +428,14 @@ Partial Class Form_v6_起始页面
         MB_FFmpegFull下载.Dock = DockStyle.Top
         MB_FFmpegFull下载.ForeColor = Color.CornflowerBlue
         MB_FFmpegFull下载.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_FFmpegFull下载.Location = New Point(0, 340)
+        MB_FFmpegFull下载.Location = New Point(0, 255)
         MB_FFmpegFull下载.Margin = New Padding(2)
         MB_FFmpegFull下载.Name = "MB_FFmpegFull下载"
         MB_FFmpegFull下载.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_FFmpegFull下载.Size = New Size(260, 50)
+        MB_FFmpegFull下载.Size = New Size(260, 45)
         MB_FFmpegFull下载.SubText = "覆盖绝大部分的日用需求"
         MB_FFmpegFull下载.SubTextForeColor = Color.DarkGray
-        MB_FFmpegFull下载.TabIndex = 17
+        MB_FFmpegFull下载.TabIndex = 16
         MB_FFmpegFull下载.Text = "FFmpeg完整版(? 下载链接"
         MB_FFmpegFull下载.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
         '
@@ -447,11 +447,11 @@ Partial Class Form_v6_起始页面
         MB_FFmpegFull.Dock = DockStyle.Top
         MB_FFmpegFull.ForeColor = Color.CornflowerBlue
         MB_FFmpegFull.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_FFmpegFull.Location = New Point(0, 230)
+        MB_FFmpegFull.Location = New Point(0, 210)
         MB_FFmpegFull.Margin = New Padding(2)
         MB_FFmpegFull.Name = "MB_FFmpegFull"
         MB_FFmpegFull.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_FFmpegFull.Size = New Size(260, 50)
+        MB_FFmpegFull.Size = New Size(260, 45)
         MB_FFmpegFull.SubText = "包含有版权或许可限制的编码器"
         MB_FFmpegFull.SubTextForeColor = Color.DarkGray
         MB_FFmpegFull.TabIndex = 15
@@ -465,7 +465,7 @@ Partial Class Form_v6_起始页面
         MB_LakeUI.BorderSize = 0
         MB_LakeUI.Dock = DockStyle.Bottom
         MB_LakeUI.HoverBackColor1 = Color.FromArgb(CByte(30), CByte(220), CByte(220), CByte(220))
-        MB_LakeUI.Location = New Point(20, 430)
+        MB_LakeUI.Location = New Point(20, 436)
         MB_LakeUI.Margin = New Padding(2)
         MB_LakeUI.Name = "MB_LakeUI"
         MB_LakeUI.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -484,13 +484,13 @@ Partial Class Form_v6_起始页面
         MB_终末诗.Dock = DockStyle.Top
         MB_终末诗.ForeColor = Color.YellowGreen
         MB_终末诗.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_终末诗.Location = New Point(0, 280)
+        MB_终末诗.Location = New Point(0, 300)
         MB_终末诗.Margin = New Padding(2)
         MB_终末诗.Name = "MB_终末诗"
         MB_终末诗.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MB_终末诗.Size = New Size(260, 30)
         MB_终末诗.SubTextForeColor = Color.DarkGray
-        MB_终末诗.TabIndex = 12
+        MB_终末诗.TabIndex = 17
         MB_终末诗.Text = "知乎 终末诗的教程"
         MB_终末诗.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
         '
@@ -502,11 +502,11 @@ Partial Class Form_v6_起始页面
         MB_爱发电.Dock = DockStyle.Top
         MB_爱发电.ForeColor = Color.MediumPurple
         MB_爱发电.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_爱发电.Location = New Point(0, 180)
+        MB_爱发电.Location = New Point(0, 165)
         MB_爱发电.Margin = New Padding(2)
         MB_爱发电.Name = "MB_爱发电"
         MB_爱发电.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_爱发电.Size = New Size(260, 50)
+        MB_爱发电.Size = New Size(260, 45)
         MB_爱发电.SubText = "购买 SP 支持者包请前往电铺页面"
         MB_爱发电.SubTextForeColor = Color.DarkGray
         MB_爱发电.TabIndex = 7
@@ -521,11 +521,11 @@ Partial Class Form_v6_起始页面
         MB_哔哩哔哩.Dock = DockStyle.Top
         MB_哔哩哔哩.ForeColor = Color.FromArgb(CByte(237), CByte(114), CByte(153))
         MB_哔哩哔哩.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_哔哩哔哩.Location = New Point(0, 130)
+        MB_哔哩哔哩.Location = New Point(0, 120)
         MB_哔哩哔哩.Margin = New Padding(2)
         MB_哔哩哔哩.Name = "MB_哔哩哔哩"
         MB_哔哩哔哩.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_哔哩哔哩.Size = New Size(260, 50)
+        MB_哔哩哔哩.Size = New Size(260, 45)
         MB_哔哩哔哩.SubText = "唯一动态发布地，无其他任何流媒体账号"
         MB_哔哩哔哩.SubTextForeColor = Color.DarkGray
         MB_哔哩哔哩.TabIndex = 6
@@ -540,11 +540,11 @@ Partial Class Form_v6_起始页面
         MB_官网.Dock = DockStyle.Top
         MB_官网.ForeColor = Color.CornflowerBlue
         MB_官网.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_官网.Location = New Point(0, 80)
+        MB_官网.Location = New Point(0, 75)
         MB_官网.Margin = New Padding(2)
         MB_官网.Name = "MB_官网"
         MB_官网.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_官网.Size = New Size(260, 50)
+        MB_官网.Size = New Size(260, 45)
         MB_官网.SubText = "此为长域名，短域名将于 2028 年废弃"
         MB_官网.SubTextForeColor = Color.DarkGray
         MB_官网.TabIndex = 9
@@ -559,7 +559,7 @@ Partial Class Form_v6_起始页面
         MB_GitHub.Dock = DockStyle.Top
         MB_GitHub.ForeColor = Color.YellowGreen
         MB_GitHub.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_GitHub.Location = New Point(0, 50)
+        MB_GitHub.Location = New Point(0, 45)
         MB_GitHub.Margin = New Padding(2)
         MB_GitHub.Name = "MB_GitHub"
         MB_GitHub.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -581,7 +581,7 @@ Partial Class Form_v6_起始页面
         MB_AI提示.Margin = New Padding(2)
         MB_AI提示.Name = "MB_AI提示"
         MB_AI提示.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_AI提示.Size = New Size(260, 50)
+        MB_AI提示.Size = New Size(260, 45)
         MB_AI提示.SubText = "群内提问默认某包的回答全错，不容异议"
         MB_AI提示.SubTextForeColor = Color.DarkGray
         MB_AI提示.TabIndex = 4
@@ -597,8 +597,8 @@ Partial Class Form_v6_起始页面
         HtmlColorLabel3.Location = New Point(20, 20)
         HtmlColorLabel3.Margin = New Padding(2)
         HtmlColorLabel3.Name = "HtmlColorLabel3"
-        HtmlColorLabel3.Padding = New Padding(0, 0, 0, 10)
-        HtmlColorLabel3.Size = New Size(260, 31)
+        HtmlColorLabel3.Padding = New Padding(0, 0, 0, 5)
+        HtmlColorLabel3.Size = New Size(260, 26)
         HtmlColorLabel3.TabIndex = 0
         HtmlColorLabel3.Text = "链接和文档"
         HtmlColorLabel3.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -620,13 +620,13 @@ Partial Class Form_v6_起始页面
         MB_ARXChem.Dock = DockStyle.Top
         MB_ARXChem.ForeColor = Color.YellowGreen
         MB_ARXChem.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_ARXChem.Location = New Point(0, 310)
+        MB_ARXChem.Location = New Point(0, 330)
         MB_ARXChem.Margin = New Padding(2)
         MB_ARXChem.Name = "MB_ARXChem"
         MB_ARXChem.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MB_ARXChem.Size = New Size(260, 30)
         MB_ARXChem.SubTextForeColor = Color.DarkGray
-        MB_ARXChem.TabIndex = 16
+        MB_ARXChem.TabIndex = 18
         MB_ARXChem.Text = "ARXChem 的博客教程"
         MB_ARXChem.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
         ' 
