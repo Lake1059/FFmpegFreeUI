@@ -89,7 +89,7 @@ Public Class 音频编码器数据库_v6
     Private Shared Function 是质量参数下拉框参数(参数 As 音频编码器参数数据) As Boolean
         If 参数 Is Nothing Then Return False
         Select Case If(参数.参数名, "").Trim()
-            Case "-aac_at_mode", "-aac_at_quality", "-aac_nmr_speed", "-abr"
+            Case "-aac_at_mode", "-aac_at_quality", "-aac_nmr_speed", "-aac_rc", "-abr"
                 Return True
         End Select
         Return False
@@ -101,26 +101,26 @@ Public Class 音频编码器数据库_v6
         加入编码器(基础("audio.disable", "禁用", "-an", "不输出音频流。",
             是否禁用:=True))
 
-        加入编码器(基础("aac.native", "AAC", "aac", "FFmpeg 原生 AAC；如果正在使用自编译版本或未来新版本，可能默认就是 NMR 算法。",
+        加入编码器(基础("aac.native", "AAC", "aac", "FFmpeg 原生 AAC；包含 NMR 的新版构建默认使用 NMR，可用 -aac_coder 切换算法。",
             质量参数:=参数列表(参数("-q:a", "可变质量：0.1~2.0 常用；越高越清晰、体积越大"), 参数("-b:a", "目标码率：如 128k/192k/320k")),
-            特殊参数:=参数列表(参数("-aac_coder", "nmr/twoloop/fast", "编码算法：nmr=默认，twoloop=旧版质量优先，fast=旧版速度优先"), 参数("-aac_nmr_speed", "0~4", "NMR 搜索速度：0=最慢且质量最高，4=最快"), 参数("-aac_ms", "auto/0/1", "M/S 立体声：auto=自动，0=关闭，1=强制"), 参数("-aac_is", "auto/0/1", "强度立体声：auto=自动"), 参数("-aac_pns", "0/1", "感知噪声替代，低码率时可能有益"), 参数("-aac_tns", "0/1", "时域噪声整形"), 参数("-aac_pce", "0/1", "写入 PCE 声道配置"), 参数("-aac_allow_71wide", "0/1", "允许 7.1(wide) 声道布局不使用 PCE")),
+            特殊参数:=参数列表(参数("-aac_coder", "nmr/twoloop/fast", "编码算法：nmr=默认，twoloop=旧版质量优先，fast=旧版速度优先"), 参数("-aac_nmr_speed", "0~4", "NMR 搜索速度：0=最慢且质量最高，4=最快"), 参数("-aac_rc", "cbr/abr", "仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a"), 参数("-aac_ms", "auto/0/1", "M/S 立体声：auto=自动，0=关闭，1=强制"), 参数("-aac_is", "0/1", "强度立体声，默认 1"), 参数("-aac_pns", "0/1", "感知噪声替代，低码率时可能有益"), 参数("-aac_tns", "0/1", "时域噪声整形"), 参数("-aac_pce", "0/1", "写入 PCE 声道配置"), 参数("-aac_allow_71wide", "0/1", "允许 7.1(wide) 声道布局不使用 PCE")),
             支持说明:="输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。"))
 
-        加入编码器(基础("aac.nmr", "NMR AAC", "aac", "原生 AAC 的 NMR 模式，不是独立编码器，要使用此算法需要更新到 FFmpeg 9.0。",
+        加入编码器(基础("aac.nmr", "NMR AAC", "aac", "FFmpeg 原生 AAC，显式选择 NMR 模式；需要支持 -aac_coder nmr 的 FFmpeg。",
             默认附加参数:=参数列表(参数("-aac_coder", "nmr", "固定使用 NMR", 默认值:="nmr")),
             质量参数:=参数列表(参数("-q:a", "可变质量：0.1~2.0 常用；越高越清晰、体积越大"), 参数("-b:a", "目标码率：如 96k/128k/192k/320k")),
-            特殊参数:=参数列表(参数("-aac_nmr_speed", "0~4", "NMR 搜索速度：0=最慢且质量最高，4=最快"), 参数("-aac_ms", "auto/0/1", "M/S 立体声：auto=自动，0=关闭，1=强制"), 参数("-aac_is", "auto/0/1", "强度立体声：auto=自动"), 参数("-aac_pns", "0/1", "感知噪声替代，低码率时可能有益"), 参数("-aac_tns", "0/1", "时域噪声整形"), 参数("-aac_pce", "0/1", "写入 PCE 声道配置"), 参数("-aac_allow_71wide", "0/1", "允许 7.1(wide) 声道布局不使用 PCE")),
+            特殊参数:=参数列表(参数("-aac_nmr_speed", "0~4", "NMR 搜索速度：0=最慢且质量最高，4=最快"), 参数("-aac_rc", "cbr/abr", "仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a"), 参数("-aac_ms", "auto/0/1", "M/S 立体声：auto=自动，0=关闭，1=强制"), 参数("-aac_is", "0/1", "强度立体声，默认 1"), 参数("-aac_pns", "0/1", "感知噪声替代，低码率时可能有益"), 参数("-aac_tns", "0/1", "时域噪声整形"), 参数("-aac_pce", "0/1", "写入 PCE 声道配置"), 参数("-aac_allow_71wide", "0/1", "允许 7.1(wide) 声道布局不使用 PCE")),
             支持说明:="输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。",
             旧版命令文本:="nmraac|aac -aac_coder nmr|aac -aac_coder:a nmr"))
 
         加入编码器(基础("aac.fdk", "FDK AAC", "libfdk_aac", "Fraunhofer FDK AAC；需要含 libfdk_aac 的 FFmpeg。",
             质量参数:=参数列表(参数("-vbr", "质量模式：0=关闭；1~5，越高越清晰、体积越大"), 参数("-b:a", "目标码率：如 64k/96k/128k/192k")),
             特殊参数:=参数列表(参数("-afterburner", "0/1", "质量后处理，默认 1"), 参数("-signaling", "default/implicit/explicit_sbr/explicit_hierarchical", "SBR/PS 信令：default=自动，implicit=兼容，explicit_sbr=显式 SBR，explicit_hierarchical=分层"), 参数("-latm", "0/1", "输出 LATM/LOAS"), 参数("-frame_length", "-1/1024", "AAC 帧长：-1=自动")),
-            支持说明:="输入：s16；采样率：8~96 kHz；声道：mono 至 7.1 等布局。"))
+            支持说明:="输入：s16；采样率：8~96 kHz；声道布局包括 mono、stereo、5.1、7.1、7.1(wide) 和 5.1.2(back)。"))
 
         加入编码器(基础("aac.fdk.xhe", "FDK xHE-AAC", "libfdk_xhe_aac", "Fraunhofer FDK xHE-AAC；需要含 libfdk_xhe_aac 的 FFmpeg。",
             质量参数:=参数列表(参数("-vbr", "VBR 模式：-1=默认；0~6"), 参数("-b:a", "目标码率：如 32k/64k/96k/128k")),
-            特殊参数:=参数列表(参数("-live_loudness_level", "-31~-10 LUFS", "实时编码目标响度，默认 -24 LUFS"), 参数("-rap_interval", "时长，如 1s/2s", "随机访问点间隔，默认 -0.000001 秒"), 参数("-stream_id", "-1/0~65535", "同一自适应集内的流唯一 ID，默认 -1")),
+            特殊参数:=参数列表(参数("-live_loudness_level", "-31~-10 LUFS", "实时编码目标响度；未设置时实时编码使用 -24 LUFS"), 参数("-rap_interval", "时长，如 1s/2s", "随机访问点间隔，默认 -0.000001 秒"), 参数("-stream_id", "-1/0~65535", "同一自适应集内的流唯一 ID，默认 -1")),
             支持说明:="输入：flt；采样率：44.1/48 kHz；声道：mono/stereo。"))
 
         加入编码器(基础("aac.fdk.he", "FDK AAC HE", "libfdk_aac", "HE-AAC，适合低码率 mono/stereo。",
@@ -138,9 +138,9 @@ Public Class 音频编码器数据库_v6
             旧版命令文本:="libfdk_aac -profile:a aac_he_v2"))
 
         加入编码器(基础("aac.audiotoolbox", "AudioToolbox AAC", "aac_at", "Apple AudioToolbox AAC 编码器。",
-            质量参数:=参数列表(参数("-q:a", "可变质量：配合 -aac_at_mode auto/vbr；范围由 AudioToolbox 决定"), 参数("-b:a", "目标码率：如 128k/192k/256k")),
+            质量参数:=参数列表(参数("-q:a", "可变质量：配合 -aac_at_mode auto/vbr；0=最高，14=最低"), 参数("-b:a", "目标码率：如 128k/192k/256k")),
             特殊参数:=AudioToolbox参数(),
-            支持说明:="输入：s16/u8；声道：mono 至 7.1 等布局。"))
+            支持说明:="输入：s16/u8；声道布局包括 mono、stereo、5.1(side) 和 7.1(wide)。"))
 
         加入编码器(基础("aac.mediafoundation", "Media Foundation AAC", "aac_mf", "Windows Media Foundation AAC 编码器。",
             质量参数:=参数列表(参数("-b:a", "目标码率：如 128k/192k/256k")),
@@ -167,7 +167,7 @@ Public Class 音频编码器数据库_v6
 
         加入编码器(基础("alac.native", "ALAC", "alac", "Apple 无损音频，适合苹果设备。",
             特殊参数:=参数列表(参数("-min_prediction_order", "1~30", "最小预测阶数；越高搜索越充分"), 参数("-max_prediction_order", "1~30", "最大预测阶数；越高搜索越充分")),
-            支持说明:="输入：s16p/s32p；声道：mono 至 7.1。"))
+            支持说明:="输入：s16p/s32p；声道布局包括 mono、stereo、5.1、6.1(back) 和 7.1(wide)。"))
 
         加入编码器(基础("alac.audiotoolbox", "AudioToolbox ALAC", "alac_at", "Apple AudioToolbox ALAC 无损编码器。",
             特殊参数:=AudioToolbox参数(),
@@ -181,6 +181,11 @@ Public Class 音频编码器数据库_v6
             支持说明:="输入：s32。"))
         加入编码器(基础("pcm.s64le", "WAV 64bit", "pcm_s64le", "未压缩 64-bit PCM，体积很大，仅适合特殊流程。",
             支持说明:="输入：s64。"))
+
+        加入编码器(基础("pcm.f32le", "WAV 32bit Float", "pcm_f32le", "未压缩 32 位浮点 PCM WAV，常用于音频处理中间文件。",
+            支持说明:="输入：flt。"))
+        加入编码器(基础("pcm.f64le", "WAV 64bit Float", "pcm_f64le", "未压缩 64 位浮点 PCM WAV。",
+            支持说明:="输入：dbl。"))
 
         加入编码器(基础("pcm.alaw.audiotoolbox", "AudioToolbox PCM A-law", "pcm_alaw_at", "AudioToolbox G.711 A-law，固定 8-bit 对数量化 PCM。",
             特殊参数:=AudioToolbox参数(),
@@ -207,11 +212,21 @@ Public Class 音频编码器数据库_v6
         加入编码器(基础("dts.dca", "DTS Coherent Acoustics", "dca", "DTS 编码器；实验性实现，必要时加 -strict -2。",
             质量参数:=参数列表(参数("-b:a", "固定码率：常用 768k~1536k")),
             特殊参数:=参数列表(参数("-dca_adpcm", "0/1", "ADPCM 模式，仅特殊兼容场景使用"), 参数("-strict", "-2", "允许实验性编码器")),
-            支持说明:="输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad、5.0、5.1。"))
+            支持说明:="输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad(side)、5.0(side)、5.1(side)。"))
 
         加入编码器(基础("truehd.native", "TrueHD", "truehd", "Dolby TrueHD 无损编码器；实验性实现，必要时加 -strict -2。",
-            特殊参数:=参数列表(参数("-max_interval", "8~128", "新 header 最大间隔帧数；越大 header 越少"), 参数("-lpc_type", "levinson/cholesky", "LPC 算法；cholesky 搜索更充分"), 参数("-prediction_order", "0~4", "预测阶数；越高搜索越充分"), 参数("-strict", "-2", "允许实验性编码器")),
+            特殊参数:=参数列表(参数("-max_interval", "8~128", "新 header 最大间隔帧数；越大 header 越少"), 参数("-lpc_type", "levinson/cholesky", "LPC 算法；cholesky 搜索更充分"), 参数("-prediction_order", "estimation/search", "预测阶数选择方法，默认 estimation"), 参数("-strict", "-2", "允许实验性编码器")),
             支持说明:="输入：s16p/s32p；采样率：44.1~192 kHz；声道：mono 至 5.1。"))
+
+        加入编码器(基础("mlp.native", "Meridian Lossless Packing (MLP)", "mlp", "MLP 无损编码，常用于 DVD-Audio；实验性实现。",
+            默认附加参数:=参数列表(参数("-strict:a", "-2", "允许实验性音频编码器", 默认值:="-2")),
+            特殊参数:=参数列表(参数("-max_interval", "8~128", "新帧头的最大间隔，默认 16 帧"), 参数("-lpc_type", "levinson/cholesky", "LPC 算法，默认 levinson"), 参数("-prediction_order", "estimation/search", "预测阶数选择方法，默认 estimation")),
+            支持说明:="输入：s16p/s32p；采样率：44.1/48/88.2/96/176.4/192 kHz；最多 5.1 声道。"))
+
+        加入编码器(基础("speex.libspeex", "Speex", "libspeex", "面向语音的有损编码。",
+            质量参数:=参数列表(参数("-cbr_quality", "0~10", "CBR 质量，默认 8"), 参数("-q:a", "0~10", "VBR 质量"), 参数("-b:a", "目标码率，与 -abr 1 配合可启用平均码率模式")),
+            特殊参数:=参数列表(参数("-abr", "0/1", "平均码率模式，默认关闭"), 参数("-vad", "0/1", "语音活动检测"), 参数("-dtx", "0/1", "静音时减少发送"), 参数("-frames_per_packet", "1~8", "每个数据包的帧数，默认 1")),
+            支持说明:="输入：s16；采样率：8/16/32 kHz；mono/stereo。"))
 
         加入编码器(基础("ilbc.audiotoolbox", "AudioToolbox iLBC", "ilbc_at", "AudioToolbox iLBC，低码率语音编码。",
             特殊参数:=AudioToolbox参数(),
@@ -225,7 +240,8 @@ Public Class 音频编码器数据库_v6
             特殊参数:=参数列表(参数("-iblock", "-15~0", "瞬态块偏置；越低越强调瞬态保护")),
             支持说明:="输入：fltp。"))
 
-        加入编码器(基础("ra.real144", "RealAudio 1.0 (14.4K)", "real_144", "仅用于旧 RealAudio 兼容；固定 14.4k，能力有限。"))
+        加入编码器(基础("ra.real144", "RealAudio 1.0 (14.4K)", "real_144", "仅用于旧 RealAudio 兼容；固定 14.4k。",
+            支持说明:="输入：s16；采样率：8 kHz；单声道。"))
 
         加入编码器(基础("wavpack.native", "WavPack", "wavpack", "WavPack 无损/混合编码；默认无损，混合模式请使用自定义参数。",
             特殊参数:=参数列表(参数("-joint_stereo", "0/1/auto", "联合立体声：auto=自动"), 参数("-optimize_mono", "0/1", "仅对单声道有效")),
@@ -303,7 +319,7 @@ Public Class 音频编码器数据库_v6
 
     Private Shared Function AudioToolbox参数() As List(Of 音频编码器参数数据)
         Return 参数列表(
-            参数("-aac_at_mode", "auto/cbr/abr/cvbr/vbr", "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a"),
+            参数("-aac_at_mode", "auto/cbr/abr/cvbr/vbr", "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR"),
             参数("-aac_at_quality", "0~2", "质量/速度级别；0=默认"))
     End Function
 

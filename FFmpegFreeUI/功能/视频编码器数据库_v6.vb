@@ -90,8 +90,9 @@ Public Class 视频编码器数据库_v6
         加入分类(预设数据_v6.视频编码器类型.视频, "ProRes", "高码率剪辑中间格式，不适合最终存储。", "prores_ks", "prores_aw", "prores_ks_vulkan")
         加入分类(预设数据_v6.视频编码器类型.视频, "VP9 # VP8", "Google 视频格式。", "libvpx-vp9", "libsvt_vp9", "vp9_qsv", "libvpx")
         加入分类(预设数据_v6.视频编码器类型.视频, "FFv1", "博物馆级别无损存档格式。", "ffv1 -level 3", "ffv1 -level 1", "ffv1_vulkan")
+        加入分类(预设数据_v6.视频编码器类型.视频, "DNxHD/DNxHR", "Avid 剪辑中间格式。", "dnxhd")
         加入分类(预设数据_v6.视频编码器类型.视频, "其他现代编码", "较新或生态较弱的编码。", "libxeve", "libxavs", "libxavs2", "libuavs3e", "liboapv", "apv_vulkan", "pdv")
-        加入分类(预设数据_v6.视频编码器类型.视频, "老旧编码", "仅用于旧设备。", "mpeg4", "libxvid", "rv20", "rv10", "wmv2", "wmv1")
+        加入分类(预设数据_v6.视频编码器类型.视频, "老旧编码", "用于旧设备、光盘和广播兼容。", "mpeg2video", "mpeg4", "libxvid", "rv20", "rv10", "wmv2", "wmv1")
         加入分类(预设数据_v6.视频编码器类型.视频, "禁用", "不输出视频流。", "-vn")
         加入分类(预设数据_v6.视频编码器类型.视频, "自定义", "在配置文件中定义；重启后生效。手动编辑前请退出程序。")
 
@@ -110,6 +111,7 @@ Public Class 视频编码器数据库_v6
         加入分类(预设数据_v6.视频编码器类型.图片, "TIFF", "TIFF 静图；压缩算法可单独设置。", "tiff")
         加入分类(预设数据_v6.视频编码器类型.图片, "DPX", "电影制作常用图像序列。", "dpx")
         加入分类(预设数据_v6.视频编码器类型.图片, "OpenEXR", "高动态范围图像，常用于 VFX 和线性工作流。", "exr")
+        加入分类(预设数据_v6.视频编码器类型.图片, "QOI", "支持 RGB/RGBA 的快速无损静图。", "qoi")
     End Sub
 
     Private Shared Sub 初始化编码器()
@@ -136,7 +138,7 @@ Public Class 视频编码器数据库_v6
 
         加入编码器(基础("libsvtav1", "SVT-AV1 软件编码，速度与压缩效率均衡。", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "-2 自动；0 最慢 ~ 13 最快", "6", "-2", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"),
-            配置文件:=参数("-profile:v", "main/high/professional", "", "main", "high", "professional"),
+            配置文件:=参数("-profile:v", "main", "", "main"),
             像素格式:=像素("yuv420p yuv420p10le"),
             特殊参数:=特殊列表(特殊("-crf 恒定质量：0~63；越低越清晰"), 特殊("-qp 固定 QP：0~63；越低越清晰"), 特殊("-svtav1-params SVT-AV1 原生参数：key=value:key=value")),
             无损模式说明:="不支持。"))
@@ -158,14 +160,15 @@ Public Class 视频编码器数据库_v6
         加入编码器(基础("av1_amf", "AMD AMF AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "high_quality 最好 ~ speed 最快", "high_quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main", "", "main"),
-            场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "high_quality", "lowlatency_high_quality"),
+            场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
             像素格式:=像素("nv12 yuv420p d3d11 dxva2_vld p010le amf bgr0 rgb0 bgra argb rgba x2bgr10le rgbaf16le"),
-            特殊参数:=AMF质量参数("-1=自动；0~255，越低越清晰"),
+            特殊参数:=AMF质量参数("-1=自动；0~255，越低越清晰", 是否AV1:=True),
             无损模式说明:="不支持；最低量化可用 -rc cqp -qp_i 0 -qp_p 0 -qp_b 0。"))
 
-        加入编码器(基础("av1_d3d12va", "D3D12VA AV1 硬件编码器占位项。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_d3d12va", "D3D12VA AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
             配置文件:=参数("-profile:v", "main/high/professional", "", "main", "high", "professional"),
-            像素格式:=像素("d3d12")))
+            像素格式:=像素("d3d12"),
+            特殊参数:=合并特殊列表(D3D12VA质量参数("0~52；越低越清晰"), 特殊列表(特殊("-tier AV1 层级：main/high"), 特殊("-tiles 图块列数和行数：如 2x2；默认自动")))))
 
         加入编码器(基础("av1_mf", "Windows Media Foundation AV1 编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
             像素格式:=像素("nv12 yuv420p d3d11"),
@@ -195,13 +198,13 @@ Public Class 视频编码器数据库_v6
             支持二次编码:=True))
 
         加入编码器(基础("hevc_nvenc", "NVIDIA NVENC HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
-            编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快；lossless/losslesshp 为无损模式", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1", "lossless", "losslesshp"),
-            配置文件:=参数("-profile:v", "main/main10/rext", "", "main", "main10", "rext"),
+            编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1"),
+            配置文件:=参数("-profile:v", "main/main10/rext/mv", "", "main", "main10", "rext", "mv"),
             场景优化:=参数("-tune", "hq/uhq/ll/ull/lossless", "", "hq", "uhq", "ll", "ull", "lossless"),
             像素格式:=像素("yuv420p nv12 p010le yuv444p p012le nv24 p016le nv16 p210le p212le p216le yuv444p10msble yuv444p12msble yuv444p16le p410le p412le p416le bgr0 bgra rgb0 rgba x2rgb10le x2bgr10le gbrp gbrp10msble gbrp16le cuda cuarray d3d11"),
             特殊参数:=合并特殊列表(特殊列表(特殊("-gpu GPU：-2=list 列出设备，-1=any 自动，0 起为编号"), 特殊("-tier HEVC 层级：main/high")), NVENC质量参数("0=自动；1~51，越低越清晰", "-1=自动；0~51，越低越清晰")),
             视觉体积均衡点:="RTX 50 参考：标准 cq 26；UHQ cq 28。",
-            无损模式说明:="使用 -tune lossless 或 -preset lossless/losslesshp；也可用 -rc constqp -qp 0。"))
+            无损模式说明:="使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。"))
 
         加入编码器(基础("hevc_qsv", "Intel Quick Sync HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
@@ -210,7 +213,7 @@ Public Class 视频编码器数据库_v6
             特殊参数:=合并特殊列表(QSV质量参数(), 特殊列表(特殊("-tier HEVC tier，main/high")))))
 
         加入编码器(基础("hevc_amf", "AMD AMF HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
-            编码预设:=参数("-quality", "quality 最好 ~ speed 最快", "quality", "quality", "balanced", "speed"),
+            编码预设:=参数("-quality", "high_quality/quality/balanced/speed", "quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main/main10", "", "main", "main10"),
             场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
             像素格式:=像素("nv12 yuv420p d3d11 dxva2_vld p010le amf bgr0 rgb0 bgra argb rgba x2bgr10le rgbaf16le"),
@@ -270,12 +273,12 @@ Public Class 视频编码器数据库_v6
             特殊参数:=特殊列表(特殊("-rc_mode 码率模式：quality=质量优先，bitrate=目标码率，buffer=缓冲约束，timestamp=按时间戳调节"))))
 
         加入编码器(基础("h264_nvenc", "NVIDIA NVENC H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
-            编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快；lossless/losslesshp 为无损模式", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1", "lossless", "losslesshp"),
+            编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1"),
             配置文件:=参数("-profile:v", "baseline/main/high/high10/high422/high444p", "", "baseline", "main", "high", "high10", "high422", "high444p"),
             场景优化:=参数("-tune", "hq/ll/ull/lossless", "", "hq", "ll", "ull", "lossless"),
             像素格式:=像素("yuv420p nv12 p010le yuv444p p012le nv24 p016le nv16 p210le p212le p216le yuv444p10msble yuv444p12msble yuv444p16le p410le p412le p416le bgr0 bgra rgb0 rgba x2rgb10le x2bgr10le gbrp gbrp10msble gbrp16le cuda cuarray d3d11"),
             特殊参数:=合并特殊列表(特殊列表(特殊("-gpu GPU：-2=list 列出设备，-1=any 自动，0 起为编号")), NVENC质量参数("0=自动；1~51，越低越清晰", "-1=自动；0~51，越低越清晰")),
-            无损模式说明:="使用 -tune lossless 或 -preset lossless/losslesshp；也可用 -rc constqp -qp 0。"))
+            无损模式说明:="使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。"))
 
         加入编码器(基础("h264_qsv", "Intel Quick Sync H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
@@ -284,7 +287,7 @@ Public Class 视频编码器数据库_v6
             特殊参数:=QSV质量参数(True)))
 
         加入编码器(基础("h264_amf", "AMD AMF H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
-            编码预设:=参数("-quality", "quality 最好 ~ speed 最快", "quality", "quality", "balanced", "speed"),
+            编码预设:=参数("-quality", "high_quality/quality/balanced/speed", "quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main/high/constrained_baseline/constrained_high", "", "main", "high", "constrained_baseline", "constrained_high"),
             场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
             像素格式:=像素("nv12 yuv420p d3d11 dxva2_vld p010le amf bgr0 rgb0 bgra argb rgba x2bgr10le rgbaf16le"),
@@ -337,7 +340,7 @@ Public Class 视频编码器数据库_v6
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
             配置文件:=参数("-profile:v", "profile0/profile1/profile2/profile3", "", "profile0", "profile1", "profile2", "profile3"),
             像素格式:=像素("nv12 p010le vuyx qsv xv30le"),
-            特殊参数:=QSV质量参数()))
+            特殊参数:=特殊列表(特殊("-global_quality ICQ 质量：常用 1~51；越低越清晰"))))
 
         加入编码器(基础("libvpx", "libvpx VP8 软件编码器；速度由 -cpu-used 控制。", "VP9 # VP8", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-cpu-used", "-16 最慢 ~ 16 最快", "", "0", "1", "2", "3", "4", "5", "6", "7", "8"),
@@ -349,7 +352,7 @@ Public Class 视频编码器数据库_v6
         加入编码器(基础("ffv1 -level 3", "FFv1 level 3，推荐的无损存档级别。", "FFv1", 预设数据_v6.视频编码器类型.视频,
             命令行编码器名:="ffv1",
             默认附加参数:=特殊列表(特殊("-level FFv1 级别：3，必要")),
-            像素格式:=像素("yuv420p yuva420p yuva422p yuv444p yuva444p yuv440p yuv422p yuv411p yuv410p bgr0 bgra yuv420p16le yuv422p16le yuv444p16le yuv444p9le yuv422p9le yuv420p9le yuv420p10le yuv422p10le yuv444p10le yuv420p12le yuv422p12le yuv444p12le yuva444p16le yuva422p16le yuva420p16le gray16le gray gbrp9le gbrp10le gbrp12le gbrp14le gbrp16le rgb48le rgba64le gray10le gray12le gray14le"),
+            像素格式:=像素("yuv420p yuva420p yuva422p yuv444p yuva444p yuv440p yuv422p yuv411p yuv410p bgr0 bgra yuv420p16le yuv422p16le yuv444p16le yuv444p9le yuv422p9le yuv420p9le yuv420p10le yuv422p10le yuv444p10le yuv420p12le yuv422p12le yuv444p12le yuva444p16le yuva422p16le yuva420p16le yuva444p12le yuva422p12le yuva444p10le yuva422p10le yuva420p10le yuva444p9le yuva422p9le yuva420p9le gray16le gray gbrp9le gbrp10le gbrp12le gbrp14le gbrap14le gbrap10le gbrap12le ya8 gray10le gray12le gray14le gbrp16le rgb48le gbrap16le rgba64le gray9le yuv420p14le yuv422p14le yuv444p14le yuv440p10le yuv440p12le"),
             特殊参数:=特殊列表(特殊("-coder 熵编码：rice/range_def/range_tab"), 特殊("-qtable 无损量化表：default/8bit/greater8bit"))))
 
         加入编码器(基础("ffv1 -level 1", "FFv1 level 1，旧版兼容选项。", "FFv1", 预设数据_v6.视频编码器类型.视频,
@@ -400,6 +403,14 @@ Public Class 视频编码器数据库_v6
         加入编码器(基础("pdv", "Playdate 视频编码。", "其他现代编码", 预设数据_v6.视频编码器类型.视频,
             像素格式:=像素("monob"),
             特殊参数:=特殊列表(特殊("-strict 实验性编码器：-2"))))
+
+        加入编码器(基础("dnxhd", "Avid DNxHD/DNxHR 帧内编码。DNxHD 的分辨率、帧率和码率必须匹配；DNxHR 由所选档位决定。", "DNxHD/DNxHR", 预设数据_v6.视频编码器类型.视频,
+            配置文件:=参数("-profile:v", "dnxhd/dnxhr_lb/dnxhr_sq/dnxhr_hq/dnxhr_hqx/dnxhr_444", "dnxhr_sq", "dnxhd", "dnxhr_lb", "dnxhr_sq", "dnxhr_hq", "dnxhr_hqx", "dnxhr_444"),
+            像素格式:=像素("yuv422p yuv422p10le yuv444p10le gbrp10le")))
+
+        加入编码器(基础("mpeg2video", "MPEG-2 视频，适用于 DVD 和传统广播工作流。", "老旧编码", 预设数据_v6.视频编码器类型.视频,
+            像素格式:=像素("yuv420p yuv422p"),
+            特殊参数:=特殊列表(特殊("-q:v 固定量化：越低越清晰；也可用 -b:v 设置目标码率"), 特殊("-alternate_scan 隔行素材可启用交替扫描，0/1"))))
 
         For Each 名称 In New String() {"mpeg4", "libxvid", "rv20", "rv10", "wmv2", "wmv1"}
             加入编码器(基础(名称, "旧式编码器，仅用于旧设备兼容。", "老旧编码", 预设数据_v6.视频编码器类型.视频,
@@ -472,7 +483,9 @@ Public Class 视频编码器数据库_v6
             像素格式:=像素("bgr24 rgb24 gray gray16le"),
             特殊参数:=特殊列表(特殊("-pred 预测方式：left/plane/median"))))
 
-        加入编码器(基础("libsvtjpegxs", "SVT JPEG XS", "SVT JPEG XS", 预设数据_v6.视频编码器类型.图片))
+        加入编码器(基础("libsvtjpegxs", "SVT JPEG XS 帧内编码，使用 -b:v 设置目标码率。", "SVT JPEG XS", 预设数据_v6.视频编码器类型.图片,
+            像素格式:=像素("yuv420p yuv422p yuv444p yuv420p10le yuv422p10le yuv444p10le yuv420p12le yuv422p12le yuv444p12le yuv420p14le yuv422p14le yuv444p14le"),
+            特殊参数:=特殊列表(特殊("-b:v 目标码率"), 特殊("-decomp_v 垂直分解级别：-1=自动，0~2"), 特殊("-decomp_h 水平分解级别：-1=自动，0~5"), 特殊("-quantization 量化方式：-1=自动，deadzone/uniform"))))
 
         加入编码器(基础("hdr", "Radiance RGBE HDR 图片。", "HDR (Radiance RGBE)", 预设数据_v6.视频编码器类型.图片,
             像素格式:=像素("gbrpf32le")))
@@ -487,6 +500,9 @@ Public Class 视频编码器数据库_v6
         加入编码器(基础("exr", "OpenEXR 高动态范围图片。", "OpenEXR", 预设数据_v6.视频编码器类型.图片,
             像素格式:=像素("grayf32le gbrpf32le gbrapf32le"),
             特殊参数:=特殊列表(特殊("-compression 压缩：none/rle/zips/zip"), 特殊("-format 像素类型：half/float"))))
+
+        加入编码器(基础("qoi", "QOI 无损静图。", "QOI", 预设数据_v6.视频编码器类型.图片,
+            像素格式:=像素("rgba rgb24")))
     End Sub
 
     Private Shared Sub 加入分类(类型 As 预设数据_v6.视频编码器类型, 名称 As String, 描述 As String, ParamArray 编码器名称列表() As String)
@@ -698,25 +714,27 @@ Public Class 视频编码器数据库_v6
         Dim 结果 = 特殊列表(
             特殊("-global_quality ICQ/LA_ICQ 质量：常用 1~51；越低越清晰"),
             特殊("-extbrc 扩展码率控制：-1=自动，0=关闭，1=开启"),
-            特殊("-look_ahead_depth 前瞻深度：0~100；越大延迟和显存占用越高"))
+            特殊("-look_ahead_depth 前瞻深度：0~100；AV1/HEVC 需启用 -extbrc，越大延迟和显存占用越高"))
         If 是否H264 Then
             结果.Add(特殊("-look_ahead H.264 前瞻码率控制；启用后配合 -look_ahead_depth，0/1"))
         End If
         Return 结果
     End Function
 
-    Private Shared Function AMF质量参数(qp范围 As String, Optional 含B帧QP As Boolean = True) As List(Of 编码器特殊参数数据)
+    Private Shared Function AMF质量参数(qp范围 As String, Optional 含B帧QP As Boolean = True, Optional 是否AV1 As Boolean = False) As List(Of 编码器特殊参数数据)
         Dim 结果 = 特殊列表(
-            特殊("-rc 码率模式：cqp=固定 QP，cbr/vbr=目标码率，qvbr/hqvbr=质量优先"),
-            特殊("-qvbr_quality_level QVBR 质量（需 qvbr/hqvbr）：-1=自动，0~51；越低越清晰"),
+            特殊("-rc 码率模式：cqp=固定 QP，cbr/hqcbr=恒定码率，vbr_latency/vbr_peak=受限可变码率，qvbr/hqvbr=质量优先"),
+            特殊("-qvbr_quality_level QVBR 质量（配合 -rc qvbr）：-1=自动，0~51；越低越清晰"),
             特殊("-qp_i I 帧 QP：" & qp范围),
             特殊("-qp_p P 帧 QP：" & qp范围),
-            特殊("-vbaq 方差自适应量化：auto=驱动决定，0=关闭，1=开启"),
+            If(是否AV1, 特殊("-aq_mode 自适应量化模式：-1=驱动决定，none=关闭，caq=上下文自适应量化"),
+               特殊("-vbaq 方差自适应量化：auto=驱动决定，0=关闭，1=开启")),
             特殊("-high_motion_quality_boost_enable 高运动质量增强：auto=驱动决定，0/1"),
-            特殊("-pa_paq_mode 感知自适应量化：-1=自动，0=关闭，1=内容自适应"),
+            特殊("-preanalysis 预分析：auto=驱动决定，0=关闭，1=开启；启用后可设置 -pa_* 参数"),
+            特殊("-pa_paq_mode 感知自适应量化：-1=自动，none=关闭，caq=内容自适应"),
             特殊("-pa_taq_mode 时间自适应量化：-1=自动，0=关闭，1/2=模式"),
             特殊("-pa_caq_strength 内容自适应量化强度：-1=自动，0=低，1=中，2=高"),
-            特殊("-pa_lookahead_buffer_depth 前瞻缓冲：-1=自动，0~41；越大延迟和显存占用越高"))
+            特殊("-pa_lookahead_buffer_depth 前瞻缓冲帧数：-1=自动；实际可用范围取决于驱动，越大延迟和显存占用越高"))
         If 含B帧QP Then 结果.Add(特殊("-qp_b B 帧 QP：" & qp范围))
         Return 结果
     End Function
@@ -730,8 +748,8 @@ Public Class 视频编码器数据库_v6
     Private Shared Function Vulkan质量参数(qp范围 As String) As List(Of 编码器特殊参数数据)
         Return 特殊列表(
             特殊("-quality 质量/速度取舍：0 起；越高通常越慢、搜索越充分"),
-            特殊("-rc_mode 码率模式：CQP=固定 QP，CBR=固定码率，VBR=目标码率；可用值取决于驱动"),
-            特殊("-qp 固定 QP（配合 CQP）：" & qp范围))
+            特殊("-rc_mode 码率模式：auto/driver/cqp/cbr/vbr；cqp=固定 QP，cbr=固定码率，vbr=可变码率"),
+            特殊("-qp 固定 QP（配合 cqp）：" & qp范围))
     End Function
 
     Private Shared Function MediaFoundation参数() As List(Of 编码器特殊参数数据)

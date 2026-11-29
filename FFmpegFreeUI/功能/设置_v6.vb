@@ -45,6 +45,7 @@ Public Class 设置_v6
     Public Property 混淆任务名称 As Integer = 0
     Public Property 打开独立参数面板时自动切到预设管理页面 As Integer = 0
     Public Property 任务失败自动删除输出文件 As Integer = 0
+    Public Property 编码队列显示最新日志行 As Integer = 0
     Public Property 进度日志保留等级 As Integer = 0
     Public Property 任务日志性能计数器 As Integer = 0
 
@@ -361,6 +362,12 @@ Public Class 设置_v6
         编码队列_v6.应用自动开始任务设置(index = 0)
     End Sub
 
+    Public Shared Sub 设置队列最新日志(index As Integer)
+        If index < 0 OrElse index > 1 OrElse 实例对象.编码队列显示最新日志行 = index Then Return
+        实例对象.编码队列显示最新日志行 = index
+        编码队列_v6.刷新显示()
+    End Sub
+
     Friend ReadOnly Property 进度日志保留条数 As Integer
         Get
             Dim level = 进度日志保留等级
@@ -485,6 +492,7 @@ Public Class 设置_v6
         Form_v6_设置_功能设定.MCB_任务名称混淆.SelectedIndex = 实例对象.混淆任务名称
         Form_v6_设置_功能设定.MCB_独立参数面板自动切预设管理.SelectedIndex = 实例对象.打开独立参数面板时自动切到预设管理页面
         Form_v6_设置_功能设定.MCB_任务失败删除文件.SelectedIndex = 实例对象.任务失败自动删除输出文件
+        设置组合框选中索引(Form_v6_设置_功能设定.MCB_编码队列显示最新日志行, 实例对象.编码队列显示最新日志行)
         设置组合框选中索引(Form_v6_设置_功能设定.MCB_进度日志保留等级, 实例对象.进度日志保留等级)
         Form_v6_设置_功能设定.MCB_任务日志性能计数器.SelectedIndex = Math.Min(Math.Max(实例对象.任务日志性能计数器, 0), 1)
 

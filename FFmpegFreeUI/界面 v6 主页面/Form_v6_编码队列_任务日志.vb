@@ -5,9 +5,8 @@ Public Class Form_v6_编码队列_任务日志
     Private ReadOnly 当前任务ID As String
     Private ReadOnly 刷新计时器 As New Timer With {.Interval = 500}
     Private ReadOnly 性能计数器刷新计时器 As New Timer With {.Interval = 1000}
-    Private 已读进度日志版本 As Long
-    Private 进度日志文本 As String = ""
-    Private 上次状态文本 As String
+    Private 日志读取位置 As 编码任务日志读取位置_v6
+    Private 当前阶段名 As String
     Private 当前性能计数器 As LakeUI.MainAppUsageCounter
     Private 当前性能计数器进程ID As Integer
 
@@ -18,6 +17,7 @@ Public Class Form_v6_编码队列_任务日志
     Private Sub New(task As 编码任务_v6)
         InitializeComponent()
         当前任务ID = If(task?.ID, "")
+        MCB_显示模式.SelectedIndex = CInt(编码任务日志显示模式_v6.最新输出不含进度)
     End Sub
 
     Friend Shared Sub 打开或激活(owner As Form, tasks As IEnumerable(Of 编码任务_v6))
@@ -30,7 +30,7 @@ Public Class Form_v6_编码队列_任务日志
         Next
     End Sub
 
-    Private Sub 任务状态窗口_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Sub 任务日志窗口_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.Icon = FormMain_v6.Icon
         SetControlFont(设置_v6.实例对象.字体, Me, , True)
         If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
@@ -38,14 +38,19 @@ Public Class Form_v6_编码队列_任务日志
             ModernPanel1.BackColor = Color.Transparent
             ModernPanel1.BackColor1 = Color.Transparent
         End If
+        ModernTextBox1.SyntaxHighlighter = FFmpeg输出语法高亮器_v6.默认实例
+        ModernTextBox1.EnableSyntaxHighlight = True
+        ModernTextBox1.MaxUndoCount = 0
+        ModernTextBox1.PreserveScrollPosition = True
+        AddHandler MCB_显示模式.SelectedIndexChanged, AddressOf 日志类型已更改
         AddHandler 刷新计时器.Tick, AddressOf 刷新计时器_Tick
         AddHandler 性能计数器刷新计时器.Tick, AddressOf 性能计数器刷新计时器_Tick
         刷新计时器.Start()
-        刷新当前任务()
+        刷新当前任务(forceReload:=True)
         刷新任务性能计数器()
     End Sub
 
-    Private Sub 任务状态窗口_Disposed(sender As Object, e As EventArgs) Handles MyBase.Disposed
+    Private Sub 任务日志窗口_Disposed(sender As Object, e As EventArgs) Handles MyBase.Disposed
         刷新计时器.Dispose()
         性能计数器刷新计时器.Dispose()
         释放当前性能计数器()
@@ -55,29 +60,65 @@ Public Class Form_v6_编码队列_任务日志
         刷新当前任务()
     End Sub
 
-    Private Sub 刷新当前任务()
+    Private Sub 日志类型已更改(sender As Object, e As EventArgs)
+        刷新当前任务(forceReload:=True)
+    End Sub
+
+    Private Sub 刷新当前任务(Optional forceReload As Boolean = False)
         Dim task = 编码队列_v6.根据ID获取任务(当前任务ID)
         If task Is Nothing Then
-            进度日志文本 = ""
-            ModernTextBox1.Text = "任务已移除"
+            Text = "任务日志 - 任务已移除"
+            ModernTextBox1.Clear()
+            MCB_显示模式.Enabled = False
             刷新计时器.Stop()
             性能计数器刷新计时器.Stop()
             释放当前性能计数器()
             MB_任务性能计数器.Text = "当前任务没有活动进程"
             Return
         End If
-        Dim title = "任务状态 - " & 获取任务显示名称(task)
+        Dim title = "任务日志 - " & 获取任务显示名称(task)
+        If task.恢复进程仍在运行 Then title &= "（恢复的进程仍在运行）"
         If Text <> title Then Text = title
-        Dim progress = task.进度
-        Dim stage = If(task.当前步骤?.显示名称, progress?.当前阶段)
-        Dim details = $"状态：{task.状态}{vbCrLf}阶段：{stage}{vbCrLf}进度：{progress?.进度文本}{vbCrLf}耗时：{编码进度_v6.格式化秒(task.总耗时.TotalSeconds)}"
-        If task.恢复进程仍在运行 Then details &= vbCrLf & "恢复的进程仍在运行"
-        Dim updatedLog = task.读取更新的进度日志(已读进度日志版本)
-        If updatedLog Is Nothing AndAlso 上次状态文本 = details Then Return
-        上次状态文本 = details
-        If updatedLog IsNot Nothing Then 进度日志文本 = updatedLog
-        If 进度日志文本.Length > 0 Then details &= vbCrLf & vbCrLf & "进度日志" & vbCrLf & 进度日志文本
-        ModernTextBox1.Text = details
+
+        Dim mode = CType(MCB_显示模式.SelectedIndex, 编码任务日志显示模式_v6)
+        Dim stage = If(task.当前步骤?.显示名称, "")
+        If mode = 编码任务日志显示模式_v6.当前阶段输出 AndAlso 当前阶段名 <> stage Then
+            forceReload = True
+        End If
+        当前阶段名 = stage
+
+        If forceReload Then 日志读取位置 = Nothing
+        Dim reload As Boolean
+        Dim lines = task.读取新增日志(mode, stage, 日志读取位置, reload)
+        If forceReload OrElse reload OrElse lines.Length > 0 Then
+            If forceReload OrElse reload Then
+                ModernTextBox1.Text = String.Join(vbCrLf, lines)
+            Else
+                For Each line In lines
+                    If Not line.Contains(vbCr) AndAlso Not line.Contains(vbLf) Then
+                        ModernTextBox1.AppendLine(line)
+                        Continue For
+                    End If
+                    Using reader As New IO.StringReader(line)
+                        Dim part = reader.ReadLine()
+                        While part IsNot Nothing
+                            ModernTextBox1.AppendLine(part)
+                            part = reader.ReadLine()
+                        End While
+                    End Using
+                Next
+            End If
+            If ModernCheckBox1.Checked Then ModernTextBox1.ScrollToBottom()
+        End If
+    End Sub
+
+    Private Sub 自动滚动已更改(sender As Object, e As EventArgs) Handles ModernCheckBox1.CheckedChanged
+        If ModernCheckBox1.Checked Then ModernTextBox1.ScrollToBottom()
+    End Sub
+
+    Private Sub 复制当前日志(sender As Object, e As EventArgs) Handles MB_复制当前视图.Click
+        Dim log = ModernTextBox1.Text
+        If Not String.IsNullOrWhiteSpace(log) Then Clipboard.SetText(log)
     End Sub
 
     Private Sub 应用任务性能计数器可见性()
