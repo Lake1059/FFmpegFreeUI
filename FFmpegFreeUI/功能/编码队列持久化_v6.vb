@@ -2,18 +2,19 @@ Imports System.IO
 Imports System.Text
 Imports System.Text.Json
 Imports System.Text.Json.Serialization
-Imports System.Threading
 
 Partial Public Class 编码队列_v6
     Private Class 队列持久化文件_v6
         <JsonRequired>
         Public Property 版本 As Integer = 1
-        Public Property 保存时间 As DateTime
+        Public Property 序号 As Long
+        <JsonIgnore>
+        Public Property 增量长度 As Long
         <JsonRequired>
         Public Property 任务 As New List(Of 编码任务快照_v6)
     End Class
 
-    Private Class 编码任务快照_v6
+    Friend Class 编码任务快照_v6
         Public Property ID As String
         Public Property 任务名称 As String
         Public Property 输入文件 As String
@@ -38,7 +39,7 @@ Partial Public Class 编码队列_v6
         Public Property 恢复输出大小KB As Long
     End Class
 
-    Private Class 编码步骤快照_v6
+    Friend Class 编码步骤快照_v6
         Public Property 阶段 As 预设数据_v6.命令行阶段
         Public Property 显示名称 As String
         Public Property 命令行 As String
@@ -52,107 +53,278 @@ Partial Public Class 编码队列_v6
         Public Property 状态 As 编码步骤状态_v6
     End Class
 
+    Private Class 队列检查点头_v6
+        <JsonRequired>
+        Public Property 序号 As Long
+        <JsonRequired>
+        Public Property 任务数 As Integer
+    End Class
+
+    Private Class 队列增量_v6
+        <JsonRequired>
+        Public Property 序号 As Long
+        Public Property 更新 As List(Of 编码任务快照_v6)
+        Public Property 删除 As List(Of String)
+        Public Property 顺序 As List(Of String)
+    End Class
+
+    Private Const 队列日志标识 As String = "3FUI Queue Journal v1"
+    Private Const 保存间隔毫秒 As Integer = 500
+    Private Const 最小压缩阈值 As Long = 4L * 1024 * 1024
+    Private Shared ReadOnly 队列Json选项 As New JsonSerializerOptions(JsonSO) With {
+        .WriteIndented = False, .DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    }
     Private Shared ReadOnly 持久化路径 As String = Path.Combine(Application.StartupPath, "QueueTasks.json")
     Private Shared ReadOnly 持久化备份路径 As String = 持久化路径 & ".bak"
     Private Shared ReadOnly 持久化写入锁 As New Object
+    ' 待写集合使用队列锁。写入方先取写入锁，再取队列锁；通知不等待磁盘 I/O。
+    Private Shared ReadOnly 待写任务 As New HashSet(Of String)(StringComparer.Ordinal)
+    Private Shared ReadOnly 待写新增任务 As New List(Of String)
+    Private Shared 待写排序 As Boolean
+    Private Shared 待修复副本 As Boolean
     Private Shared 持久化定时器 As System.Threading.Timer
-    Private Shared 持久化待处理 As Integer
-    Private Shared 正在恢复队列 As Boolean
+    Private Shared 持久化定时器已预约 As Boolean
+    Private Shared 写入序号 As Long
+    Private Shared 检查点字节数 As Long
+    Private Shared 增量字节数 As Long
     Private Shared ReadOnly 恢复监视器锁 As New Object
-    Private Shared ReadOnly 恢复进程监视器集合 As New List(Of System.Threading.Timer)
+    Private Shared ReadOnly 恢复监视任务 As New HashSet(Of 编码任务_v6)
+    Private Shared 恢复进程监视器 As System.Threading.Timer
 
-    Public Shared Sub 请求保存队列()
-        If 正在恢复队列 Then Return
-        Interlocked.Exchange(持久化待处理, 1)
-        SyncLock 持久化写入锁
-            If 持久化定时器 Is Nothing Then
-                持久化定时器 = New System.Threading.Timer(AddressOf 持久化计时到期, Nothing, 500, System.Threading.Timeout.Infinite)
-            Else
-                持久化定时器.Change(500, System.Threading.Timeout.Infinite)
-            End If
+    ' 在队列锁内登记新增顺序，保证交叉通知不会改变任务的恢复顺序。
+    Private Shared Sub 登记新增任务(task As 编码任务_v6)
+        待写新增任务.Add(task.ID)
+        待写任务.Add(task.ID)
+    End Sub
+
+    Private Shared Sub 请求保存队列核心(Optional 延迟毫秒 As Integer = 保存间隔毫秒)
+        If 持久化定时器已预约 Then Return
+        If 持久化定时器 Is Nothing Then
+            持久化定时器 = New System.Threading.Timer(AddressOf 持久化计时到期)
+        End If
+        持久化定时器已预约 = True
+        持久化定时器.Change(延迟毫秒, System.Threading.Timeout.Infinite)
+    End Sub
+
+    Friend Shared Sub 请求保存任务(task As 编码任务_v6)
+        SyncLock 队列锁
+            Dim current As 编码任务_v6 = Nothing
+            If Not 任务索引.TryGetValue(task.ID, current) OrElse current IsNot task Then Return
+            待写任务.Add(task.ID)
+            请求保存队列核心()
         End SyncLock
     End Sub
 
-    Public Shared Sub 立即保存队列()
-        If 正在恢复队列 Then Return
-        Interlocked.Exchange(持久化待处理, 1)
-        保存队列快照()
+    Public Shared Sub 立即保存队列(Optional 刷新运行任务 As Boolean = False)
+        If 刷新运行任务 Then
+            SyncLock 队列锁
+                For Each task In 队列项目
+                    If 是否进行中任务(task) OrElse task.正在执行 Then 待写任务.Add(task.ID)
+                Next
+            End SyncLock
+        End If
+        保存队列变更()
     End Sub
 
     Private Shared Sub 持久化计时到期(state As Object)
         Try
-            保存队列快照()
+            保存队列变更(计时到期:=True)
         Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException
             Trace.TraceWarning("自动保存编码队列失败：" & ex.Message)
         End Try
     End Sub
 
-    Private Shared Sub 保存队列快照()
+    Private Shared Sub 保存队列变更(Optional 计时到期 As Boolean = False)
         SyncLock 持久化写入锁
-            If Interlocked.Exchange(持久化待处理, 0) = 0 Then Return
-            Dim snapshot As New 队列持久化文件_v6 With {.保存时间 = DateTime.UtcNow}
-            SyncLock 队列锁
-                For Each task In 队列项目
-                    Dim pid = task.当前进程ID
-                    snapshot.任务.Add(New 编码任务快照_v6 With {
-                        .ID = task.ID, .任务名称 = task.任务名称, .输入文件 = task.输入文件, .输出文件 = task.输出文件,
-                        .输出文件由自动命名生成 = task.输出文件由自动命名生成,
-                        .预设数据 = If(task.预设数据 Is Nothing, Nothing, 克隆预设(task.预设数据)),
-                        .命令行 = task.命令行, .状态 = task.状态,
-                        .完成后自动调度队列 = task.完成后自动调度队列,
-                        .步骤 = task.步骤.Select(Function(stepItem) New 编码步骤快照_v6 With {
-                            .阶段 = stepItem.阶段, .显示名称 = stepItem.显示名称, .命令行 = stepItem.命令行,
-                            .实际执行文件名 = stepItem.实际执行文件名, .实际执行参数 = stepItem.实际执行参数,
-                            .滤镜图 = stepItem.滤镜图, .映射参数 = stepItem.映射参数,
-                            .输出滤镜参数 = stepItem.输出滤镜参数, .需要媒体总时长 = stepItem.需要媒体总时长,
-                            .说明 = stepItem.说明, .状态 = stepItem.状态
-                        }).ToList(),
-                        .当前步骤索引 = task.当前步骤索引, .允许自动启动 = task.允许自动启动,
-                        .手动停止 = task.手动停止, .进度 = JsonSerializer.Deserialize(Of 编码进度_v6)(JsonSerializer.Serialize(task.进度, JsonSO), JsonSO),
-                        .输入文件大小 = task.输入文件大小, .媒体总时长 = task.媒体总时长,
-                        .AviSynthCachePath = task.AviSynthCachePath, .VapourSynthCachePath = task.VapourSynthCachePath,
-                        .恢复进程ID = pid, .进程启动时间Utc = task.进程启动时间Utc, .已保存耗时 = task.总耗时,
-                        .恢复输出大小KB = If(task.进度 Is Nothing, task.恢复输出大小KB, task.进度.输出大小KB)
-                    })
-                Next
-            End SyncLock
-            If snapshot.任务.Count = 0 Then
-                ' 先删除备份，避免清空后的队列从旧备份恢复。
-                File.Delete(持久化备份路径)
-                File.Delete(持久化路径)
-                Return
-            End If
-            Dim json = JsonSerializer.Serialize(snapshot, JsonSO)
-            原子文件写入_v6.写入文本(持久化路径, json, 刷新到磁盘:=True)
-            原子文件写入_v6.写入文本(持久化备份路径, json, 刷新到磁盘:=True)
+            Dim checkpoint As List(Of 编码任务快照_v6) = Nothing
+            Dim delta As New 队列增量_v6 With {.序号 = 写入序号 + 1}
+            Try
+                SyncLock 队列锁
+                    If 计时到期 Then 持久化定时器已预约 = False
+                    If 待写任务.Count = 0 AndAlso Not 待写排序 AndAlso Not 待修复副本 Then Return
+                    ' 即使只写成一个副本，下次写入也必须使用更大的序号。
+                    写入序号 = delta.序号
+                    If 待修复副本 OrElse 检查点字节数 = 0 OrElse 队列项目.Count = 0 OrElse
+                       增量字节数 >= Math.Max(最小压缩阈值, 检查点字节数) Then
+                        checkpoint = 队列项目.Select(Function(task) task.创建持久化快照()).ToList()
+                    Else
+                        delta.更新 = New List(Of 编码任务快照_v6)
+                        ' 新增的任务必须按入队顺序回放。其余更新保留原有位置。
+                        For Each id In 待写新增任务
+                            Dim task As 编码任务_v6 = Nothing
+                            If 任务索引.TryGetValue(id, task) Then
+                                delta.更新.Add(task.创建持久化快照())
+                                待写任务.Remove(id)
+                            End If
+                        Next
+                        For Each id In 待写任务
+                            Dim task As 编码任务_v6 = Nothing
+                            If 任务索引.TryGetValue(id, task) Then
+                                delta.更新.Add(task.创建持久化快照())
+                            Else
+                                If delta.删除 Is Nothing Then delta.删除 = New List(Of String)
+                                delta.删除.Add(id)
+                            End If
+                        Next
+                        If 待写排序 Then delta.顺序 = 队列项目.Select(Function(task) task.ID).ToList()
+                    End If
+                    待写新增任务.Clear()
+                    待写任务.Clear()
+                    待写排序 = False
+                End SyncLock
+
+                If checkpoint IsNot Nothing Then
+                    Dim size = 写入队列检查点(持久化路径, checkpoint, delta.序号)
+                    写入队列检查点(持久化备份路径, checkpoint, delta.序号)
+                    检查点字节数 = size
+                    增量字节数 = 0
+                Else
+                    Dim data = JsonSerializer.SerializeToUtf8Bytes(delta, 队列Json选项)
+                    追加队列增量(持久化路径, data)
+                    追加队列增量(持久化备份路径, data)
+                    增量字节数 += data.Length + 1L
+                End If
+                待修复副本 = False
+            Catch
+                ' 任一副本写入中断时不能继续追加。下次从当前队列重建两个副本。
+                SyncLock 队列锁
+                    待修复副本 = True
+                    请求保存队列核心(延迟毫秒:=5000)
+                End SyncLock
+                Throw
+            End Try
         End SyncLock
     End Sub
 
-    Private Shared Function 尝试读取队列快照(文件路径 As String, 读取错误 As List(Of String)) As 队列持久化文件_v6
-        Try
-            Dim json = File.ReadAllText(文件路径, Encoding.UTF8)
-            ' 只清理 JSON 边界的空字节和空白，正文仍由反序列化器完整校验。
-            json = json.Trim(ChrW(0), " "c, ChrW(9), ChrW(10), ChrW(13))
-            If json.Length = 0 Then Throw New InvalidDataException("队列文件为空或仅包含空字节")
-            Dim snapshot = JsonSerializer.Deserialize(Of 队列持久化文件_v6)(json, JsonSO)
-            If snapshot Is Nothing OrElse snapshot.版本 <> 1 OrElse snapshot.任务 Is Nothing Then
-                Throw New InvalidDataException("队列持久化文件格式或版本不受支持")
+    Private Shared Function 写入队列检查点(文件路径 As String, tasks As List(Of 编码任务快照_v6), 序号 As Long) As Long
+        Dim size As Long
+        原子文件写入_v6.写入流(文件路径,
+            Sub(stream)
+                stream.Write(Encoding.ASCII.GetBytes(队列日志标识 & vbLf))
+                JsonSerializer.Serialize(stream, New 队列检查点头_v6 With {.序号 = 序号, .任务数 = tasks.Count}, 队列Json选项)
+                stream.WriteByte(10)
+                For Each task In tasks
+                    JsonSerializer.Serialize(stream, task, 队列Json选项)
+                    stream.WriteByte(10)
+                Next
+                size = stream.Position
+            End Sub, 刷新到磁盘:=True)
+        Return size
+    End Function
+
+    Private Shared Sub 追加队列增量(文件路径 As String, data As Byte())
+        Using stream As New FileStream(文件路径, FileMode.Open, FileAccess.Write, FileShare.Read)
+            stream.Seek(0, SeekOrigin.End)
+            stream.Write(data)
+            ' 换行作为提交标记，恢复时忽略未写完的尾记录。
+            stream.WriteByte(10)
+            stream.Flush(True)
+        End Using
+    End Sub
+
+    Private Shared Sub 校验任务快照(item As 编码任务快照_v6)
+        If item Is Nothing OrElse String.IsNullOrWhiteSpace(item.ID) OrElse
+           item.步骤 Is Nothing OrElse item.步骤.Any(Function(stepItem) stepItem Is Nothing) Then
+            Throw New InvalidDataException("队列持久化文件包含无效任务")
+        End If
+    End Sub
+
+    Private Shared Function 读取队列日志(reader As StreamReader, 尾行完整 As Boolean) As 队列持久化文件_v6
+        Dim header = JsonSerializer.Deserialize(Of 队列检查点头_v6)(If(reader.ReadLine(), ""), 队列Json选项)
+        If header Is Nothing OrElse header.序号 <= 0 OrElse header.任务数 < 0 Then Throw New InvalidDataException("队列检查点无效")
+        Dim sequence = header.序号
+        Dim tasks As New LinkedList(Of 编码任务快照_v6)
+        Dim byId As New Dictionary(Of String, LinkedListNode(Of 编码任务快照_v6))(StringComparer.Ordinal)
+        For i = 1 To header.任务数
+            Dim item = JsonSerializer.Deserialize(Of 编码任务快照_v6)(If(reader.ReadLine(), ""), 队列Json选项)
+            校验任务快照(item)
+            If byId.ContainsKey(item.ID) Then Throw New InvalidDataException("队列检查点包含重复任务")
+            byId.Add(item.ID, tasks.AddLast(item))
+        Next
+
+        If Not 尾行完整 AndAlso reader.EndOfStream Then Throw New InvalidDataException("队列检查点未写完")
+        Dim deltaBytes As Long
+        While Not reader.EndOfStream
+            Dim line = reader.ReadLine()
+            If Not 尾行完整 AndAlso reader.EndOfStream Then Exit While
+            Dim delta = JsonSerializer.Deserialize(Of 队列增量_v6)(line, 队列Json选项)
+            If delta Is Nothing OrElse delta.序号 <> sequence + 1 Then Throw New InvalidDataException("队列增量序号无效")
+            If delta.删除 IsNot Nothing Then
+                For Each id In delta.删除
+                    If String.IsNullOrWhiteSpace(id) Then Throw New InvalidDataException("队列增量包含无效的删除项")
+                    Dim node As LinkedListNode(Of 编码任务快照_v6) = Nothing
+                    If byId.Remove(id, node) Then tasks.Remove(node)
+                Next
             End If
-            Dim ids As New HashSet(Of String)(StringComparer.Ordinal)
-            For Each item In snapshot.任务
-                If item Is Nothing OrElse String.IsNullOrWhiteSpace(item.ID) OrElse Not ids.Add(item.ID) OrElse
-                   item.步骤 Is Nothing OrElse item.步骤.Any(Function(stepItem) stepItem Is Nothing) Then
-                    Throw New InvalidDataException("队列持久化文件包含无效任务或重复的任务 ID")
+            If delta.更新 IsNot Nothing Then
+                For Each item In delta.更新
+                    校验任务快照(item)
+                    Dim node As LinkedListNode(Of 编码任务快照_v6) = Nothing
+                    If byId.TryGetValue(item.ID, node) Then
+                        node.Value = item
+                    Else
+                        byId.Add(item.ID, tasks.AddLast(item))
+                    End If
+                Next
+            End If
+            If delta.顺序 IsNot Nothing Then
+                If delta.顺序.Count <> tasks.Count OrElse delta.顺序.Distinct(StringComparer.Ordinal).Count() <> tasks.Count Then
+                    Throw New InvalidDataException("队列增量的任务顺序无效")
                 End If
-            Next
-            Return snapshot
+                For Each id In delta.顺序
+                    Dim node As LinkedListNode(Of 编码任务快照_v6) = Nothing
+                    If String.IsNullOrWhiteSpace(id) OrElse Not byId.TryGetValue(id, node) Then Throw New InvalidDataException("队列增量的任务顺序无效")
+                    tasks.Remove(node)
+                    tasks.AddLast(node)
+                Next
+            End If
+            sequence = delta.序号
+            deltaBytes += Encoding.UTF8.GetByteCount(line) + 1L
+        End While
+        Return New 队列持久化文件_v6 With {.序号 = sequence, .增量长度 = deltaBytes, .任务 = tasks.ToList()}
+    End Function
+
+    Private Shared Function 尝试读取队列快照(文件路径 As String, 读取错误 As List(Of String), ByRef 需要修复 As Boolean) As 队列持久化文件_v6
+        Try
+            Using stream As New FileStream(文件路径, FileMode.Open, FileAccess.Read, FileShare.Read)
+                If stream.Length = 0 Then Throw New InvalidDataException("队列文件为空")
+                stream.Seek(-1, SeekOrigin.End)
+                Dim 尾行完整 = stream.ReadByte() = 10
+                stream.Position = 0
+                Using reader As New StreamReader(stream, Encoding.UTF8)
+                    Dim firstLine = reader.ReadLine()
+                    If firstLine = 队列日志标识 Then
+                        需要修复 = Not 尾行完整
+                        Return 读取队列日志(reader, 尾行完整)
+                    End If
+                    ' 兼容旧版全量 JSON，并按原有规则清理边界的空字节和空白。
+                    Dim json = (firstLine & vbLf & reader.ReadToEnd()).Trim(ChrW(0), " "c, ChrW(9), ChrW(10), ChrW(13))
+                    Dim snapshot = JsonSerializer.Deserialize(Of 队列持久化文件_v6)(json, JsonSO)
+                    If snapshot Is Nothing OrElse snapshot.版本 <> 1 OrElse snapshot.任务 Is Nothing Then
+                        Throw New InvalidDataException("队列持久化文件格式或版本不受支持")
+                    End If
+                    Dim ids As New HashSet(Of String)(StringComparer.Ordinal)
+                    For Each item In snapshot.任务
+                        校验任务快照(item)
+                        If Not ids.Add(item.ID) Then Throw New InvalidDataException("队列持久化文件包含重复的任务 ID")
+                    Next
+                    需要修复 = True
+                    Return snapshot
+                End Using
+            End Using
         Catch ex As FileNotFoundException
             Return Nothing
         Catch ex As Exception When TypeOf ex Is JsonException OrElse TypeOf ex Is InvalidDataException
-            ' 保留原始数据，避免退出或下次保存时覆盖损坏文件。
             Dim 归档路径 = 文件路径 & ".corrupt-" & Guid.NewGuid().ToString("N")
-            File.Move(文件路径, 归档路径)
-            读取错误.Add($"{ex.Message}{vbCrLf}原文件已保留在 {归档路径}")
+            Try
+                File.Move(文件路径, 归档路径)
+                读取错误.Add($"{ex.Message}{vbCrLf}原文件已保留在 {归档路径}")
+            Catch archiveError As Exception When TypeOf archiveError Is IOException OrElse TypeOf archiveError Is UnauthorizedAccessException
+                读取错误.Add($"{ex.Message}{vbCrLf}无法归档 {文件路径}：{archiveError.Message}")
+            End Try
+            Return Nothing
+        Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException
+            读取错误.Add($"无法读取 {文件路径}：{ex.Message}")
             Return Nothing
         End Try
     End Function
@@ -160,20 +332,36 @@ Partial Public Class 编码队列_v6
     Public Shared Function 恢复持久化队列() As Integer
         Dim snapshot As 队列持久化文件_v6
         Dim 读取错误 As New List(Of String)
+        Dim 需要修复 As Boolean
         SyncLock 持久化写入锁
-            snapshot = 尝试读取队列快照(持久化路径, 读取错误)
-            If snapshot Is Nothing Then snapshot = 尝试读取队列快照(持久化备份路径, 读取错误)
+            snapshot = 尝试读取队列快照(持久化路径, 读取错误, 需要修复)
+            Dim mainFile As New FileInfo(持久化路径)
+            Dim backupFile As New FileInfo(持久化备份路径)
+            If snapshot Is Nothing OrElse 需要修复 OrElse Not backupFile.Exists OrElse mainFile.Length <> backupFile.Length Then
+                Dim backup = 尝试读取队列快照(持久化备份路径, 读取错误, False)
+                If backup IsNot Nothing AndAlso (snapshot Is Nothing OrElse backup.序号 > snapshot.序号) Then snapshot = backup
+                需要修复 = snapshot IsNot Nothing
+            End If
+            If snapshot IsNot Nothing Then
+                写入序号 = snapshot.序号
+                If Not 需要修复 Then
+                    增量字节数 = snapshot.增量长度
+                    检查点字节数 = mainFile.Length - 增量字节数
+                End If
+            End If
         End SyncLock
         If snapshot Is Nothing Then
             If 读取错误.Count > 0 Then Throw New InvalidDataException(String.Join(vbCrLf, 读取错误))
             Return 迁移旧未处理任务缓存()
         End If
-        Dim restored As New List(Of 编码任务_v6)
+        Dim restored As New List(Of 编码任务_v6)(snapshot.任务.Count)
+        Dim 已结束的进程 As New List(Of 编码任务_v6)
         For Each item In snapshot.任务
+            If item.预设数据 IsNot Nothing Then 预设管理_v6.初始化空集合(item.预设数据)
             Dim task As New 编码任务_v6 With {
                 .ID = item.ID, .任务名称 = If(item.任务名称, ""), .输入文件 = If(item.输入文件, ""), .输出文件 = If(item.输出文件, ""),
                 .输出文件由自动命名生成 = item.输出文件由自动命名生成,
-                .预设数据 = If(item.预设数据 Is Nothing, Nothing, 克隆预设(item.预设数据)),
+                .预设数据 = item.预设数据,
                 .命令行 = If(item.命令行, ""), .状态 = item.状态,
                 .完成后自动调度队列 = item.完成后自动调度队列,
                 .步骤 = item.步骤.Select(Function(stepItem) New 编码步骤_v6 With {
@@ -193,68 +381,87 @@ Partial Public Class 编码队列_v6
             If task.状态 = 编码任务状态_v6.正在处理 OrElse task.状态 = 编码任务状态_v6.已暂停 Then
                 task.恢复进程仍在运行 = task.恢复进程ID > 0
                 task.恢复进程仍在运行 = task.检查恢复进程()
-                If Not task.恢复进程仍在运行 Then task.状态 = 编码任务状态_v6.已停止
+                If Not task.恢复进程仍在运行 Then
+                    task.状态 = 编码任务状态_v6.已停止
+                    已结束的进程.Add(task)
+                End If
             Else
                 task.恢复进程ID = 0
             End If
             restored.Add(task)
         Next
-        If restored.Count = 0 Then Return 0
-        正在恢复队列 = True
-        Try
-            SyncLock 队列锁
-                队列项目.AddRange(restored)
-                For Each task In restored
-                    任务索引.Add(task.ID, task)
-                Next
-            End SyncLock
-            RaiseEvent 队列已变化()
-        Finally
-            正在恢复队列 = False
-        End Try
-        Dim count = restored.Count
-        If restored.Any(Function(task) task.恢复进程仍在运行) Then
-            Dim watcher As System.Threading.Timer = Nothing
-            watcher = New System.Threading.Timer(Sub(state)
-                                                     Try
-                                                         Dim changed As Boolean = False
-                                                         For Each task In restored.Where(Function(candidate) candidate.恢复进程仍在运行)
-                                                             Try
-                                                                 If Not task.检查恢复进程() Then
-                                                                     changed = True
-                                                                     RaiseEvent 任务已更新(task)
-                                                                 End If
-                                                             Catch ex As IOException
-                                                                 task.追加日志("[3FUI] 检查恢复进程失败：" & ex.Message, 编码任务日志类别_v6.错误, Nothing, True)
-                                                             End Try
-                                                         Next
-                                                         If changed Then
-                                                             立即保存队列()
-                                                             请求自动调度()
-                                                         End If
-                                                     Catch ex As Exception
-                                                         ' Recovery runs on a thread-pool timer; isolate failures from the UI process.
-                                                     Finally
-                                                         If Not restored.Any(Function(task) task.恢复进程仍在运行) Then
-                                                             SyncLock 恢复监视器锁
-                                                                 恢复进程监视器集合.Remove(watcher)
-                                                             End SyncLock
-                                                             watcher.Dispose()
-                                                         End If
-                                                     End Try
-                                                 End Sub, Nothing, 1000, 2000)
-            SyncLock 恢复监视器锁
-                恢复进程监视器集合.Add(watcher)
-            End SyncLock
-        End If
+        SyncLock 队列锁
+            队列项目.AddRange(restored)
+            For Each task In restored
+                任务索引.Add(task.ID, task)
+            Next
+            待修复副本 = 需要修复
+            For Each task In 已结束的进程
+                待写任务.Add(task.ID)
+            Next
+            If 待修复副本 OrElse 待写任务.Count > 0 Then 请求保存队列核心()
+        End SyncLock
+        SyncLock 恢复监视器锁
+            For Each task In restored
+                If task.恢复进程仍在运行 Then 恢复监视任务.Add(task)
+            Next
+            If 恢复监视任务.Count > 0 AndAlso 恢复进程监视器 Is Nothing Then
+                恢复进程监视器 = New System.Threading.Timer(AddressOf 检查恢复进程计时到期, Nothing, 1000, System.Threading.Timeout.Infinite)
+            End If
+        End SyncLock
+        If restored.Count > 0 Then RaiseEvent 队列已变化()
         删除未处理任务缓存()
-        请求保存队列()
-        Return count
+        Return restored.Count
     End Function
 
+    Private Shared Sub 检查恢复进程计时到期(state As Object)
+        Dim watching As 编码任务_v6()
+        SyncLock 恢复监视器锁
+            watching = 恢复监视任务.ToArray()
+        End SyncLock
+        Dim changed As Boolean
+        Try
+            For Each task In watching
+                Try
+                    If task.恢复进程仍在运行 AndAlso task.检查恢复进程() Then Continue For
+                    取消监视恢复任务(task)
+                    changed = True
+                    通知任务更新(task)
+                Catch ex As IOException
+                    Trace.TraceWarning("检查恢复进程失败：" & ex.Message)
+                End Try
+            Next
+            If changed Then
+                Try
+                    立即保存队列()
+                Finally
+                    请求自动调度()
+                End Try
+            End If
+        Catch ex As Exception
+            Trace.TraceWarning("检查恢复队列失败：" & ex.Message)
+        Finally
+            SyncLock 恢复监视器锁
+                If 恢复监视任务.Count = 0 Then
+                    恢复进程监视器.Dispose()
+                    恢复进程监视器 = Nothing
+                Else
+                    恢复进程监视器.Change(2000, System.Threading.Timeout.Infinite)
+                End If
+            End SyncLock
+        End Try
+    End Sub
+
+    Friend Shared Sub 取消监视恢复任务(task As 编码任务_v6)
+        SyncLock 恢复监视器锁
+            恢复监视任务.Remove(task)
+        End SyncLock
+    End Sub
+
     Private Shared Function 迁移旧未处理任务缓存() As Integer
-        Dim count = 加载未处理任务缓存()
+        Dim count = 加载未处理任务缓存(加载后删除:=False)
         If count > 0 Then 立即保存队列()
+        删除未处理任务缓存()
         Return count
     End Function
 End Class

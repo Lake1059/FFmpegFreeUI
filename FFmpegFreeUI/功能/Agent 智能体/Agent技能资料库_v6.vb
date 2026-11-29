@@ -86,7 +86,7 @@ Partial Public NotInheritable Class Agent技能资料库_v6
             引用("references/parameter-panel.md", "参数面板", "预设数据结构、字段查询、补丁修改、控件扫描、输出命名和路径规则。"),
             引用("references/command-generation.md", "命令生成", "预设数据到 ffmpeg/ffprobe 命令的生成链路、阶段化命令、剪辑、附件、字幕和自定义参数。"),
             引用("references/filters-streams.md", "滤镜与流控制", "滤镜排序系统、内置滤镜同步、filter_complex 判断、流映射和保留流规则。"),
-            引用("references/queue-integrated-tools.md", "队列与集成工具", "编码队列摘要、日志、控制、同步，以及合并、混流、抽流等集成工具行为。"),
+            引用("references/queue-integrated-tools.md", "队列与集成工具", "编码队列摘要、控制、同步，以及合并、混流、抽流等集成工具行为。"),
             引用("references/stream-extraction.md", "抽流工具", "抽流页的单文件多流批量提取、流选择、输出命名和防止重复执行规则。"),
             引用("references/presets-files.md", "预设与文件上下文", "预设来源、读取应用保存规则、准备文件页、对话附件和本地文件上下文。"),
             引用("references/recommendations.md", "推荐策略", "3FUI 开发者推荐的 10bit、NVENC、x264/x265、AV1/HEVC 和其他 GUI 软件答复口径。"),
@@ -143,7 +143,7 @@ Reference 选择：
 - `parameter-panel`：参数字段、控件、输出位置、自动命名、补丁修改。
 - `command-generation`：命令拼装、阶段化命令、剪辑、附件、字幕、自定义参数。
 - `filters-streams`：滤镜排序、内置滤镜同步、filter_complex、流映射。
-- `queue-integrated-tools`：队列读取控制、日志、同步、合并、混流、抽流。
+- `queue-integrated-tools`：队列读取控制、同步、合并、混流、抽流。
 - `stream-extraction`：抽流页的单文件多流批量提取和工具调用规则。
 - `presets-files`：预设来源、读取应用保存、准备文件和对话附件。
 - `recommendations`：开发者推荐的编码策略和口径。
@@ -181,7 +181,7 @@ Agent 面向用户时既是聊天助手，也是 3FUI 控制器。不要把自�
 
 ## 权限等级
 
-3FUI Agent 的工具按权限开放。`安全区域` 可使用参数面板读取、字段查询和补丁修改，以及内置 skill 与 Agent/Skills 内用户技能读取。技能接口仅可读取技能范围内的 Markdown，不提供其他本地文件访问权限。`环境访问` 增加页面切换、队列摘要、队列日志、队列控制、同步参数到队列、准备文件页、集成工具、硬件概要、参数预设和控件文本。`系统访问` 再增加本地文件读取、原子写入、精确文本补丁、目录和路径操作、图片信息、PowerShell 以及直接运行 Windows 可执行文件。
+3FUI Agent 的工具按权限开放。`安全区域` 可使用参数面板读取、字段查询和补丁修改，以及内置 skill 与 Agent/Skills 内用户技能读取。技能接口仅可读取技能范围内的 Markdown，不提供其他本地文件访问权限。`环境访问` 增加页面切换、队列摘要、队列控制、同步参数到队列、准备文件页、集成工具、硬件概要、参数预设和控件文本。`系统访问` 再增加本地文件读取、原子写入、精确文本补丁、目录和路径操作、图片信息、PowerShell 以及直接运行 Windows 可执行文件。
 
 不要绕过权限。工具返回权限不足时，应告诉用户当前权限不够，并说明需要切换到哪一级权限。
 
@@ -222,7 +222,6 @@ PowerShell 优先用于只读检查、诊断、结构化计算和用户明确要
 ## 环境访问工具
 
 - `get_queue_summary`：读取队列摘要或详情。可用 `id/ids`、1-based `index/indexes`、`target=all`；大队列用 `offset/limit` 分页。`detail`、`include_commands`、`include_preset_json` 和 `include_performance` 会增加返回体，按需打开。
-- `get_queue_task_logs`：读取日志。先用队列摘要获得 ID，再用 `mode`/`modes` 选择 `all`、`latest_non_progress`、`errors`、`current_stage`，并用 `log_limit` 限制条数。
 - `control_queue_tasks`：控制 `start`、`pause`、`resume`、`stop`、`remove`、`reset`。`start` 单次只启动一个指定任务，不触发自动补满；多任务需分别调用。停止或移除全部必须有用户明确指令；执行后检查返回的 `eligible_count`、`before` 和 `after`。
 - `sync_parameter_panel_to_queue`：把当前面板同步到尚未开始的预设任务。只有用户明确要求同步时调用；不会修改已开始、暂停、完成、出错或命令行任务。
 - `get_ui_tabs` / `switch_ui_tab`：读取或切换主页面、参数面板、集成工具、设置和嵌套页。控件未初始化或用户要求切换页面时使用。
@@ -384,13 +383,13 @@ CRF、CQP、VBR、CBR、TPE 分支不同。NVENC 的 CQP/VBR/CBR 和 AMF 的 CQP
 
 `get_queue_summary` 默认返回全部任务摘要；可用 `id/ids` 或 1-based `index/indexes` 查询指定任务，`target=all` 明确读取全部。大队列可用 `offset`、`limit` 分页，避免一次返回过多任务。`detail=true` 返回完整任务信息。`include_commands=true` 会返回 `commands`、`command_preview_text` 和 `actual_command_text`。其中 `actual_command_text` 对应队列查看任务参数窗口右侧的实际执行命令行。
 
-`get_queue_task_logs` 读取指定任务日志。默认一次返回四档：`all`、`latest_non_progress`、`errors`、`current_stage`。先用 `get_queue_summary` 获取任务 ID 或序号，再读日志。日志可能很长，优先读指定任务和指定档位。
+编码队列只提供任务状态、进度和实际执行命令行，任务输出不存为历史。
 
 `control_queue_tasks` 支持 `start`、`pause`、`resume`、`stop`、`remove`、`reset`。`start` 单次调用只能启动一个指定任务，优先传 `id` 或 1-based `index`；多目标或 `target=all` 会整次拒绝，多任务需分别调用。Agent 启动与手动启动相同，只启动指定任务，不触发自动补满并发数量；任务自然结束后仍按正常自动调度处理后续任务。其他 action 可按 ID 或序号指定多个任务，也可 `target=all` 控制全部。停止或移除全部必须是用户明确要求。工具返回会包含匹配任务、可执行数量、前后状态和错误。
 
 自动补满只启动允许自动启动的未处理任务。空闲队列添加可自动启动的任务时从新任务所在位置扫描；任务自然结束（包括失败）时从结束任务的当前索引向后扫描；持久化恢复的进程退出时从队列头部扫描。还有空闲并发位时再回绕扫描队列前段。若停止清理占用了剩余并发位，清理结束后会沿用先前的扫描起点继续调度。
 
-队列摘要、日志和控制结果仅在非空时返回 `missing_ids`、`missing_indexes`、`errors`，缺省表示没有对应问题；空 `tasks`、日志数组、控制前后数组仍保留。返回 JSON 使用紧凑格式，不改变字段类型、日志顺序、分页和权限行为。
+队列摘要和控制结果仅在非空时返回 `missing_ids`、`missing_indexes`、`errors`，缺省表示没有对应问题；空 `tasks` 和控制前后数组仍保留。返回 JSON 使用紧凑格式，不改变字段类型、分页和权限行为。
 
 `sync_parameter_panel_to_queue` 用当前参数面板完整覆盖指定任务快照。必须传 `id/ids` 或 1-based `index/indexes`，优先使用稳定 ID；不允许缺省目标或 `target=all`。只更新未处理且未执行的预设任务，跳过其他状态和纯命令行任务。任何目标不存在时整批不修改。
 

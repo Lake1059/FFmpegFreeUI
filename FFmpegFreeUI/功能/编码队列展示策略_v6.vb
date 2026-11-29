@@ -48,7 +48,7 @@ Public Class 旧版兼容编码队列展示策略_v6
                 item.SubItems(5).Text = ""
         End Select
 
-        应用底部日志行(task, item)
+        应用恢复进程提示(task, item)
     End Sub
 
     Private Shared Sub 确保子项数量(item As UltraDetailListView.ListItem, count As Integer)
@@ -147,29 +147,12 @@ Public Class 旧版兼容编码队列展示策略_v6
         Return 输出大小超过输入(task.输入文件大小, CDbl(task.进度.输出大小KB) * 1024.0R / percent)
     End Function
 
-    Private Shared Sub 应用底部日志行(task As 编码任务_v6, item As UltraDetailListView.ListItem)
+    Private Shared Sub 应用恢复进程提示(task As 编码任务_v6, item As UltraDetailListView.ListItem)
         item.BottomLines.Clear()
         If task.恢复进程仍在运行 Then
             item.BottomLines.Add(New UltraDetailListView.TextLine("任务还在运行，请耐心等待完成，系统不允许重连进程", Nothing, 状态颜色(task.状态)))
-            Return
         End If
-        If 设置_v6.实例对象.编码队列显示最新日志行 <> 0 Then Exit Sub
-        If Not 应显示底部日志(task.状态) Then Exit Sub
-        If String.IsNullOrWhiteSpace(task.最新底部日志文本) Then Exit Sub
-
-        Dim text = task.最新底部日志文本.Replace(vbCr, " ").Replace(vbLf, " ").Trim()
-        If text = "" Then Exit Sub
-        Dim color As Color = If(task.最新底部日志是否错误,
-                                状态颜色(编码任务状态_v6.错误),
-                                If(界面主题_v6.当前为浅色模式, Color.Black, Color.FromArgb(150, 220, 220, 220)))
-        item.BottomLines.Add(New UltraDetailListView.TextLine(text, Nothing, color))
     End Sub
-
-    Private Shared Function 应显示底部日志(status As 编码任务状态_v6) As Boolean
-        Return status = 编码任务状态_v6.正在处理 OrElse
-               status = 编码任务状态_v6.已暂停 OrElse
-               status = 编码任务状态_v6.错误
-    End Function
 
     Private Shared Function 格式化旧版耗时(elapsed As TimeSpan) As String
         Dim parts As New List(Of String)

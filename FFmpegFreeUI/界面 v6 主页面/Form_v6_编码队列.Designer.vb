@@ -82,7 +82,7 @@ Partial Class Form_v6_编码队列
         ModernMenuItem2.Font = Nothing
         ModernMenuItem2.Text = "复制选中任务命令行"
         ModernMenuItem3.Font = Nothing
-        ModernMenuItem3.Text = "打开任务日志"
+        ModernMenuItem3.Text = "打开任务状态"
         ModernMenuItem4.Font = Nothing
         ModernMenuItem4.Text = "将任务参数覆盖到参数面板"
         ModernMenuItem5.Font = Nothing
@@ -128,7 +128,7 @@ Partial Class Form_v6_编码队列
         右键菜单.ItemHeight = 28
         右键菜单.ItemPadding = New Padding(10, 0, 10, 0)
         ModernMenuItem11.Font = Nothing
-        ModernMenuItem11.Text = "打开任务日志"
+        ModernMenuItem11.Text = "打开任务状态"
         ModernMenuItem12.Font = Nothing
         ModernMenuItem12.Text = "定位输出"
         ModernMenuItem13.Font = Nothing

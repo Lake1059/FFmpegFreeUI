@@ -362,11 +362,11 @@ private static void OnQueueEvent(string eventName, string json)
 | `task.stopped` | 任务被停止 |
 | `task.completed` | 所有编码阶段成功完成 |
 | `task.failed` | 编码阶段退出码非零或发生异常 |
-| `task.log` | 新增一条非进度日志 |
-| `task.progress` | 新增一条进度日志（宿主按约 1 秒节流） |
+| `task.log` | 收到一条实时普通输出、系统消息或错误 |
+| `task.progress` | 收到一条实时进度输出（宿主按约 1 秒节流） |
 | `task.removed` | 任务从队列移除 |
 
-事件 JSON 的主要字段为 `eventName`、`timestamp`、`task` 和 `log`。`task` 包含 `id`、`name`、`inputPath`、`outputPath`、`status`、`statusCode`、`progress`、`progressText`、`currentStage`、`realtimeOutput` 和 `nonProgressOutput`；`task.log`/`task.progress` 额外提供 `log.sequence`、`log.time`、`log.text`、`log.category`、`log.categoryCode`、`log.isError` 与 `log.stage`。进度日志经过宿主节流，普通日志不会触发 `task.progress`，因此可以按需选择低频的 `task.log` 或完整的 `task.progress`。
+事件 JSON 的主要字段为 `eventName`、`timestamp`、`task` 和 `log`。`task` 包含 `id`、`name`、`inputPath`、`outputPath`、`status`、`statusCode`、`progress`、`progressText`、`currentStage`、`realtimeOutput` 和 `nonProgressOutput`；`task.log`/`task.progress` 额外提供 `log.sequence`、`log.time`、`log.text`、`log.category`、`log.categoryCode`、`log.isError` 与 `log.stage`。宿主只实时派发输出。`realtimeOutput` 在输出事件中为本次事件的文本，`nonProgressOutput` 始终为空数组。
 
 ### 媒体流选择器
 

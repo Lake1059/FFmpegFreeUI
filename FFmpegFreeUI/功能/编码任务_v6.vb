@@ -26,13 +26,6 @@ Public Enum 编码任务日志类别_v6
     错误 = 3
 End Enum
 
-Public Enum 编码任务日志显示模式_v6
-    全部输出 = 0
-    最新输出不含进度 = 1
-    仅错误信息 = 2
-    当前阶段输出 = 3
-End Enum
-
 Public Class 编码任务日志条目_v6
     Public Property 序号 As Long
     Public Property 时间 As DateTime
@@ -40,17 +33,6 @@ Public Class 编码任务日志条目_v6
     Public Property 文本 As String = ""
     Public Property 类别 As 编码任务日志类别_v6 = 编码任务日志类别_v6.输出
     Public Property 是否错误 As Boolean = False
-End Class
-
-Public Class 编码任务日志版本信息_v6
-    Public Property 日志版本号 As Long = 0
-    Public Property 日志结构版本号 As Long = 0
-End Class
-
-Public Class 编码任务日志快照_v6
-    Public Property 条目 As New List(Of 编码任务日志条目_v6)
-    Public Property 日志版本号 As Long = 0
-    Public Property 日志结构版本号 As Long = 0
 End Class
 
 Public Class 编码任务_v6
@@ -67,17 +49,12 @@ Public Class 编码任务_v6
     Public Property 当前步骤索引 As Integer = -1
     Public Property 允许自动启动 As Boolean = 设置_v6.实例对象.自动开始任务选项 = 0
     Public Property 手动停止 As Boolean = False
-    Public Property 实时输出 As String = ""
-    Public Property 错误列表 As New List(Of String)
-    Public Property 非进度输出列表 As New List(Of String)
     Public Property 进度 As New 编码进度_v6
     Public Property 任务耗时计时器 As New Stopwatch
     Public Property 输入文件大小 As Long = 0
     Public Property 媒体总时长 As String = ""
     Public Property AviSynthCachePath As String = ""
     Public Property VapourSynthCachePath As String = ""
-    Public Property 最新底部日志文本 As String = ""
-    Public Property 最新底部日志是否错误 As Boolean = False
     Public Property 恢复进程ID As Integer
     Public Property 恢复进程仍在运行 As Boolean
     Public Property 进程启动时间Utc As DateTime
@@ -88,26 +65,24 @@ Public Class 编码任务_v6
             Return 已保存耗时 + 任务耗时计时器.Elapsed
         End Get
     End Property
-    Public Property 日志版本号 As Long = 0
-    Public Property 日志结构版本号 As Long = 0
 
     Private 当前进程 As Process
     Private ReadOnly 状态锁 As New Object
     Private ReadOnly 输出锁 As New Object
+    Private ReadOnly 进度锁 As New Object
+    Private Const 单条进度日志最大字符数 As Integer = 256
+    Private 进度日志 As Queue(Of String)
+    Private 进度日志版本 As Long
+    Private 上次进度保存请求 As Long = -500
     Private 正在执行标记 As Boolean = False
     Private 已实际开始标记 As Boolean = False
     Private 启动准备异常 As Exception
     Private 当前执行已请求停止 As Boolean = False
     Private 执行版本 As Long = 0
-    Private ReadOnly 日志锁 As New Object
-    Private ReadOnly 完整日志缓存 As New List(Of 编码任务日志条目_v6)
+    Private ReadOnly 输出事件锁 As New Object
+    Private Const 单条日志最大字符数 As Integer = 16 * 1024
     Private 日志序号 As Long = 0
-    Private 进度日志数量 As Integer = 0
-    Private 最新原始日志文本 As String = ""
-    Private 最新原始日志是否错误 As Boolean = False
-    Private 最新非进度日志文本 As String = ""
-    Private 最新非进度日志是否错误 As Boolean = False
-    Private 上次进度日志提交时间 As Long = -1000
+    Private 上次进度通知时间 As Long = -1000
 
     Public ReadOnly Property 可移除 As Boolean
         Get
@@ -159,26 +134,67 @@ Public Class 编码任务_v6
     End Property
 
     Friend Function 检查恢复进程() As Boolean
-        If 恢复进程ID <= 0 Then
+        SyncLock 状态锁
+            ' 手动停止或重置可能发生在监视器获取任务列表之后。
+            If Not 恢复进程仍在运行 Then Return False
+            Try
+                Using recoveredProcess = 打开匹配的恢复进程()
+                    If recoveredProcess IsNot Nothing Then Return True
+                End Using
+            Catch ex As ComponentModel.Win32Exception
+                Throw New IOException("无法检查恢复任务的进程身份：" & 恢复进程ID, ex)
+            End Try
             恢复进程仍在运行 = False
+            恢复进程ID = 0
+            状态 = 编码任务状态_v6.已停止
             Return False
-        End If
+        End SyncLock
+    End Function
+
+    Private Function 打开匹配的恢复进程() As Process
+        If 恢复进程ID <= 0 OrElse 进程启动时间Utc = DateTime.MinValue Then Return Nothing
+        Dim process As Process = Nothing
         Try
-            Using recoveredProcess As Process = Process.GetProcessById(恢复进程ID)
-                If Not recoveredProcess.HasExited Then
-                    恢复进程仍在运行 = True
-                    Return True
-                End If
-            End Using
+            process = Process.GetProcessById(恢复进程ID)
+            ' 固定进程句柄，避免身份校验后对复用 PID 的新进程执行控制。
+            Dim handle = process.Handle
+            If Not process.HasExited AndAlso process.StartTime.ToUniversalTime() = 进程启动时间Utc Then
+                Dim result = process
+                process = Nothing
+                Return result
+            End If
         Catch ex As ArgumentException
         Catch ex As InvalidOperationException
-        Catch ex As ComponentModel.Win32Exception
-            Throw New IOException("无法检查恢复任务的进程身份：" & 恢复进程ID, ex)
+        Finally
+            process?.Dispose()
         End Try
-        恢复进程仍在运行 = False
-        恢复进程ID = 0
-        状态 = 编码任务状态_v6.已停止
-        Return False
+        Return Nothing
+    End Function
+
+    Friend Function 创建持久化快照() As 编码队列_v6.编码任务快照_v6
+        SyncLock 状态锁
+            Dim progressCopy As 编码进度_v6
+            SyncLock 进度锁
+                progressCopy = 进度?.创建持久化副本()
+            End SyncLock
+            ' 队列中的预设归对应任务所有，编辑时替换整个实例。
+            Return New 编码队列_v6.编码任务快照_v6 With {
+                .ID = ID, .任务名称 = 任务名称, .输入文件 = 输入文件, .输出文件 = 输出文件,
+                .输出文件由自动命名生成 = 输出文件由自动命名生成, .预设数据 = 预设数据,
+                .命令行 = 命令行, .状态 = 状态, .完成后自动调度队列 = 完成后自动调度队列,
+                .步骤 = 步骤.Select(Function(item) New 编码队列_v6.编码步骤快照_v6 With {
+                    .阶段 = item.阶段, .显示名称 = item.显示名称, .命令行 = item.命令行,
+                    .实际执行文件名 = item.实际执行文件名, .实际执行参数 = item.实际执行参数,
+                    .滤镜图 = item.滤镜图, .映射参数 = item.映射参数, .输出滤镜参数 = item.输出滤镜参数,
+                    .需要媒体总时长 = item.需要媒体总时长, .说明 = item.说明, .状态 = item.状态
+                }).ToList(),
+                .当前步骤索引 = 当前步骤索引, .允许自动启动 = 允许自动启动, .手动停止 = 手动停止,
+                .进度 = progressCopy, .输入文件大小 = 输入文件大小, .媒体总时长 = 媒体总时长,
+                .AviSynthCachePath = AviSynthCachePath, .VapourSynthCachePath = VapourSynthCachePath,
+                .恢复进程ID = 恢复进程ID, .进程启动时间Utc = 进程启动时间Utc, .已保存耗时 = 总耗时,
+                .恢复输出大小KB = If(progressCopy?.输出大小KB, 恢复输出大小KB)
+            }
+        End SyncLock
     End Function
 
     Public ReadOnly Property 正在执行 As Boolean
@@ -259,149 +275,81 @@ Public Class 编码任务_v6
         End Get
     End Property
 
-    Public Function 获取日志快照(Optional 显示模式 As 编码任务日志显示模式_v6 = 编码任务日志显示模式_v6.全部输出) As List(Of 编码任务日志条目_v6)
-        SyncLock 日志锁
-            Return 筛选日志条目(显示模式)
+    Friend Function 读取更新的进度日志(ByRef 已读版本 As Long) As String
+        SyncLock 进度锁
+            If 已读版本 = 进度日志版本 Then Return Nothing
+            已读版本 = 进度日志版本
+            If 进度日志 Is Nothing Then Return ""
+            Return String.Join(vbCrLf, 进度日志)
         End SyncLock
     End Function
 
-    Public Function 获取日志版本信息() As 编码任务日志版本信息_v6
-        SyncLock 日志锁
-            Return New 编码任务日志版本信息_v6 With {
-                .日志版本号 = 日志版本号,
-                .日志结构版本号 = 日志结构版本号
-            }
-        End SyncLock
-    End Function
-
-    Public Function 获取日志快照数据(Optional 显示模式 As 编码任务日志显示模式_v6 = 编码任务日志显示模式_v6.全部输出,
-                              Optional 阶段名 As String = Nothing) As 编码任务日志快照_v6
-        SyncLock 日志锁
-            Return New 编码任务日志快照_v6 With {
-                .条目 = 筛选日志条目(显示模式, 阶段名),
-                .日志版本号 = 日志版本号,
-                .日志结构版本号 = 日志结构版本号
-            }
-        End SyncLock
-    End Function
-
-    Private Function 筛选日志条目(显示模式 As 编码任务日志显示模式_v6, Optional 指定阶段名 As String = Nothing) As List(Of 编码任务日志条目_v6)
-        Select Case 显示模式
-            Case 编码任务日志显示模式_v6.最新输出不含进度
-                Return 完整日志缓存.Where(Function(x) x.类别 <> 编码任务日志类别_v6.进度).ToList()
-            Case 编码任务日志显示模式_v6.仅错误信息
-                Return 完整日志缓存.Where(Function(x) x.是否错误 OrElse x.类别 = 编码任务日志类别_v6.错误).ToList()
-            Case 编码任务日志显示模式_v6.当前阶段输出
-                Dim stageName = If(指定阶段名, If(当前步骤?.显示名称, ""))
-                If String.IsNullOrWhiteSpace(stageName) Then Return New List(Of 编码任务日志条目_v6)
-                Return 完整日志缓存.Where(Function(x) String.Equals(x.阶段名, stageName, StringComparison.Ordinal)).ToList()
-            Case Else
-                Return 完整日志缓存.ToList()
-        End Select
-    End Function
-
-    Public Function 获取日志文本(Optional 显示模式 As 编码任务日志显示模式_v6 = 编码任务日志显示模式_v6.全部输出) As String
-        Return String.Join(vbCrLf, 获取日志快照(显示模式).Select(Function(x) x.文本))
-    End Function
-
-    Public Sub 追加日志(文本 As String, Optional 类别 As 编码任务日志类别_v6 = 编码任务日志类别_v6.输出, Optional 步骤项 As 编码步骤_v6 = Nothing, Optional 强制错误 As Boolean = False, Optional 通知更新 As Boolean = True)
-        If 文本 Is Nothing Then Exit Sub
-        Dim stageName = If(步骤项?.显示名称, If(当前步骤?.显示名称, ""))
-        Dim isError = 强制错误 OrElse 类别 = 编码任务日志类别_v6.错误 OrElse 编码队列_v6.是否错误输出(文本)
-        Dim addedEntry As 编码任务日志条目_v6 = Nothing
-        SyncLock 日志锁
-            If 类别 = 编码任务日志类别_v6.进度 AndAlso Not isError Then
-                Dim nowTime = Environment.TickCount64
-                If nowTime - 上次进度日志提交时间 < 1000 Then Exit Sub
-                上次进度日志提交时间 = nowTime
+    Friend Sub 应用进度日志保留设置()
+        SyncLock 进度锁
+            If 进度日志 Is Nothing Then Return
+            Dim limit = 设置_v6.实例对象.进度日志保留条数
+            If limit = 0 Then
+                清除进度日志核心()
+                Return
             End If
-
-            日志序号 += 1
-            addedEntry = New 编码任务日志条目_v6 With {
-                .序号 = 日志序号,
-                .时间 = DateTime.Now,
-                .阶段名 = stageName,
-                .文本 = 文本,
-                .类别 = If(isError, 编码任务日志类别_v6.错误, 类别),
-                .是否错误 = isError
-            }
-            完整日志缓存.Add(addedEntry)
-            If addedEntry.类别 = 编码任务日志类别_v6.进度 Then 进度日志数量 += 1
-            日志版本号 += 1
-            实时输出 = 文本
-
-            最新原始日志文本 = 文本
-            最新原始日志是否错误 = isError
-            If addedEntry.类别 <> 编码任务日志类别_v6.进度 Then
-                非进度输出列表.Add(文本)
-                最新非进度日志文本 = 文本
-                最新非进度日志是否错误 = isError
+            If 进度日志.Count > limit Then
+                While 进度日志.Count > limit
+                    进度日志.Dequeue()
+                End While
+                进度日志版本 += 1
             End If
-            If isError Then 错误列表.Add(文本)
-            更新最新底部日志()
-            裁剪日志缓存()
+            If 进度日志.Capacity > limit Then 进度日志.TrimExcess(limit)
         End SyncLock
-        If addedEntry IsNot Nothing Then
-            If addedEntry.类别 = 编码任务日志类别_v6.进度 Then
-                编码队列_v6.触发插件事件("task.progress", Me, addedEntry)
-            Else
-                编码队列_v6.触发插件事件("task.log", Me, addedEntry)
-            End If
+    End Sub
+
+    ' 调用者持有进度锁。
+    Private Sub 清除进度日志核心()
+        If 进度日志 Is Nothing Then Return
+        进度日志 = Nothing
+        进度日志版本 += 1
+    End Sub
+
+    Private Sub 保留进度日志(line As String)
+        Dim limit = 设置_v6.实例对象.进度日志保留条数
+        If limit = 0 OrElse 编码队列_v6.是否错误输出(line) Then Return
+        If 进度日志 Is Nothing Then 进度日志 = New Queue(Of String)()
+        If 进度日志.Count >= limit Then 进度日志.Dequeue()
+        If line.Length > 单条进度日志最大字符数 Then
+            Dim length = 单条进度日志最大字符数 - 1
+            If Char.IsHighSurrogate(line(length - 1)) Then length -= 1
+            line = line.Substring(0, length) & "…"
         End If
-        If 通知更新 Then 编码队列_v6.通知任务更新(Me, 立即刷新:=False)
+        进度日志.Enqueue(line)
+        进度日志版本 += 1
     End Sub
 
-    Public Sub 清空日志(Optional 通知更新 As Boolean = True)
-        SyncLock 日志锁
-            完整日志缓存.Clear()
-            进度日志数量 = 0
-            错误列表.Clear()
-            非进度输出列表.Clear()
-            实时输出 = ""
-            最新底部日志文本 = ""
-            最新底部日志是否错误 = False
-            最新原始日志文本 = ""
-            最新原始日志是否错误 = False
-            最新非进度日志文本 = ""
-            最新非进度日志是否错误 = False
-            上次进度日志提交时间 = -1000
-            日志版本号 += 1
-            日志结构版本号 += 1
+    Private Sub 发送输出事件(文本 As String, 类别 As 编码任务日志类别_v6, Optional 步骤项 As 编码步骤_v6 = Nothing)
+        If 文本 Is Nothing Then Return
+        Dim isError = 类别 = 编码任务日志类别_v6.错误 OrElse 编码队列_v6.是否错误输出(文本)
+        Dim isProgress = 类别 = 编码任务日志类别_v6.进度 AndAlso Not isError
+        Dim sequence As Long
+        SyncLock 输出事件锁
+            If isProgress Then
+                Dim nowTime = Environment.TickCount64
+                If nowTime - 上次进度通知时间 < 1000 Then Return
+                上次进度通知时间 = nowTime
+            End If
+            日志序号 += 1
+            sequence = 日志序号
         End SyncLock
-        If 通知更新 Then 编码队列_v6.通知任务更新(Me)
+        If 文本.Length > 单条日志最大字符数 Then
+            Dim length = 单条日志最大字符数 - 1
+            If Char.IsHighSurrogate(文本(length - 1)) Then length -= 1
+            文本 = 文本.Substring(0, length) & "…"
+        End If
+        ' 事件只在同步派发期间持有文本，任务和步骤均不保留输出。
+        Dim entry As New 编码任务日志条目_v6 With {
+            .序号 = sequence, .时间 = DateTime.Now,
+            .阶段名 = If(步骤项?.显示名称, If(当前步骤?.显示名称, "")),
+            .文本 = 文本, .类别 = If(isError, 编码任务日志类别_v6.错误, 类别), .是否错误 = isError
+        }
+        编码队列_v6.触发插件事件(If(isProgress, "task.progress", "task.log"), Me, entry)
     End Sub
-
-    Private Sub 更新最新底部日志()
-        最新底部日志文本 = 最新原始日志文本
-        最新底部日志是否错误 = 最新原始日志是否错误
-    End Sub
-
-    Private Sub 裁剪日志缓存()
-        Dim limit = 获取日志保留行数()
-        If limit <= 0 Then Exit Sub
-        If 完整日志缓存.Count <= limit OrElse 进度日志数量 <= 0 Then Exit Sub
-
-        Dim removeCount = Math.Min(完整日志缓存.Count - limit, 进度日志数量)
-        Dim removed As Integer = 0
-        完整日志缓存.RemoveAll(Function(entry)
-                             If removed >= removeCount OrElse entry.类别 <> 编码任务日志类别_v6.进度 Then Return False
-                             removed += 1
-                             Return True
-                         End Function)
-        If removed = 0 Then Exit Sub
-        进度日志数量 -= removed
-        日志结构版本号 += 1
-    End Sub
-
-    Private Shared Function 获取日志保留行数() As Integer
-        Select Case 设置_v6.实例对象.任务日志保留行数选项
-            Case 0 : Return 100
-            Case 1 : Return 500
-            Case 2 : Return 1000
-            Case 3 : Return 0
-            Case Else : Return 500
-        End Select
-    End Function
 
     Public Async Function 开始Async(执行标识 As Long) As Task
         SyncLock 状态锁
@@ -410,11 +358,17 @@ Public Class 编码任务_v6
             状态 = 编码任务状态_v6.正在处理
         End SyncLock
         Try
-            清空日志(False)
-            进度 = New 编码进度_v6
+            SyncLock 进度锁
+                进度 = New 编码进度_v6
+                清除进度日志核心()
+            End SyncLock
+            上次进度保存请求 = -500
+            SyncLock 输出事件锁
+                上次进度通知时间 = -1000
+            End SyncLock
             已保存耗时 = TimeSpan.Zero
             任务耗时计时器.Restart()
-            追加日志($"[3FUI] 任务开始：{If(任务名称 <> "", 任务名称, Path.GetFileName(输入文件))}", 编码任务日志类别_v6.系统, Nothing, False, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 任务开始：{If(任务名称 <> "", 任务名称, Path.GetFileName(输入文件))}", 编码任务日志类别_v6.系统)
             If 启动准备异常 IsNot Nothing Then Throw 启动准备异常
             准备输入输出与步骤()
             If Not 是当前执行(执行标识) Then Exit Try
@@ -428,36 +382,36 @@ Public Class 编码任务_v6
                 进度 = New 编码进度_v6 With {.总时长 = 计算当前总时长()}
                 stepItem.状态 = 编码步骤状态_v6.正在处理
                 进度.当前阶段 = stepItem.显示名称
-                追加日志($"[3FUI] 开始阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem, False, False)
+                If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 开始阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 编码队列_v6.通知任务更新(Me)
                 Dim exitCode = Await 运行步骤Async(stepItem)
                 If Not 是当前执行(执行标识) Then Exit While
                 If 手动停止 Then
                     stepItem.状态 = 编码步骤状态_v6.已停止
                     状态 = 编码任务状态_v6.已停止
-                    追加日志("[3FUI] 任务已手动停止", 编码任务日志类别_v6.系统, stepItem, False, False)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 任务已手动停止", 编码任务日志类别_v6.系统, stepItem)
                     手动停止后清理输出()
                     Exit While
                 End If
                 If exitCode <> 0 Then
                     stepItem.状态 = 编码步骤状态_v6.错误
                     状态 = 编码任务状态_v6.错误
-                    追加日志($"[3FUI] 阶段 {stepItem.显示名称} 退出码 {exitCode}", 编码任务日志类别_v6.错误, stepItem, True, False)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 阶段 {stepItem.显示名称} 退出码 {exitCode}", 编码任务日志类别_v6.错误, stepItem)
                     编码队列_v6.标记任务出错()
                     失败后清理输出()
                     Exit While
                 End If
                 stepItem.状态 = 编码步骤状态_v6.已完成
-                追加日志($"[3FUI] 完成阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem, False, False)
+                If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 完成阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 If stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then
-                    媒体总时长 = 提取FFprobe时长(stepItem.输出缓存)
+                    媒体总时长 = stepItem.FFprobe时长
                     If String.IsNullOrWhiteSpace(媒体总时长) Then
                         状态 = 编码任务状态_v6.错误
-                        追加日志("[3FUI] ffprobe 未能获取媒体总时长", 编码任务日志类别_v6.错误, stepItem, True, False)
+                        If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] ffprobe 未能获取媒体总时长", 编码任务日志类别_v6.错误, stepItem)
                         编码队列_v6.标记任务出错()
                         Exit While
                     End If
-                    追加日志($"[3FUI] 已获取媒体总时长：{媒体总时长}s", 编码任务日志类别_v6.系统, stepItem, False, False)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 已获取媒体总时长：{媒体总时长}s", 编码任务日志类别_v6.系统, stepItem)
                     重建编码步骤()
                     当前步骤索引 = 0
                     Continue While
@@ -474,13 +428,13 @@ Public Class 编码任务_v6
                 进度.百分比 = 1
                 进度.进度文本 = "100%"
                 完成后处理输出时间()
-                追加日志("[3FUI] 任务完成", 编码任务日志类别_v6.系统, Nothing, False, False)
+                If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 任务完成", 编码任务日志类别_v6.系统)
             End If
         Catch ex As Exception
             If Not 是当前执行(执行标识) Then Exit Try
             状态 = If(手动停止, 编码任务状态_v6.已停止, 编码任务状态_v6.错误)
             Dim logCategory = If(状态 = 编码任务状态_v6.已停止, 编码任务日志类别_v6.系统, 编码任务日志类别_v6.错误)
-            追加日志("[3FUI] " & ex.Message, logCategory, 当前步骤, 状态 = 编码任务状态_v6.错误, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] " & ex.Message, logCategory, 当前步骤)
             If 状态 = 编码任务状态_v6.错误 Then 编码队列_v6.标记任务出错()
         Finally
             任务耗时计时器.Stop()
@@ -561,7 +515,7 @@ Public Class 编码任务_v6
         AddHandler process.ErrorDataReceived, errorHandler
         Dim processId As Integer = 0
         Try
-            追加日志($"[3FUI] 执行：{process.StartInfo.FileName} {process.StartInfo.Arguments}", 编码任务日志类别_v6.系统, stepItem, False, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] 执行：{process.StartInfo.FileName} {process.StartInfo.Arguments}", 编码任务日志类别_v6.系统, stepItem)
             ' Serialize launch and stop so a stop request cannot miss a not-yet-started process.
             SyncLock 状态锁
                 If 手动停止 Then Return -1
@@ -581,7 +535,7 @@ Public Class 编码任务_v6
                 Catch ex As InvalidOperationException
                     ' A short ffprobe step may already have exited.
                 Catch ex As ComponentModel.Win32Exception
-                    追加日志("[3FUI] 设置处理器核心失败：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 设置处理器核心失败：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
                 End Try
             End If
             ' WaitForExitAsync also drains both redirected streams before completing.
@@ -589,7 +543,11 @@ Public Class 编码任务_v6
             Return process.ExitCode
         Finally
             SyncLock 状态锁
-                If 当前进程 Is process Then 当前进程 = Nothing
+                If 当前进程 Is process Then
+                    当前进程 = Nothing
+                    恢复进程ID = 0
+                    进程启动时间Utc = DateTime.MinValue
+                End If
             End SyncLock
             RemoveHandler process.OutputDataReceived, outputHandler
             RemoveHandler process.ErrorDataReceived, errorHandler
@@ -610,24 +568,38 @@ Public Class 编码任务_v6
     End Sub
 
     Private Sub 处理输出核心(stepItem As 编码步骤_v6, line As String, 是标准输出 As Boolean)
-        If 是标准输出 OrElse stepItem.阶段 <> 预设数据_v6.命令行阶段.FFprobe获取时长 Then
-            stepItem.输出缓存.Add(line)
-            If stepItem.输出缓存.Count > 2000 Then stepItem.输出缓存.RemoveRange(0, stepItem.输出缓存.Count - 1000)
-        End If
-        If line.Contains("Duration:", StringComparison.OrdinalIgnoreCase) Then
-            Dim detectedDuration = 编码进度_v6.提取媒体总时长(line)
-            If String.IsNullOrWhiteSpace(媒体总时长) AndAlso detectedDuration > TimeSpan.Zero Then
-                媒体总时长 = detectedDuration.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
+        If 是标准输出 AndAlso stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 AndAlso stepItem.FFprobe时长 = "" Then
+            Dim duration As Double
+            If Double.TryParse(line.AsSpan().Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, duration) AndAlso
+               Double.IsFinite(duration) AndAlso duration > 0 Then
+                stepItem.FFprobe时长 = duration.ToString("0.###", CultureInfo.InvariantCulture)
             End If
-            进度.解析FFmpeg输出(line, 计算当前总时长())
         End If
         Dim isProgressLine = 编码队列_v6.是否进度输出(line)
-        If isProgressLine Then
-            进度.解析FFmpeg输出(line, 计算当前总时长())
+        Dim hasDuration = line.Contains("Duration:", StringComparison.OrdinalIgnoreCase)
+        If isProgressLine OrElse hasDuration Then
+            SyncLock 进度锁
+                If hasDuration Then
+                    Dim detectedDuration = 编码进度_v6.提取媒体总时长(line)
+                    If String.IsNullOrWhiteSpace(媒体总时长) AndAlso detectedDuration > TimeSpan.Zero Then
+                        媒体总时长 = detectedDuration.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
+                    End If
+                End If
+                进度.解析FFmpeg输出(line, 计算当前总时长())
+                If isProgressLine Then 保留进度日志(line)
+            End SyncLock
+            Dim nowTime = Environment.TickCount64
+            If nowTime - 上次进度保存请求 >= 500 Then
+                上次进度保存请求 = nowTime
+                编码队列_v6.请求保存任务(Me)
+            End If
         End If
-        Dim isError = 编码队列_v6.是否错误输出(line)
-        Dim category = If(isError, 编码任务日志类别_v6.错误, If(isProgressLine, 编码任务日志类别_v6.进度, 编码任务日志类别_v6.输出))
-        追加日志(line, category, stepItem, isError)
+        If 编码队列_v6.有插件事件监听器() Then
+            发送输出事件(line, If(isProgressLine, 编码任务日志类别_v6.进度, 编码任务日志类别_v6.输出), stepItem)
+        End If
+        If isProgressLine OrElse hasDuration Then
+            编码队列_v6.通知任务更新(Me, 立即刷新:=False)
+        End If
     End Sub
 
     Private Function 计算当前总时长() As TimeSpan
@@ -685,12 +657,12 @@ Public Class 编码任务_v6
                 End If
             End SyncLock
             If changed Then
-                追加日志("[3FUI] 任务已暂停", 编码任务日志类别_v6.系统, 当前步骤, False, False)
+                If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 任务已暂停", 编码任务日志类别_v6.系统, 当前步骤)
                 编码队列_v6.通知任务更新(Me)
                 编码队列_v6.触发插件事件("task.paused", Me)
             End If
         Catch ex As Exception
-            追加日志("[3FUI] 暂停失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤, True)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 暂停失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤)
         End Try
     End Sub
 
@@ -708,21 +680,20 @@ Public Class 编码任务_v6
             End SyncLock
             If changed Then
                 设定系统状态_v6()
-                追加日志("[3FUI] 任务已恢复", 编码任务日志类别_v6.系统, 当前步骤, False, False)
+                If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 任务已恢复", 编码任务日志类别_v6.系统, 当前步骤)
                 编码队列_v6.通知任务更新(Me)
                 编码队列_v6.触发插件事件("task.resumed", Me)
             End If
         Catch ex As Exception
-            追加日志("[3FUI] 恢复失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤, True)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 恢复失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤)
         End Try
     End Sub
 
     Private Function 执行恢复进程控制(control As Func(Of Process, Integer)) As Boolean
         If 当前进程 IsNot Nothing Then Return Not 当前进程.HasExited AndAlso control(当前进程) = 0
         If Not 恢复进程仍在运行 OrElse 恢复进程ID <= 0 Then Return False
-        Using recoveredProcess As Process = Process.GetProcessById(恢复进程ID)
-            If recoveredProcess.HasExited Then Return False
-            Return control(recoveredProcess) = 0
+        Using recoveredProcess = 打开匹配的恢复进程()
+            Return recoveredProcess IsNot Nothing AndAlso control(recoveredProcess) = 0
         End Using
     End Function
 
@@ -739,8 +710,8 @@ Public Class 编码任务_v6
                 stoppedExecution = 正在执行标记
                 If stoppedExecution Then 当前执行已请求停止 = True
                 If 恢复进程仍在运行 Then
-                    Using recoveredProcess = Process.GetProcessById(恢复进程ID)
-                        If Not recoveredProcess.HasExited Then recoveredProcess.Kill(True)
+                    Using recoveredProcess = 打开匹配的恢复进程()
+                        recoveredProcess?.Kill(True)
                     End Using
                     恢复进程仍在运行 = False
                     恢复进程ID = 0
@@ -750,14 +721,15 @@ Public Class 编码任务_v6
                 状态 = 编码任务状态_v6.已停止
                 process = 当前进程
             End SyncLock
+            编码队列_v6.取消监视恢复任务(Me)
             If process IsNot Nothing AndAlso Not process.HasExited Then process.Kill(True)
             任务耗时计时器.Stop()
-            追加日志("[3FUI] 正在停止任务", 编码任务日志类别_v6.系统, 当前步骤, False, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 正在停止任务", 编码任务日志类别_v6.系统, 当前步骤)
             编码队列_v6.通知任务更新(Me)
             编码队列_v6.触发插件事件("task.stopped", Me)
             Return stoppedExecution
         Catch ex As Exception
-            追加日志("[3FUI] 停止失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤, True)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 停止失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤)
             Return stoppedExecution
         End Try
     End Function
@@ -775,9 +747,11 @@ Public Class 编码任务_v6
             允许自动启动 = 允许自动启动 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0
             已实际开始标记 = False
             启动准备异常 = Nothing
-            清空日志(False)
             步骤.Clear()
-            进度 = New 编码进度_v6
+            SyncLock 进度锁
+                进度 = New 编码进度_v6
+                清除进度日志核心()
+            End SyncLock
             输入文件大小 = 0
             媒体总时长 = ""
             任务耗时计时器.Reset()
@@ -852,7 +826,7 @@ Public Class 编码任务_v6
                 If 预设数据.输出命名_保留访问时间 Then File.SetLastAccessTime(输出文件, File.GetLastAccessTime(输入文件))
             End If
         Catch ex As Exception
-            追加日志("[3FUI] 保留文件时间失败：" & ex.Message, 编码任务日志类别_v6.输出, Nothing, False, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件("[3FUI] 保留文件时间失败：" & ex.Message, 编码任务日志类别_v6.输出)
         End Try
     End Sub
 
@@ -872,13 +846,13 @@ Public Class 编码任务_v6
             Select Case 设置_v6.实例对象.任务失败自动删除输出文件
                 Case 0
                     FileIO.FileSystem.DeleteFile(输出文件, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.SendToRecycleBin)
-                    追加日志($"[3FUI] {触发原因}后已将报废 MP4 输出文件删除到回收站", 编码任务日志类别_v6.系统, 当前步骤, False, False)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] {触发原因}后已将报废 MP4 输出文件删除到回收站", 编码任务日志类别_v6.系统, 当前步骤)
                 Case 1
                     FileIO.FileSystem.DeleteFile(输出文件, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.DeletePermanently)
-                    追加日志($"[3FUI] {触发原因}后已永久删除报废 MP4 输出文件", 编码任务日志类别_v6.系统, 当前步骤, False, False)
+                    If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] {触发原因}后已永久删除报废 MP4 输出文件", 编码任务日志类别_v6.系统, 当前步骤)
             End Select
         Catch ex As Exception
-            追加日志($"[3FUI] {触发原因}后删除报废 MP4 输出文件失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤, True, False)
+            If 编码队列_v6.有插件事件监听器() Then 发送输出事件($"[3FUI] {触发原因}后删除报废 MP4 输出文件失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤)
         End Try
     End Sub
 
@@ -889,14 +863,6 @@ Public Class 编码任务_v6
         Catch
             Return 输出文件.Equals(输入文件, StringComparison.OrdinalIgnoreCase)
         End Try
-    End Function
-
-    Private Shared Function 提取FFprobe时长(lines As IEnumerable(Of String)) As String
-        For Each line In lines
-            Dim v As Double
-            If Double.TryParse(line.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, v) AndAlso v > 0 Then Return v.ToString("0.###", CultureInfo.InvariantCulture)
-        Next
-        Return ""
     End Function
 
     Private Shared Function 获取阶段显示名称(stage As 预设数据_v6.命令行阶段) As String
@@ -936,5 +902,5 @@ Public Class 编码步骤_v6
     Public Property 需要媒体总时长 As Boolean = False
     Public Property 说明 As String = ""
     Public Property 状态 As 编码步骤状态_v6 = 编码步骤状态_v6.未处理
-    Public Property 输出缓存 As New List(Of String)
+    Friend Property FFprobe时长 As String = ""
 End Class

@@ -11,6 +11,10 @@ Public Class 编码进度_v6
     Private Shared ReadOnly SpeedPattern As New Regex("speed=\s*(?<value>[\d\.eE\+\-]+)\s*x", RegexOptions.Compiled)
     Private Const 最低有效速度 As Double = 0.01
 
+    Friend Function 创建持久化副本() As 编码进度_v6
+        Return DirectCast(MemberwiseClone(), 编码进度_v6)
+    End Function
+
     Public Property 当前阶段 As String = ""
     Public Property 总时长 As TimeSpan = TimeSpan.Zero
     Public Property 当前时间 As TimeSpan = TimeSpan.Zero

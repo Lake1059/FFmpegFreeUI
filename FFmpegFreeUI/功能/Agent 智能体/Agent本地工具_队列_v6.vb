@@ -53,28 +53,6 @@ Partial Public Class AgentLocalTools
         Return JsonSerializer.Serialize(payload, ToolJsonOptions)
     End Function
 
-    Private Shared Function GetQueueTaskLogs(args As JsonElement) As String
-        Dim snapshot = 编码队列_v6.获取队列快照()
-        Dim resolution = ResolveQueueTarget(args, snapshot, False)
-        Dim logLimit = NormalizeLogLimit(Agent通用工具_v6.GetJsonInteger(args, "log_limit", 20))
-        Dim modes = ResolveQueueLogModes(args)
-
-        Dim items = resolution.Tasks.
-            Select(Function(t) BuildQueueTaskLogsPayload(t, QueueIndexOf(snapshot, t.ID, resolution.IndexById), modes, logLimit)).
-            ToList()
-
-        Dim payload As New Dictionary(Of String, Object) From {
-            {"queue_count", snapshot.Count},
-            {"returned_count", items.Count},
-            {"target_all", resolution.RequestedAll},
-            {"modes", modes},
-            {"log_limit", logLimit},
-            {"tasks", items}
-        }
-        AddQueueDiagnostics(payload, resolution)
-        Return JsonSerializer.Serialize(payload, ToolJsonOptions)
-    End Function
-
     Private Shared Function ControlQueueTasks(args As JsonElement) As String
         Dim action = NormalizeQueueAction(Agent通用工具_v6.GetJsonString(args, "action"))
         If action = "" Then
@@ -255,15 +233,6 @@ Partial Public Class AgentLocalTools
             {"id", task.当前进程ID},
             {"name", task.当前进程名称}
         }
-        item("latest_log") = New Dictionary(Of String, Object) From {
-            {"text", task.最新底部日志文本},
-            {"is_error", task.最新底部日志是否错误},
-            {"raw_text", task.实时输出}
-        }
-        item("error_count") = If(task.错误列表 Is Nothing, 0, task.错误列表.Count)
-        item("non_progress_output_count") = If(task.非进度输出列表 Is Nothing, 0, task.非进度输出列表.Count)
-        item("log_version") = task.日志版本号
-
         If includeCommands Then
             item("commands") = BuildQueueCommandPayload(task)
             item("command_preview_text") = 编码队列_v6.获取任务实际命令行文本(task)
@@ -312,10 +281,8 @@ Partial Public Class AgentLocalTools
             {"status", stepItem.状态.ToString()},
             {"status_code", CInt(stepItem.状态)},
             {"description", stepItem.说明},
-            {"requires_media_duration", stepItem.需要媒体总时长},
-            {"output_cache_count", If(stepItem.输出缓存 Is Nothing, 0, stepItem.输出缓存.Count)}
+            {"requires_media_duration", stepItem.需要媒体总时长}
         }
-        If stepItem.输出缓存 IsNot Nothing AndAlso stepItem.输出缓存.Count > 0 Then item("latest_output") = stepItem.输出缓存(stepItem.输出缓存.Count - 1)
         If includeCommand Then
             item("process") = 预设管理_v6.获取命令行进程名(stepItem.阶段)
             item("arguments") = stepItem.命令行
@@ -327,38 +294,6 @@ Partial Public Class AgentLocalTools
             End If
         End If
         Return item
-    End Function
-
-    Private Shared Function BuildQueueTaskLogsPayload(task As 编码任务_v6,
-                                                      index As Integer,
-                                                      modes As List(Of String),
-                                                      logLimit As Integer) As Dictionary(Of String, Object)
-        Dim item = BuildQueueTaskSummary(task, index)
-        If task Is Nothing Then Return item
-
-        item("current_step") = If(task.当前步骤 Is Nothing, "", task.当前步骤.显示名称)
-        item("log_version") = task.日志版本号
-        item("log_structure_version") = task.日志结构版本号
-
-        Dim logsByMode As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
-        For Each mode In modes
-            logsByMode(mode) = BuildQueueLogPayload(task, logLimit, mode)
-        Next
-        item("logs") = logsByMode
-        Return item
-    End Function
-
-    Private Shared Function BuildQueueLogPayload(task As 编码任务_v6, logLimit As Integer, logMode As String) As List(Of Dictionary(Of String, Object))
-        Dim logs = task.获取日志快照(ParseQueueLogMode(logMode))
-        If logLimit > 0 AndAlso logs.Count > logLimit Then logs = logs.Skip(logs.Count - logLimit).ToList()
-        Return logs.Select(Function(entry) New Dictionary(Of String, Object) From {
-            {"sequence", entry.序号},
-            {"time", entry.时间.ToString("yyyy-MM-dd HH:mm:ss")},
-            {"stage", entry.阶段名},
-            {"category", entry.类别.ToString()},
-            {"is_error", entry.是否错误},
-            {"text", entry.文本}
-        }).ToList()
     End Function
 
     Private Shared Function BuildQueueCommandPayload(task As 编码任务_v6) As List(Of Dictionary(Of String, Object))
@@ -494,72 +429,6 @@ Partial Public Class AgentLocalTools
     Private Shared Function BuildQueueActionMessage(action As String, requestedCount As Integer, eligibleCount As Integer, errors As List(Of String)) As String
         If errors IsNot Nothing AndAlso errors.Count > 0 Then Return "队列控制未执行：" & String.Join("；", errors)
         Return $"已请求{QueueActionDisplayName(action)} {requestedCount} 个任务，其中当前可执行 {eligibleCount} 个。"
-    End Function
-
-    Private Shared Function ParseQueueLogMode(value As String) As 编码任务日志显示模式_v6
-        Select Case NormalizeQueueLogModeName(value)
-            Case "latest_non_progress", "non_progress", "latest", "latest_output", "最新非进度"
-                Return 编码任务日志显示模式_v6.最新输出不含进度
-            Case "errors", "error", "错误"
-                Return 编码任务日志显示模式_v6.仅错误信息
-            Case "current_stage", "stage", "当前阶段"
-                Return 编码任务日志显示模式_v6.当前阶段输出
-            Case Else
-                Return 编码任务日志显示模式_v6.全部输出
-        End Select
-    End Function
-
-    Private Shared Function ResolveQueueLogModes(args As JsonElement) As List(Of String)
-        Dim requested As New List(Of String)
-        Dim singleMode = Agent通用工具_v6.GetJsonString(args, "mode").Trim()
-        If singleMode <> "" Then requested.Add(singleMode)
-        requested.AddRange(Agent通用工具_v6.GetJsonStringArray(args, "modes", False))
-
-        If requested.Count = 0 OrElse requested.Any(Function(x) IsAllQueueLogModesToken(x)) Then
-            Return DefaultQueueLogModes()
-        End If
-
-        Dim result As New List(Of String)
-        For Each item In requested
-            Dim normalized = NormalizeQueueLogModeName(item)
-            If normalized = "" Then Continue For
-            If Not result.Contains(normalized, StringComparer.OrdinalIgnoreCase) Then result.Add(normalized)
-        Next
-        If result.Count = 0 Then Return DefaultQueueLogModes()
-        Return result
-    End Function
-
-    Private Shared Function DefaultQueueLogModes() As List(Of String)
-        Return New List(Of String) From {"all", "latest_non_progress", "errors", "current_stage"}
-    End Function
-
-    Private Shared Function IsAllQueueLogModesToken(value As String) As Boolean
-        Select Case If(value, "").Trim().ToLowerInvariant()
-            Case "all_modes", "all_modes_default", "four", "四档", "全部档位"
-                Return True
-            Case Else
-                Return False
-        End Select
-    End Function
-
-    Private Shared Function NormalizeQueueLogModeName(value As String) As String
-        Select Case If(value, "").Trim().ToLowerInvariant()
-            Case "all", "full", "全部", "全部输出"
-                Return "all"
-            Case "latest_non_progress", "non_progress", "latest", "latest_output", "最新非进度", "最新输出不含进度"
-                Return "latest_non_progress"
-            Case "errors", "error", "err", "错误", "仅错误信息"
-                Return "errors"
-            Case "current_stage", "stage", "current", "当前阶段", "当前阶段输出"
-                Return "current_stage"
-            Case Else
-                Return ""
-        End Select
-    End Function
-
-    Private Shared Function NormalizeLogLimit(value As Integer) As Integer
-        If value <= 0 Then Return 20
-        Return Math.Min(value, 200)
     End Function
 
     Private Shared Function QueueIndexOf(snapshot As List(Of 编码任务_v6), id As String, Optional indexById As Dictionary(Of String, Integer) = Nothing) As Integer

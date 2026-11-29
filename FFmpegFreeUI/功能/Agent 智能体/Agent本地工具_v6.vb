@@ -35,28 +35,18 @@ Partial Public Class AgentLocalTools
         }
 
         If permissionLevel >= PermissionEnvironment Then
-            tools.Add(FunctionTool("get_queue_summary", "读取 3FUI 编码队列任务信息及活动任务的性能占用。性能采样独立于任务日志窗口；可用 id/ids 或 1-based index/indexes 查询指定任务，detail=true 返回完整任务信息，target=all 返回全部。include_commands=true 会同时返回参数预览命令行和实际执行命令行；日志请另用 get_queue_task_logs。", New Dictionary(Of String, Object) From {
+            tools.Add(FunctionTool("get_queue_summary", "读取 3FUI 编码队列任务信息及活动任务的性能占用。可用 id/ids 或 1-based index/indexes 查询指定任务，detail=true 返回完整任务信息，target=all 返回全部。include_commands=true 会同时返回参数预览命令行和实际执行命令行。", New Dictionary(Of String, Object) From {
                 {"id", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "单个任务 ID"}}},
                 {"ids", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "string"}}}, {"description", "任务 ID 列表"}}},
                 {"index", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "队列中的 1-based 序号"}}},
                 {"indexes", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "integer"}}}, {"description", "队列中的 1-based 序号列表"}}},
                 {"target", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "all/全部 表示读取全部任务；不传目标时默认读取全部摘要"}}},
                 {"detail", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否返回完整任务信息；查询指定任务时默认 true"}}},
-                {"include_performance", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否返回活动进程的 CPU、内存和 GPU 占用，默认 true；无需打开任务日志窗口"}}},
+                {"include_performance", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否返回活动进程的 CPU、内存和 GPU 占用，默认 true；无需打开任务状态窗口"}}},
                 {"include_commands", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否附带可执行命令行，默认 false"}}},
                 {"include_preset_json", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否附带任务预设 JSON，可能很大，默认 false"}}},
                 {"offset", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "target=all 时跳过的任务数，默认 0"}}},
                 {"limit", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "target=all 时最多返回的任务数；0 表示不限制"}}}
-            }))
-            tools.Add(FunctionTool("get_queue_task_logs", "读取指定编码队列任务日志。先用 get_queue_summary 获取任务 ID 或序号；默认一次返回四档：all、latest_non_progress、errors、current_stage。", New Dictionary(Of String, Object) From {
-                {"id", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "单个任务 ID"}}},
-                {"ids", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "string"}}}, {"description", "任务 ID 列表"}}},
-                {"index", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "队列中的 1-based 序号"}}},
-                {"indexes", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "integer"}}}, {"description", "队列中的 1-based 序号列表"}}},
-                {"target", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "all/全部 表示读取全部任务日志，可能很大"}}},
-                {"mode", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "单个日志档位：all、latest_non_progress、errors、current_stage；不传则返回四档"}}},
-                {"modes", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "string"}}}, {"description", "多个日志档位；可传 all_modes 返回四档"}}},
-                {"log_limit", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "每个任务每档返回的最新日志条数，1-200，默认 20"}}}
             }))
             tools.Add(FunctionTool("control_queue_tasks", "控制 3FUI 编码队列任务。action=start 每次只能启动一个指定任务，用 id 或 1-based index 指定；不支持启动全部，不会自动补满并发数量。其他 action 支持 pause/resume/stop/remove/reset，可用 id/ids 或 index/indexes 指定任务，或 target=all 控制全部任务。停止或移除全部只应在用户明确要求时使用。", New Dictionary(Of String, Object) From {
                 {"action", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "start（单次仅一个指定任务，不触发自动补满）、pause、resume、stop、remove、reset"}}},
@@ -286,7 +276,7 @@ Partial Public Class AgentLocalTools
                     Return GetQueueSummary(args)
                 Case "get_queue_task_logs"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
-                    Return GetQueueTaskLogs(args)
+                    Return "编码队列已停用日志历史。可用 get_queue_summary 查询任务状态、进度和实际命令行。"
                 Case "control_queue_tasks"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
                     Return ControlQueueTasks(args)

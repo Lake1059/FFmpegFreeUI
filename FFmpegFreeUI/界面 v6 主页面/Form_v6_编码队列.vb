@@ -212,7 +212,7 @@ Public Class Form_v6_编码队列
     Private Sub 绑定菜单事件()
         AddHandler 任务菜单.Items(0).Click, AddressOf 添加文件到队列
         AddHandler 任务菜单.Items(1).Click, AddressOf 复制选中任务命令行
-        AddHandler 任务菜单.Items(2).Click, AddressOf 打开任务日志
+        AddHandler 任务菜单.Items(2).Click, AddressOf 打开任务状态
         AddHandler 任务菜单.Items(3).Click, AddressOf 将任务参数覆盖到参数面板
         AddHandler 任务菜单.Items(4).Click, AddressOf 将参数面板应用到选中任务
         AddHandler 任务菜单.Items(6).Click, AddressOf 全选任务
@@ -220,7 +220,7 @@ Public Class Form_v6_编码队列
         AddHandler 任务菜单.Items(8).Click, Sub() 编码队列_v6.上移任务(获取选中任务ID())
         AddHandler 任务菜单.Items(9).Click, Sub() 编码队列_v6.下移任务(获取选中任务ID())
 
-        AddHandler 右键菜单.Items(0).Click, AddressOf 打开任务日志
+        AddHandler 右键菜单.Items(0).Click, AddressOf 打开任务状态
         AddHandler 右键菜单.Items(1).Click, AddressOf 定位输出
         AddHandler 右键菜单.Items(2).Click, AddressOf 复制选中任务命令行
         AddHandler 右键菜单.Items(3).Click, AddressOf 查看任务参数
@@ -366,7 +366,7 @@ Public Class Form_v6_编码队列
         })
     End Sub
 
-    Private Sub 打开任务日志()
+    Private Sub 打开任务状态()
         Dim tasks = 获取选中任务()
         If tasks.Count = 0 Then
             ExFloatingTip(UltraDetailListView1, "请先选择任务", 1200)
@@ -469,7 +469,7 @@ Public Class Form_v6_编码队列
     Private Sub UltraDetailListView1_ItemDoubleClick(sender As Object, e As UltraDetailListView.ListItemEventArgs) Handles UltraDetailListView1.ItemDoubleClick
         Dim id = TryCast(e.Item?.Tag, String)
         If String.IsNullOrWhiteSpace(id) Then
-            打开任务日志()
+            打开任务状态()
             Exit Sub
         End If
 

@@ -1,6 +1,8 @@
 Imports LakeUI
 
 Public Class FormMain_v6
+    Private 数量刷新已投递 As Integer
+    Private 队列恢复错误 As String
     Private ReadOnly 插件选项卡页 As New Dictionary(Of String, ModernTabListControl.ModernTabPage)(StringComparer.CurrentCultureIgnoreCase)
     Private 退出确认已完成 As Boolean
     Private 退出时清除所有任务 As Boolean = True
@@ -23,11 +25,17 @@ Public Class FormMain_v6
         绑定主页面选项卡()
         Form_v6_参数面板.初始化默认参数()
         AddHandler 编码队列_v6.队列已变化, AddressOf 请求刷新任务数量选项卡
-        AddHandler 编码队列_v6.任务已更新, AddressOf 编码任务已更新
+        AddHandler 编码队列_v6.任务需立即刷新, AddressOf 请求刷新任务数量选项卡
         AddHandler Form_v6_Agent.正在推理任务数量已变化, AddressOf 请求刷新任务数量选项卡
         刷新任务数量选项卡()
         应用窗口样式()
 
+        ' 先恢复旧任务，再允许插件和远程接口添加新任务。
+        Try
+            编码队列_v6.恢复持久化队列()
+        Catch 异常 As Exception
+            队列恢复错误 = 异常.Message
+        End Try
         ModernTabListControl1.SelectedIndex = 0
         ModernTextBox1.Parent = ModernTabListControl1
         If System.IO.Directory.Exists(System.IO.Path.Combine(Application.StartupPath, "Plugin")) Then
@@ -38,7 +46,7 @@ Public Class FormMain_v6
 
     Private Sub FormMain_v6_FormClosed(发送者 As Object, 事件参数 As FormClosedEventArgs) Handles Me.FormClosed
         RemoveHandler 编码队列_v6.队列已变化, AddressOf 请求刷新任务数量选项卡
-        RemoveHandler 编码队列_v6.任务已更新, AddressOf 编码任务已更新
+        RemoveHandler 编码队列_v6.任务需立即刷新, AddressOf 请求刷新任务数量选项卡
         RemoveHandler Form_v6_Agent.正在推理任务数量已变化, AddressOf 请求刷新任务数量选项卡
     End Sub
 
@@ -48,12 +56,9 @@ Public Class FormMain_v6
         If IsDisposed OrElse Not Visible Then Return
         Form_v6_设置_LakeUI性能选项.同步DX版本()
         ModernTabListControl1.Focus()
-        ' 启动参数可能添加任务并触发保存，先读取上次的队列快照。
-        Try
-            编码队列_v6.恢复持久化队列()
-        Catch 异常 As Exception
-            ExOverlayMsgBox(Me, "恢复编码队列失败：" & 异常.Message, MsgBoxStyle.Critical, "恢复失败")
-        End Try
+        If 队列恢复错误 IsNot Nothing Then
+            ExOverlayMsgBox(Me, "恢复编码队列失败：" & 队列恢复错误, MsgBoxStyle.Critical, "恢复失败")
+        End If
         启动参数响应_v6.处理首次启动参数()
         询问国内更新服务器()
         网络功能.检查软件本体更新()
@@ -67,8 +72,11 @@ Public Class FormMain_v6
 
         用户使用统计_v6.启动时后台检查(Me)
 
-        If 设置_v6.实例对象.不再提示列表.Contains("LakeUI.DX12Available") Then Return
-        If ExOverlayMsgBox(Me, $"{vbCrLf}如需切换至 DX12 渲染模式，可前往 LakeUI 性能选项中切换{vbCrLf}默认继续使用 DX11", {"稍后再说", "不再提示"}, "LakeUI DirectX 12 现已可用",, 1) = 1 Then 设置_v6.保存不再提示选择("LakeUI.DX12Available")
+        If 设置_v6.实例对象.不再提示列表.Contains("LakeUI.DX12Available2") Then Return
+        If ExOverlayMsgBox(Me, $"{vbCrLf}在实验室压力测试下，DX12 的各项指标均超越 DX11{vbCrLf}如需切换至 DX12 渲染模式，可前往 LakeUI 性能选项中切换{vbCrLf}默认继续使用 DX11", {"稍后再说", "不再提示"}, "LakeUI DirectX 12 现已优化",, 1) = 1 Then 设置_v6.保存不再提示选择("LakeUI.DX12Available2")
+
+        If 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制已优化1") Then Return
+        If ExOverlayMsgBox(Me, $"{vbCrLf}现在自恢复机制的占用相比原来巨幅下降{vbCrLf}暂未对该功能提供开关，如仍有问题请继续汇报", {"稍后再说", "不再提示"}, "编码队列自恢复机制已优化",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制已优化1")
     End Sub
 
     Private Sub ModernTabListControl1_SelectedIndexChanged(发送者 As Object, 事件参数 As EventArgs) Handles ModernTabListControl1.SelectedIndexChanged
@@ -91,20 +99,17 @@ Public Class FormMain_v6
             $"   |   GPU {MainAppUsageCounter.GetGpuUsagePercent():F1}% {MainAppUsageCounter.GetGpuDedicatedMemoryBytes() / 1024 / 1024:F0}M + {MainAppUsageCounter.GetGpuSharedMemoryBytes() / 1024 / 1024:F0}M")
     End Sub
 
-    Private Sub 编码任务已更新(任务 As 编码任务_v6)
-        请求刷新任务数量选项卡()
-    End Sub
-
     Private Sub 请求刷新任务数量选项卡()
         If IsDisposed OrElse Disposing OrElse Not IsHandleCreated Then Return
-        If InvokeRequired Then
-            Try
-                BeginInvoke(Sub() 刷新任务数量选项卡())
-            Catch ex As InvalidOperationException
-            End Try
-            Return
-        End If
-        刷新任务数量选项卡()
+        If Threading.Interlocked.Exchange(数量刷新已投递, 1) <> 0 Then Return
+        Try
+            BeginInvoke(Sub()
+                            Threading.Interlocked.Exchange(数量刷新已投递, 0)
+                            刷新任务数量选项卡()
+                        End Sub)
+        Catch ex As InvalidOperationException
+            Threading.Interlocked.Exchange(数量刷新已投递, 0)
+        End Try
     End Sub
 
     Private Sub 刷新任务数量选项卡()

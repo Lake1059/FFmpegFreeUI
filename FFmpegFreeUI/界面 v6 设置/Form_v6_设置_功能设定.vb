@@ -46,12 +46,8 @@ Public Class Form_v6_设置_功能设定
         设置_v6.实例对象.任务失败自动删除输出文件 = MCB_任务失败删除文件.SelectedIndex
     End Sub
 
-    Private Sub MCB_编码队列显示最新日志行_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_编码队列显示最新日志行.SelectedIndexChanged
-        设置_v6.设置队列最新日志(MCB_编码队列显示最新日志行.SelectedIndex)
-    End Sub
-
-    Private Sub MCB_任务日志保留行数_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_任务日志保留行数.SelectedIndexChanged
-        设置_v6.设置任务日志保留行数(MCB_任务日志保留行数.SelectedIndex)
+    Private Sub MCB_进度日志保留等级_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_进度日志保留等级.SelectedIndexChanged
+        设置_v6.设置进度日志保留等级(MCB_进度日志保留等级.SelectedIndex)
     End Sub
 
     Private Sub MCB_任务日志性能计数器_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_任务日志性能计数器.SelectedIndexChanged

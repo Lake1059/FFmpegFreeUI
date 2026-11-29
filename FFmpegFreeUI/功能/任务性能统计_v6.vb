@@ -1,6 +1,6 @@
 Imports LakeUI
 
-' 独立于任务日志窗口的按需采样器，供队列和 Agent 共用。
+' 独立于任务状态窗口的按需采样器，供队列和 Agent 共用。
 Public NotInheritable Class 任务性能统计_v6
     Private Sub New()
     End Sub

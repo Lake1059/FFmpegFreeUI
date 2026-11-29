@@ -6,7 +6,7 @@ Imports System.Text.Json.Serialization
 Public Class 插件管理
 
     Public Shared ReadOnly Property 由插件加载的自定义界面 As New Dictionary(Of String, Control)(StringComparer.CurrentCultureIgnoreCase)
-    Private Shared ReadOnly 编码队列事件订阅列表 As New List(Of Action(Of String, String))
+    Private Shared 编码队列事件订阅列表 As (筛选 As String, 回调 As Action(Of String, String))() = {}
     Private Shared ReadOnly 编码队列事件锁 As New Object
     Private Shared ReadOnly 编码队列事件序列化选项 As New JsonSerializerOptions With {
         .PropertyNamingPolicy = Nothing,
@@ -16,10 +16,6 @@ Public Class 插件管理
     Private Shared 编码队列事件已连接 As Boolean = False
 
     Public Shared Sub 启动时加载插件()
-        If Not 编码队列事件已连接 Then
-            AddHandler 编码队列_v6.插件事件已触发, AddressOf 编码队列事件处理
-            编码队列事件已连接 = True
-        End If
         Dim 插件文件夹路径 As String = Path.Combine(Application.StartupPath, "Plugin")
         If Not Directory.Exists(插件文件夹路径) Then Exit Sub
 
@@ -64,20 +60,25 @@ Public Class 插件管理
         If action Is Nothing Then Exit Sub
         Dim filter = If(事件名称, "").Trim()
         SyncLock 编码队列事件锁
-            编码队列事件订阅列表.Add(Sub(name As String, data As String)
-                               If filter = "" OrElse filter = "*" OrElse String.Equals(filter, name, StringComparison.OrdinalIgnoreCase) Then
-                                   Try
-                                       action(name, data)
-                                   Catch
-                                       '插件回调异常不得影响编码队列
-                                   End Try
-                               End If
-                           End Sub)
+            编码队列事件订阅列表 = 编码队列事件订阅列表.Append((filter, action)).ToArray()
+            If Not 编码队列事件已连接 Then
+                AddHandler 编码队列_v6.插件事件已触发, AddressOf 编码队列事件处理
+                编码队列事件已连接 = True
+            End If
         End SyncLock
     End Sub
 
     <CodeAnalysis.SuppressMessage("Style", "IDE0037:使用推断的成员名称", Justification:="<挂起>")>
     Private Shared Sub 编码队列事件处理(事件名称 As String, task As 编码任务_v6, log As 编码任务日志条目_v6)
+        Dim subscriptions As (筛选 As String, 回调 As Action(Of String, String))()
+        SyncLock 编码队列事件锁
+            subscriptions = 编码队列事件订阅列表
+        End SyncLock
+        If subscriptions.Length = 0 Then Return
+        Dim callbacks = subscriptions.Where(Function(item) item.筛选 = "" OrElse item.筛选 = "*" OrElse
+                                              String.Equals(item.筛选, 事件名称, StringComparison.OrdinalIgnoreCase)).ToArray()
+        If callbacks.Length = 0 Then Return
+
         Dim data As String
         Try
             data = JsonSerializer.Serialize(New With {
@@ -93,8 +94,8 @@ Public Class 插件管理
                 .progress = task.进度?.百分比,
                 .progressText = task.进度?.进度文本,
                 .currentStage = task.当前步骤?.显示名称,
-                .realtimeOutput = task.实时输出,
-                .nonProgressOutput = task.非进度输出列表?.ToArray()
+                .realtimeOutput = If(log?.文本, ""),
+                .nonProgressOutput = Array.Empty(Of String)()
             },
             .log = If(log Is Nothing, Nothing, New With {
                 .sequence = log.序号,
@@ -110,13 +111,9 @@ Public Class 插件管理
             Exit Sub
         End Try
 
-        Dim callbacks As List(Of Action(Of String, String))
-        SyncLock 编码队列事件锁
-            callbacks = 编码队列事件订阅列表.ToList()
-        End SyncLock
         For Each callback In callbacks
             Try
-                callback(事件名称, data)
+                callback.回调(事件名称, data)
             Catch
             End Try
         Next

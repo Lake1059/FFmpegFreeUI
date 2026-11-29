@@ -168,7 +168,7 @@ Partial Public Class 编码队列_v6
         Return cache.任务.Count
     End Function
 
-    Public Shared Function 加载未处理任务缓存() As Integer
+    Public Shared Function 加载未处理任务缓存(Optional 加载后删除 As Boolean = True) As Integer
         Dim cache = 读取未处理任务缓存文件()
         If cache Is Nothing OrElse cache.任务 Is Nothing OrElse cache.任务.Count = 0 Then
             删除未处理任务缓存()
@@ -200,7 +200,9 @@ Partial Public Class 编码队列_v6
                 队列项目.AddRange(restored)
                 For Each task In restored
                     任务索引.Add(task.ID, task)
+                    登记新增任务(task)
                 Next
+                请求保存队列核心()
             End SyncLock
             For Each task In restored
                 触发插件事件("task.added", task)
@@ -208,7 +210,7 @@ Partial Public Class 编码队列_v6
             RaiseEvent 队列已变化()
         End If
 
-        删除未处理任务缓存()
+        If 加载后删除 Then 删除未处理任务缓存()
         Return restored.Count
     End Function
 
@@ -288,13 +290,14 @@ Partial Public Class 编码队列_v6
             队列项目.AddRange(added)
             For Each task In added
                 任务索引.Add(task.ID, task)
+                登记新增任务(task)
             Next
+            请求保存队列核心()
         End SyncLock
         For Each task In added
             触发插件事件("task.added", task)
         Next
         RaiseEvent 队列已变化()
-        请求保存队列()
         If 应启动空闲队列 Then 请求自动调度(新任务起始索引)
         Return added
     End Function
@@ -315,10 +318,11 @@ Partial Public Class 编码队列_v6
             新任务起始索引 = 队列项目.Count
             队列项目.Add(task)
             任务索引.Add(task.ID, task)
+            登记新增任务(task)
+            请求保存队列核心()
         End SyncLock
         触发插件事件("task.added", task)
         RaiseEvent 队列已变化()
-        请求保存队列()
         If 应启动空闲队列 Then 请求自动调度(新任务起始索引)
         Return task
     End Function
@@ -503,8 +507,10 @@ Partial Public Class 编码队列_v6
                               If Not idSet.Contains(task.ID) OrElse Not task.可移除 Then Return False
                               removed.Add(task)
                               任务索引.Remove(task.ID)
+                              待写任务.Add(task.ID)
                               Return True
                           End Function)
+            If removed.Count > 0 Then 请求保存队列核心()
         End SyncLock
         For Each task In removed
             触发插件事件("task.removed", task)
@@ -546,6 +552,8 @@ Partial Public Class 编码队列_v6
             If ids.Any(Function(id) Not 任务索引.ContainsKey(id)) Then Return False
             队列项目.Clear()
             队列项目.AddRange(ids.Select(Function(id) 任务索引(id)))
+            待写排序 = True
+            请求保存队列核心()
         End SyncLock
         RaiseEvent 队列已变化()
         Return True
@@ -564,6 +572,7 @@ Partial Public Class 编码队列_v6
         If idSet.Count = 0 Then Exit Sub
         SyncLock 队列锁
             If 队列项目.Any(Function(x) idSet.Contains(x.ID) AndAlso Not x.可排序) Then Exit Sub
+            Dim moved As Boolean
             If direction < 0 Then
                 For i = 1 To 队列项目.Count - 1
                     If idSet.Contains(队列项目(i).ID) AndAlso Not idSet.Contains(队列项目(i - 1).ID) AndAlso 队列项目(i - 1).可排序 Then
@@ -580,6 +589,10 @@ Partial Public Class 编码队列_v6
                         队列项目(i) = temp
                     End If
                 Next
+            End If
+            If moved Then
+                待写排序 = True
+                请求保存队列核心()
             End If
         End SyncLock
         RaiseEvent 队列已变化()
@@ -699,18 +712,22 @@ Partial Public Class 编码队列_v6
         If tasks Is Nothing Then Exit Sub
         Dim hasChanges As Boolean = False
         For Each task In tasks
+            请求保存任务(task)
             RaiseEvent 任务已更新(task)
             hasChanges = True
         Next
         If hasChanges Then RaiseEvent 任务需立即刷新()
-        If hasChanges Then 请求保存队列()
     End Sub
 
     Friend Shared Sub 通知任务更新(task As 编码任务_v6, Optional 立即刷新 As Boolean = True)
+        If 立即刷新 Then 请求保存任务(task)
         RaiseEvent 任务已更新(task)
         If 立即刷新 Then RaiseEvent 任务需立即刷新()
-        请求保存队列()
     End Sub
+
+    Friend Shared Function 有插件事件监听器() As Boolean
+        Return 插件事件已触发Event IsNot Nothing
+    End Function
 
     Friend Shared Sub 触发插件事件(事件名称 As String, task As 编码任务_v6, Optional 日志 As 编码任务日志条目_v6 = Nothing)
         If String.IsNullOrWhiteSpace(事件名称) OrElse task Is Nothing Then Exit Sub

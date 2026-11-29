@@ -8,6 +8,11 @@ Public NotInheritable Class 用户使用统计_v6
     Private Shared ReadOnly 时长里程碑Ticks As Long = TimeSpan.FromHours(240).Ticks
     Private Shared ReadOnly 后台调度器 As TaskScheduler =
         New ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 1).ExclusiveScheduler
+    Private Const 统计保存间隔毫秒 As Integer = 2000
+    Private Shared ReadOnly 统计锁 As New Object()
+    Private Shared 统计待保存 As Boolean
+    Private Shared 统计保存已预约 As Boolean
+    Private Shared 统计保存计时器 As System.Threading.Timer
     Private Shared ReadOnly 提示队列锁 As New Object()
     Private Shared 提示队列尾 As Task = Task.CompletedTask
     Private Shared ReadOnly ButtonTexts As String() = {"当然", "现在不"}
@@ -16,25 +21,47 @@ Public NotInheritable Class 用户使用统计_v6
     End Sub
 
     Public Shared Sub 记录编码任务执行结果(成功完成 As Boolean, 执行时长 As TimeSpan)
-        Dim 记录任务 = 后台执行(
-            Function()
-                Dim 设置 = 设置_v6.实例对象
-                设置.用户统计_任务执行总时长Ticks = 安全累加(设置.用户统计_任务执行总时长Ticks, Math.Max(0, 执行时长.Ticks))
-
-                Dim 提示项目 As New List(Of String)
-                If 成功完成 Then
-                    设置.用户统计_成功编码任务数 = 安全累加(设置.用户统计_成功编码任务数, 1)
-                    If Not 设置.用户统计_首次成功提示已显示 Then
-                        设置.用户统计_首次成功提示已显示 = True
-                        提示项目.Add("首次成功编码任务")
-                    End If
+        Dim 显示首次提示 As Boolean
+        SyncLock 统计锁
+            Dim 设置 = 设置_v6.实例对象
+            设置.用户统计_任务执行总时长Ticks = 安全累加(设置.用户统计_任务执行总时长Ticks, Math.Max(0, 执行时长.Ticks))
+            If 成功完成 Then
+                设置.用户统计_成功编码任务数 = 安全累加(设置.用户统计_成功编码任务数, 1)
+                If Not 设置.用户统计_首次成功提示已显示 Then
+                    设置.用户统计_首次成功提示已显示 = True
+                    显示首次提示 = True
                 End If
+            End If
+            请求保存统计核心()
+        End SyncLock
+        If 显示首次提示 Then 显示首次成功提示Async()
+    End Sub
 
-                设置_v6.后台保存设置()
-                Return 提示项目
-            End Function)
+    Private Shared Sub 请求保存统计核心()
+        统计待保存 = True
+        If 统计保存已预约 Then Return
+        统计保存已预约 = True
+        If 统计保存计时器 Is Nothing Then 统计保存计时器 = New System.Threading.Timer(AddressOf 统计保存计时到期)
+        统计保存计时器.Change(统计保存间隔毫秒, Timeout.Infinite)
+    End Sub
 
-        完成记录并提示(记录任务)
+    Private Shared Sub 统计保存计时到期(state As Object)
+        SyncLock 统计锁
+            统计待保存 = False
+        End SyncLock
+        Try
+            设置_v6.后台保存设置()
+        Catch ex As Exception When TypeOf ex Is IO.IOException OrElse TypeOf ex Is UnauthorizedAccessException
+            Trace.TraceWarning("保存任务统计失败：" & ex.Message)
+            SyncLock 统计锁
+                统计待保存 = True
+            End SyncLock
+        Finally
+            SyncLock 统计锁
+                统计保存已预约 = False
+                If 统计待保存 Then 请求保存统计核心()
+            End SyncLock
+        End Try
     End Sub
 
     Public Shared Sub 启动时后台检查(所属窗体 As Form)
@@ -54,10 +81,9 @@ Public NotInheritable Class 用户使用统计_v6
         End Try
     End Sub
 
-    Private Shared Async Sub 完成记录并提示(记录任务 As Task(Of List(Of String)))
+    Private Shared Async Sub 显示首次成功提示Async()
         Try
-            Dim 提示项目 = Await 记录任务
-            Await 排队显示赞助提示Async(Nothing, 提示项目)
+            Await 排队显示赞助提示Async(Nothing, {"首次成功编码任务"})
         Catch
         End Try
     End Sub
@@ -66,23 +92,24 @@ Public NotInheritable Class 用户使用统计_v6
         Dim 设置 = 设置_v6.实例对象
         Dim 提示项目 As New List(Of String)
 
-        If 设置.用户统计_成功编码任务数 > 0 AndAlso Not 设置.用户统计_首次成功提示已显示 Then
-            设置.用户统计_首次成功提示已显示 = True
-            提示项目.Add("首次成功编码任务")
-        End If
+        SyncLock 统计锁
+            If 设置.用户统计_成功编码任务数 > 0 AndAlso Not 设置.用户统计_首次成功提示已显示 Then
+                设置.用户统计_首次成功提示已显示 = True
+                提示项目.Add("首次成功编码任务")
+            End If
 
-        Dim 编码任务百次档位 = Math.Max(0, 设置.用户统计_成功编码任务数) \ 100
-        If 编码任务百次档位 > 设置.用户统计_已提示编码任务百次档位 Then
-            设置.用户统计_已提示编码任务百次档位 = 编码任务百次档位
-            提示项目.Add($"{编码任务百次档位 * 100} 次成功编码任务")
-        End If
+            Dim 编码任务百次档位 = Math.Max(0, 设置.用户统计_成功编码任务数) \ 100
+            If 编码任务百次档位 > 设置.用户统计_已提示编码任务百次档位 Then
+                设置.用户统计_已提示编码任务百次档位 = 编码任务百次档位
+                提示项目.Add($"{编码任务百次档位 * 100} 次成功编码任务")
+            End If
 
-        Dim 任务时长240小时档位 = Math.Max(0, 设置.用户统计_任务执行总时长Ticks) \ 时长里程碑Ticks
-        If 任务时长240小时档位 > 设置.用户统计_已提示任务时长240小时档位 Then
-            设置.用户统计_已提示任务时长240小时档位 = 任务时长240小时档位
-            提示项目.Add($"累计 {任务时长240小时档位 * 240} 小时的任务执行")
-        End If
-
+            Dim 任务时长240小时档位 = Math.Max(0, 设置.用户统计_任务执行总时长Ticks) \ 时长里程碑Ticks
+            If 任务时长240小时档位 > 设置.用户统计_已提示任务时长240小时档位 Then
+                设置.用户统计_已提示任务时长240小时档位 = 任务时长240小时档位
+                提示项目.Add($"累计 {任务时长240小时档位 * 240} 小时的任务执行")
+            End If
+        End SyncLock
         If 提示项目.Count > 0 Then 设置_v6.后台保存设置()
         Return 提示项目
     End Function

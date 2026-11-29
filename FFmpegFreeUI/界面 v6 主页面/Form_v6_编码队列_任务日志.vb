@@ -1,50 +1,15 @@
-Imports System.Text
-
 Public Class Form_v6_编码队列_任务日志
     Private Shared ReadOnly 任务窗口 As New 编码队列任务窗口组_v6(Of Form_v6_编码队列_任务日志)(
         Function(task) New Form_v6_编码队列_任务日志(task))
 
-    Private 当前任务ID As String = ""
-    Private 当前显示模式 As 编码任务日志显示模式_v6 = 编码任务日志显示模式_v6.最新输出不含进度
-    Private 已显示日志版本号 As Long = 0
-    Private 已显示最小序号 As Long = 0
-    Private 已显示最大序号 As Long = 0
-    Private 已显示行数 As Integer = 0
-    Private 已显示日志结构版本号 As Long = 0
-    Private 当前阶段名 As String = ""
-    Private 正在重载 As Boolean = False
-    Private 窗体已加载 As Boolean = False
-    Private 待刷新当前任务 As Boolean = False
-    Private 待强制重载 As Boolean = False
-    Private 后台任务待刷新 As Integer
-    Private 日志刷新令牌 As Integer = 0
-    Private 日志刷新取消源 As Threading.CancellationTokenSource
+    Private ReadOnly 当前任务ID As String
     Private ReadOnly 刷新计时器 As New Timer With {.Interval = 500}
     Private ReadOnly 性能计数器刷新计时器 As New Timer With {.Interval = 1000}
+    Private 已读进度日志版本 As Long
+    Private 进度日志文本 As String = ""
+    Private 上次状态文本 As String
     Private 当前性能计数器 As LakeUI.MainAppUsageCounter
-    Private 当前性能计数器进程ID As Integer = 0
-
-    Private Class 日志刷新结果
-        Public Property 任务ID As String = ""
-        Public Property 任务显示名称 As String = ""
-        Public Property 显示模式 As 编码任务日志显示模式_v6
-        Public Property 阶段名 As String = ""
-        Public Property 日志版本号 As Long = 0
-        Public Property 日志结构版本号 As Long = 0
-        Public Property 最小序号 As Long = 0
-        Public Property 最大序号 As Long = 0
-        Public Property 行数 As Integer = 0
-        Public Property 强制重载 As Boolean = False
-        Public Property 需要重载 As Boolean = False
-        Public Property 重载文本 As String = ""
-        Public Property 追加行 As New List(Of String)
-
-        Public ReadOnly Property 有内容变化 As Boolean
-            Get
-                Return 需要重载 OrElse 追加行.Count > 0
-            End Get
-        End Property
-    End Class
+    Private 当前性能计数器进程ID As Integer
 
     Public Sub New()
         Me.New(Nothing)
@@ -53,7 +18,6 @@ Public Class Form_v6_编码队列_任务日志
     Private Sub New(task As 编码任务_v6)
         InitializeComponent()
         当前任务ID = If(task?.ID, "")
-        If task IsNot Nothing Then 更新标题与状态(获取任务显示名称(task), 0)
     End Sub
 
     Friend Shared Sub 打开或激活(owner As Form, tasks As IEnumerable(Of 编码任务_v6))
@@ -62,11 +26,11 @@ Public Class Form_v6_编码队列_任务日志
 
     Public Shared Sub 刷新任务性能计数器设置()
         For Each window In 任务窗口.获取已打开窗口()
-            window.UI执行(AddressOf window.刷新任务性能计数器)
+            If Not window.IsDisposed Then window.刷新任务性能计数器()
         Next
     End Sub
 
-    Private Sub Form_v6_编码队列_任务日志_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Sub 任务状态窗口_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.Icon = FormMain_v6.Icon
         SetControlFont(设置_v6.实例对象.字体, Me, , True)
         If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
@@ -74,301 +38,46 @@ Public Class Form_v6_编码队列_任务日志
             ModernPanel1.BackColor = Color.Transparent
             ModernPanel1.BackColor1 = Color.Transparent
         End If
-        ModernTextBox1.SyntaxHighlighter = FFmpeg输出语法高亮器_v6.默认实例
-        ModernTextBox1.EnableSyntaxHighlight = True
-        ModernTextBox1.MaxUndoCount = 0
-        ModernTextBox1.PreserveScrollPosition = Not ModernCheckBox1.Checked
-        If MCB_显示模式.SelectedIndex < 0 Then MCB_显示模式.SelectedIndex = 1
-        应用任务性能计数器可见性()
         AddHandler 刷新计时器.Tick, AddressOf 刷新计时器_Tick
         AddHandler 性能计数器刷新计时器.Tick, AddressOf 性能计数器刷新计时器_Tick
-        AddHandler 编码队列_v6.任务已更新, AddressOf 任务已更新
-        AddHandler 编码队列_v6.队列已变化, AddressOf 队列已变化
-        窗体已加载 = True
         刷新计时器.Start()
-        刷新当前任务(True)
-    End Sub
-
-    Private Sub Form_v6_编码队列_任务日志_Disposed(sender As Object, e As EventArgs) Handles MyBase.Disposed
-        窗体已加载 = False
-        RemoveHandler 编码队列_v6.任务已更新, AddressOf 任务已更新
-        RemoveHandler 编码队列_v6.队列已变化, AddressOf 队列已变化
-        RemoveHandler 刷新计时器.Tick, AddressOf 刷新计时器_Tick
-        RemoveHandler 性能计数器刷新计时器.Tick, AddressOf 性能计数器刷新计时器_Tick
-        刷新计时器.Stop()
-        刷新计时器.Dispose()
-        性能计数器刷新计时器.Stop()
-        性能计数器刷新计时器.Dispose()
-        日志刷新令牌 += 1
-        取消当前日志刷新()
-        释放当前性能计数器()
-    End Sub
-
-    Private Sub 任务已更新(任务 As 编码任务_v6)
-        If 任务 Is Nothing OrElse 任务.ID <> 当前任务ID Then Exit Sub
-        Threading.Interlocked.Exchange(后台任务待刷新, 1)
-    End Sub
-
-    Private Sub 队列已变化()
-        UI执行(Sub()
-                 If 当前任务ID = "" Then Exit Sub
-                 If 编码队列_v6.根据ID获取任务(当前任务ID) Is Nothing Then
-                     显示任务已移除()
-                 Else
-                     请求刷新当前任务(False)
-                 End If
-             End Sub)
-    End Sub
-
-    Private Sub UI执行(action As Action)
-        If action Is Nothing OrElse IsDisposed OrElse Disposing Then Exit Sub
-        If InvokeRequired Then
-            Try
-                BeginInvoke(Sub()
-                                If Not IsDisposed AndAlso Not Disposing Then action()
-                            End Sub)
-            Catch ex As InvalidOperationException
-                ' The window may close between the event and BeginInvoke.
-            End Try
-        Else
-            action()
-        End If
-    End Sub
-
-    Private Sub 请求刷新当前任务(forceReload As Boolean)
-        If forceReload Then 待强制重载 = True
-        待刷新当前任务 = True
-        If Not 刷新计时器.Enabled Then 刷新计时器.Start()
-    End Sub
-
-    Private Sub 刷新计时器_Tick(sender As Object, e As EventArgs)
-        If Threading.Interlocked.Exchange(后台任务待刷新, 0) <> 0 Then 待刷新当前任务 = True
-        If Not 待刷新当前任务 Then Exit Sub
-
-        Dim forceReload = 待强制重载
-        待刷新当前任务 = False
-        待强制重载 = False
-        刷新当前任务(forceReload)
-    End Sub
-
-    Private Sub 显示任务已移除()
-        当前任务ID = ""
-        待刷新当前任务 = False
-        待强制重载 = False
-        刷新计时器.Stop()
-        日志刷新令牌 += 1
-        取消当前日志刷新()
-        Text &= "（任务已移除）"
+        刷新当前任务()
         刷新任务性能计数器()
     End Sub
 
-    Private Sub 刷新当前任务(forceReload As Boolean)
-        If 当前任务ID = "" OrElse Not 窗体已加载 Then Exit Sub
+    Private Sub 任务状态窗口_Disposed(sender As Object, e As EventArgs) Handles MyBase.Disposed
+        刷新计时器.Dispose()
+        性能计数器刷新计时器.Dispose()
+        释放当前性能计数器()
+    End Sub
 
+    Private Sub 刷新计时器_Tick(sender As Object, e As EventArgs)
+        刷新当前任务()
+    End Sub
+
+    Private Sub 刷新当前任务()
         Dim task = 编码队列_v6.根据ID获取任务(当前任务ID)
         If task Is Nothing Then
-            显示任务已移除()
-            Exit Sub
+            进度日志文本 = ""
+            ModernTextBox1.Text = "任务已移除"
+            刷新计时器.Stop()
+            性能计数器刷新计时器.Stop()
+            释放当前性能计数器()
+            MB_任务性能计数器.Text = "当前任务没有活动进程"
+            Return
         End If
-        更新任务性能计数器(task)
-
-        Dim mode = 获取当前显示模式()
-        Dim stageName = If(task.当前步骤?.显示名称, "")
-        If mode = 编码任务日志显示模式_v6.当前阶段输出 AndAlso stageName <> 当前阶段名 Then forceReload = True
-        当前显示模式 = mode
-        当前阶段名 = stageName
-
-        Dim versionInfo = task.获取日志版本信息()
-        If Not forceReload AndAlso versionInfo.日志版本号 = 已显示日志版本号 AndAlso versionInfo.日志结构版本号 = 已显示日志结构版本号 Then
-            更新标题与状态(获取任务显示名称(task), 已显示行数)
-            Exit Sub
-        End If
-
-        启动后台日志刷新(
-            task,
-            task.ID,
-            获取任务显示名称(task),
-            mode,
-            stageName,
-            forceReload,
-            已显示日志版本号,
-            已显示日志结构版本号,
-            已显示最小序号,
-            已显示最大序号,
-            已显示行数)
-    End Sub
-
-    Private Sub 启动后台日志刷新(task As 编码任务_v6,
-                            taskId As String,
-                            taskDisplayName As String,
-                            mode As 编码任务日志显示模式_v6,
-                            stageName As String,
-                            forceReload As Boolean,
-                            displayedLogVersion As Long,
-                            displayedStructureVersion As Long,
-                            displayedMinSequence As Long,
-                            displayedMaxSequence As Long,
-                            displayedLineCount As Integer)
-        日志刷新令牌 += 1
-        Dim requestToken = 日志刷新令牌
-        取消当前日志刷新()
-        日志刷新取消源 = New Threading.CancellationTokenSource()
-        Dim cancellationToken = 日志刷新取消源.Token
-
-        Threading.Tasks.Task.Run(
-            Sub()
-                Try
-                    Dim result = 构建日志刷新结果(
-                        task,
-                        taskId,
-                        taskDisplayName,
-                        mode,
-                        stageName,
-                        forceReload,
-                        displayedLogVersion,
-                        displayedStructureVersion,
-                        displayedMinSequence,
-                        displayedMaxSequence,
-                        displayedLineCount,
-                        cancellationToken)
-
-                    If cancellationToken.IsCancellationRequested Then Exit Sub
-                    UI执行(Sub()
-                             If cancellationToken.IsCancellationRequested OrElse requestToken <> 日志刷新令牌 Then Exit Sub
-                             应用日志刷新结果(result)
-                         End Sub)
-                Catch ex As OperationCanceledException
-                Catch
-                End Try
-            End Sub,
-            cancellationToken)
-    End Sub
-
-    Private Shared Function 构建日志刷新结果(task As 编码任务_v6,
-                                      taskId As String,
-                                      taskDisplayName As String,
-                                      mode As 编码任务日志显示模式_v6,
-                                      stageName As String,
-                                      forceReload As Boolean,
-                                      displayedLogVersion As Long,
-                                      displayedStructureVersion As Long,
-                                      displayedMinSequence As Long,
-                                      displayedMaxSequence As Long,
-                                      displayedLineCount As Integer,
-                                      cancellationToken As Threading.CancellationToken) As 日志刷新结果
-        cancellationToken.ThrowIfCancellationRequested()
-
-        Dim snapshot = task.获取日志快照数据(mode, stageName)
-        Dim entries = If(snapshot?.条目, New List(Of 编码任务日志条目_v6))
-        Dim minSequence As Long = 0
-        Dim maxSequence As Long = 0
-        If entries.Count > 0 Then
-            minSequence = entries(0).序号
-            maxSequence = entries(entries.Count - 1).序号
-        End If
-
-        Dim result As New 日志刷新结果 With {
-            .任务ID = taskId,
-            .任务显示名称 = taskDisplayName,
-            .显示模式 = mode,
-            .阶段名 = stageName,
-            .日志版本号 = snapshot.日志版本号,
-            .日志结构版本号 = snapshot.日志结构版本号,
-            .最小序号 = minSequence,
-            .最大序号 = maxSequence,
-            .行数 = entries.Count,
-            .强制重载 = forceReload
-        }
-
-        Dim canAppend = Not forceReload
-        If canAppend AndAlso displayedLineCount > 0 Then
-            canAppend =
-                entries.Count >= displayedLineCount AndAlso
-                entries.Count > 0 AndAlso
-                minSequence = displayedMinSequence AndAlso
-                entries(displayedLineCount - 1).序号 = displayedMaxSequence
-        End If
-
-        result.需要重载 = Not canAppend
-        If result.需要重载 Then
-            result.重载文本 = 构建日志文本(entries, cancellationToken)
-        Else
-            For i = displayedLineCount To entries.Count - 1
-                cancellationToken.ThrowIfCancellationRequested()
-                result.追加行.Add(获取日志条目显示文本(entries(i)))
-            Next
-        End If
-
-        Return result
-    End Function
-
-    Private Shared Function 构建日志文本(entries As List(Of 编码任务日志条目_v6), cancellationToken As Threading.CancellationToken) As String
-        If entries Is Nothing OrElse entries.Count = 0 Then Return ""
-        Dim sb As New StringBuilder()
-        For i = 0 To entries.Count - 1
-            cancellationToken.ThrowIfCancellationRequested()
-            If i > 0 Then sb.AppendLine()
-            sb.Append(获取日志条目显示文本(entries(i)))
-        Next
-        Return sb.ToString()
-    End Function
-
-    Private Sub 应用日志刷新结果(result As 日志刷新结果)
-        If result Is Nothing OrElse 当前任务ID <> result.任务ID Then Exit Sub
-        正在重载 = True
-        Dim originalPreserveScrollPosition = ModernTextBox1.PreserveScrollPosition
-        Try
-            Dim shouldScrollToBottom = ModernCheckBox1.Checked AndAlso result.有内容变化
-            If result.需要重载 Then
-                ModernTextBox1.PreserveScrollPosition = Not result.强制重载 AndAlso Not shouldScrollToBottom
-                ModernTextBox1.Text = result.重载文本
-            Else
-                ModernTextBox1.PreserveScrollPosition = Not shouldScrollToBottom
-                For Each line In result.追加行
-                    ModernTextBox1.AppendLine(line)
-                Next
-            End If
-
-            已显示日志版本号 = result.日志版本号
-            已显示日志结构版本号 = result.日志结构版本号
-            已显示最小序号 = result.最小序号
-            已显示最大序号 = result.最大序号
-            已显示行数 = result.行数
-            更新标题与状态(result.任务显示名称, result.行数)
-            If shouldScrollToBottom Then 延迟滚动到底部()
-        Finally
-            ModernTextBox1.PreserveScrollPosition = originalPreserveScrollPosition
-            正在重载 = False
-        End Try
-    End Sub
-
-    Private Sub 取消当前日志刷新()
-        If 日志刷新取消源 Is Nothing Then Exit Sub
-        Try
-            日志刷新取消源.Cancel()
-        Catch
-        End Try
-        Try
-            日志刷新取消源.Dispose()
-        Catch
-        End Try
-        日志刷新取消源 = Nothing
-    End Sub
-
-    Private Shared Function 获取日志条目显示文本(entry As 编码任务日志条目_v6) As String
-        Return If(entry?.文本, "").Replace(vbCr, "").Replace(vbLf, "")
-    End Function
-
-    Private Sub 延迟滚动到底部()
-        If Not ModernCheckBox1.Checked Then Exit Sub
-        BeginInvoke(Sub()
-                        If IsDisposed OrElse Not ModernCheckBox1.Checked Then Exit Sub
-                        ModernTextBox1.ScrollToBottom()
-                    End Sub)
-    End Sub
-
-    Private Sub 更新标题与状态(taskDisplayName As String, lineCount As Integer)
-        Text = "任务日志 - " & taskDisplayName
+        Dim title = "任务状态 - " & 获取任务显示名称(task)
+        If Text <> title Then Text = title
+        Dim progress = task.进度
+        Dim stage = If(task.当前步骤?.显示名称, progress?.当前阶段)
+        Dim details = $"状态：{task.状态}{vbCrLf}阶段：{stage}{vbCrLf}进度：{progress?.进度文本}{vbCrLf}耗时：{编码进度_v6.格式化秒(task.总耗时.TotalSeconds)}"
+        If task.恢复进程仍在运行 Then details &= vbCrLf & "恢复的进程仍在运行"
+        Dim updatedLog = task.读取更新的进度日志(已读进度日志版本)
+        If updatedLog Is Nothing AndAlso 上次状态文本 = details Then Return
+        上次状态文本 = details
+        If updatedLog IsNot Nothing Then 进度日志文本 = updatedLog
+        If 进度日志文本.Length > 0 Then details &= vbCrLf & vbCrLf & "进度日志" & vbCrLf & 进度日志文本
+        ModernTextBox1.Text = details
     End Sub
 
     Private Sub 应用任务性能计数器可见性()
@@ -441,28 +150,4 @@ Public Class Form_v6_编码队列_任务日志
         Return IO.Path.GetFileName(task.输入文件)
     End Function
 
-    Private Function 获取当前显示模式() As 编码任务日志显示模式_v6
-        Select Case MCB_显示模式.SelectedIndex
-            Case 1 : Return 编码任务日志显示模式_v6.最新输出不含进度
-            Case 2 : Return 编码任务日志显示模式_v6.仅错误信息
-            Case 3 : Return 编码任务日志显示模式_v6.当前阶段输出
-            Case Else : Return 编码任务日志显示模式_v6.全部输出
-        End Select
-    End Function
-
-    Private Sub MCB_显示模式_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_显示模式.SelectedIndexChanged
-        待刷新当前任务 = False
-        待强制重载 = False
-        刷新当前任务(True)
-    End Sub
-
-    Private Sub ModernCheckBox1_CheckedChanged(sender As Object, e As EventArgs) Handles ModernCheckBox1.CheckedChanged
-        ModernTextBox1.PreserveScrollPosition = Not ModernCheckBox1.Checked
-        If ModernCheckBox1.Checked Then ModernTextBox1.ScrollToBottom()
-    End Sub
-
-    Private Sub ModernButton1_Click(sender As Object, e As EventArgs) Handles MB_复制当前视图.Click
-        If String.IsNullOrWhiteSpace(ModernTextBox1.Text) Then Exit Sub
-        Clipboard.SetText(ModernTextBox1.Text)
-    End Sub
 End Class

@@ -41,10 +41,10 @@ Namespace My
         Private Sub MyApplication_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
             Dim 禁止启动位置说明 = 获取禁止启动位置说明(System.Windows.Forms.Application.StartupPath)
             If Not String.IsNullOrEmpty(禁止启动位置说明) Then
-                ExOverlayMsgBox(
-                    $"{vbCrLf}已阻止继续运行，当前启动位置不受支持，命中规则：{vbCrLf}{禁止启动位置说明}{vbCrLf}{vbCrLf}这是以便携形式发行的单文件应用程序，需要建一个文件夹单独装起来，其会将当前目录作为自己的数据目录。规则判定基于系统枚举，无法通过重命名来规避！{vbCrLf}{vbCrLf}可以在桌面上建立文件夹，其他下载和缓存目录不支持子目录。",
+                MsgBox(
+                    $"{vbCrLf}已阻止继续运行，当前启动位置不受支持，命中规则：{vbCrLf}{禁止启动位置说明}{vbCrLf}{vbCrLf}这是以便携形式发行的单文件应用程序，需要建一个文件夹单独装起来，其会将当前目录作为自己的数据目录。规则判定基于系统枚举，无法通过重命名来规避！{vbCrLf}{vbCrLf}可以在桌面上建立文件夹，其他下载和缓存目录均不支持子目录。",
                     MsgBoxStyle.Critical,
-                    "不要直接在桌面、下载目录或缓存目录运行")
+                    "请保持良好的软件使用习惯")
                 End
             End If
             设置_v6.启动时加载设置文件()

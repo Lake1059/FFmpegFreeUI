@@ -148,7 +148,7 @@ Partial Public Class FormMain_v6
             Return
         End If
         Try
-            编码队列_v6.立即保存队列()
+            编码队列_v6.立即保存队列(刷新运行任务:=True)
         Catch 异常 As Exception
             If ExOverlayMsgBox(Me, "保存编码队列失败：" & 异常.Message & vbCrLf & "仍要退出吗？", MsgBoxStyle.YesNo Or MsgBoxStyle.Critical, "队列保存失败") <> MsgBoxResult.Yes Then
                 事件参数.Cancel = True
