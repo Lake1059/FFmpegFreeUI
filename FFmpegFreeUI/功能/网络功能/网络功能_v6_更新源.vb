@@ -137,8 +137,8 @@ Friend NotInheritable Class 网络功能_v6_更新源
         End If
     End Sub
 
-    Friend Shared Function 应用GitHub代理(下载地址 As String) As String
-        If 设置_v6.实例对象.更新服务器选择 <> 1 Then Return 下载地址
+    Friend Shared Function 应用GitHub代理(下载地址 As String, Optional 服务器 As Integer? = Nothing) As String
+        If If(服务器, 设置_v6.实例对象.更新服务器选择) <> 1 Then Return 下载地址
         Return "https://cdn.gh-proxy.org/" & 下载地址
     End Function
 

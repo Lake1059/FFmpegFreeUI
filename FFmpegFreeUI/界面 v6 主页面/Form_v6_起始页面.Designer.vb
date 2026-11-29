@@ -43,6 +43,8 @@ Partial Class Form_v6_起始页面
         HtmlColorLabel6 = New LakeUI.HtmlColorLabel()
         JustEmptyControl2 = New LakeUI.JustEmptyControl()
         ModernPanel4 = New LakeUI.ModernPanel()
+        MP_链接和文档列表 = New LakeUI.ModernPanel()
+        MB_FFmpegFull下载 = New LakeUI.ModernButton()
         MB_FFmpegFull = New LakeUI.ModernButton()
         MB_LakeUI = New LakeUI.ModernButton()
         MB_终末诗 = New LakeUI.ModernButton()
@@ -60,6 +62,7 @@ Partial Class Form_v6_起始页面
         ModernPanel5.SuspendLayout()
         MP_新闻列表.SuspendLayout()
         ModernPanel4.SuspendLayout()
+        MP_链接和文档列表.SuspendLayout()
         SuspendLayout()
         ' 
         ' ModernPanel2
@@ -384,15 +387,8 @@ Partial Class Form_v6_起始页面
         ModernPanel4.BackColor1 = Color.Transparent
         ModernPanel4.BorderRadius = 10
         ModernPanel4.BorderSize = 0
-        ModernPanel4.Controls.Add(MB_ARXChem)
-        ModernPanel4.Controls.Add(MB_终末诗)
-        ModernPanel4.Controls.Add(MB_FFmpegFull)
+        ModernPanel4.Controls.Add(MP_链接和文档列表)
         ModernPanel4.Controls.Add(MB_LakeUI)
-        ModernPanel4.Controls.Add(MB_爱发电)
-        ModernPanel4.Controls.Add(MB_哔哩哔哩)
-        ModernPanel4.Controls.Add(MB_官网)
-        ModernPanel4.Controls.Add(MB_GitHub)
-        ModernPanel4.Controls.Add(MB_AI提示)
         ModernPanel4.Controls.Add(HtmlColorLabel3)
         ModernPanel4.Dock = DockStyle.Left
         ModernPanel4.Location = New Point(15, 130)
@@ -401,16 +397,57 @@ Partial Class Form_v6_起始页面
         ModernPanel4.Padding = New Padding(15)
         ModernPanel4.Size = New Size(300, 500)
         ModernPanel4.TabIndex = 2
-        ' 
+        '
+        ' MP_链接和文档列表
+        '
+        MP_链接和文档列表.BackColor = Color.Transparent
+        MP_链接和文档列表.BackColor1 = Color.Transparent
+        MP_链接和文档列表.BorderRadius = 0
+        MP_链接和文档列表.BorderSize = 0
+        MP_链接和文档列表.Controls.Add(MB_FFmpegFull下载)
+        MP_链接和文档列表.Controls.Add(MB_ARXChem)
+        MP_链接和文档列表.Controls.Add(MB_终末诗)
+        MP_链接和文档列表.Controls.Add(MB_FFmpegFull)
+        MP_链接和文档列表.Controls.Add(MB_爱发电)
+        MP_链接和文档列表.Controls.Add(MB_哔哩哔哩)
+        MP_链接和文档列表.Controls.Add(MB_官网)
+        MP_链接和文档列表.Controls.Add(MB_GitHub)
+        MP_链接和文档列表.Controls.Add(MB_AI提示)
+        MP_链接和文档列表.Dock = DockStyle.Fill
+        MP_链接和文档列表.Location = New Point(20, 51)
+        MP_链接和文档列表.Name = "MP_链接和文档列表"
+        MP_链接和文档列表.ScrollBarMode = LakeUI.ModernPanel.ScrollMode.Vertical
+        MP_链接和文档列表.Size = New Size(260, 379)
+        MP_链接和文档列表.TabIndex = 1
+        '
+        ' MB_FFmpegFull下载
+        '
+        MB_FFmpegFull下载.BackColor1 = Color.Transparent
+        MB_FFmpegFull下载.BorderRadius = 10
+        MB_FFmpegFull下载.BorderSize = 0
+        MB_FFmpegFull下载.Dock = DockStyle.Top
+        MB_FFmpegFull下载.ForeColor = Color.CornflowerBlue
+        MB_FFmpegFull下载.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_FFmpegFull下载.Location = New Point(0, 340)
+        MB_FFmpegFull下载.Margin = New Padding(2)
+        MB_FFmpegFull下载.Name = "MB_FFmpegFull下载"
+        MB_FFmpegFull下载.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_FFmpegFull下载.Size = New Size(260, 50)
+        MB_FFmpegFull下载.SubText = "覆盖绝大部分的日用需求"
+        MB_FFmpegFull下载.SubTextForeColor = Color.DarkGray
+        MB_FFmpegFull下载.TabIndex = 17
+        MB_FFmpegFull下载.Text = "FFmpeg完整版(? 下载链接"
+        MB_FFmpegFull下载.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
+        '
         ' MB_FFmpegFull
-        ' 
+        '
         MB_FFmpegFull.BackColor1 = Color.Transparent
         MB_FFmpegFull.BorderRadius = 10
         MB_FFmpegFull.BorderSize = 0
         MB_FFmpegFull.Dock = DockStyle.Top
         MB_FFmpegFull.ForeColor = Color.CornflowerBlue
         MB_FFmpegFull.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_FFmpegFull.Location = New Point(20, 281)
+        MB_FFmpegFull.Location = New Point(0, 230)
         MB_FFmpegFull.Margin = New Padding(2)
         MB_FFmpegFull.Name = "MB_FFmpegFull"
         MB_FFmpegFull.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -420,9 +457,9 @@ Partial Class Form_v6_起始页面
         MB_FFmpegFull.TabIndex = 15
         MB_FFmpegFull.Text = "群内获取自编译完整版 FFmpeg"
         MB_FFmpegFull.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_LakeUI
-        ' 
+        '
         MB_LakeUI.BackColor1 = Color.Transparent
         MB_LakeUI.BorderRadius = 10
         MB_LakeUI.BorderSize = 0
@@ -438,16 +475,16 @@ Partial Class Form_v6_起始页面
         MB_LakeUI.TabIndex = 14
         MB_LakeUI.Text = "界面主框架：LakeUI v5"
         MB_LakeUI.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_终末诗
-        ' 
+        '
         MB_终末诗.BackColor1 = Color.Transparent
         MB_终末诗.BorderRadius = 10
         MB_终末诗.BorderSize = 0
         MB_终末诗.Dock = DockStyle.Top
         MB_终末诗.ForeColor = Color.YellowGreen
         MB_终末诗.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_终末诗.Location = New Point(20, 331)
+        MB_终末诗.Location = New Point(0, 280)
         MB_终末诗.Margin = New Padding(2)
         MB_终末诗.Name = "MB_终末诗"
         MB_终末诗.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -456,16 +493,16 @@ Partial Class Form_v6_起始页面
         MB_终末诗.TabIndex = 12
         MB_终末诗.Text = "知乎 终末诗的教程"
         MB_终末诗.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_爱发电
-        ' 
+        '
         MB_爱发电.BackColor1 = Color.Transparent
         MB_爱发电.BorderRadius = 10
         MB_爱发电.BorderSize = 0
         MB_爱发电.Dock = DockStyle.Top
         MB_爱发电.ForeColor = Color.MediumPurple
         MB_爱发电.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_爱发电.Location = New Point(20, 231)
+        MB_爱发电.Location = New Point(0, 180)
         MB_爱发电.Margin = New Padding(2)
         MB_爱发电.Name = "MB_爱发电"
         MB_爱发电.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -475,16 +512,16 @@ Partial Class Form_v6_起始页面
         MB_爱发电.TabIndex = 7
         MB_爱发电.Text = "爱发电 ifdian.net"
         MB_爱发电.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_哔哩哔哩
-        ' 
+        '
         MB_哔哩哔哩.BackColor1 = Color.Transparent
         MB_哔哩哔哩.BorderRadius = 10
         MB_哔哩哔哩.BorderSize = 0
         MB_哔哩哔哩.Dock = DockStyle.Top
         MB_哔哩哔哩.ForeColor = Color.FromArgb(CByte(237), CByte(114), CByte(153))
         MB_哔哩哔哩.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_哔哩哔哩.Location = New Point(20, 181)
+        MB_哔哩哔哩.Location = New Point(0, 130)
         MB_哔哩哔哩.Margin = New Padding(2)
         MB_哔哩哔哩.Name = "MB_哔哩哔哩"
         MB_哔哩哔哩.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -494,16 +531,16 @@ Partial Class Form_v6_起始页面
         MB_哔哩哔哩.TabIndex = 6
         MB_哔哩哔哩.Text = "3FUI 开发者主页 (哔哩哔哩)"
         MB_哔哩哔哩.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_官网
-        ' 
+        '
         MB_官网.BackColor1 = Color.Transparent
         MB_官网.BorderRadius = 10
         MB_官网.BorderSize = 0
         MB_官网.Dock = DockStyle.Top
         MB_官网.ForeColor = Color.CornflowerBlue
         MB_官网.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_官网.Location = New Point(20, 131)
+        MB_官网.Location = New Point(0, 80)
         MB_官网.Margin = New Padding(2)
         MB_官网.Name = "MB_官网"
         MB_官网.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -513,16 +550,16 @@ Partial Class Form_v6_起始页面
         MB_官网.TabIndex = 9
         MB_官网.Text = "官网 ffmpegfreeui.top"
         MB_官网.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_GitHub
-        ' 
+        '
         MB_GitHub.BackColor1 = Color.Transparent
         MB_GitHub.BorderRadius = 10
         MB_GitHub.BorderSize = 0
         MB_GitHub.Dock = DockStyle.Top
         MB_GitHub.ForeColor = Color.YellowGreen
         MB_GitHub.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_GitHub.Location = New Point(20, 101)
+        MB_GitHub.Location = New Point(0, 50)
         MB_GitHub.Margin = New Padding(2)
         MB_GitHub.Name = "MB_GitHub"
         MB_GitHub.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -531,16 +568,16 @@ Partial Class Form_v6_起始页面
         MB_GitHub.TabIndex = 5
         MB_GitHub.Text = "3FUI GitHub 仓库"
         MB_GitHub.TextAlign = LakeUI.ModernButton.TextAlignEnum.Left
-        ' 
+        '
         ' MB_AI提示
-        ' 
+        '
         MB_AI提示.BackColor1 = Color.Transparent
         MB_AI提示.BorderRadius = 10
         MB_AI提示.BorderSize = 0
         MB_AI提示.Dock = DockStyle.Top
         MB_AI提示.ForeColor = Color.Goldenrod
         MB_AI提示.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_AI提示.Location = New Point(20, 51)
+        MB_AI提示.Location = New Point(0, 0)
         MB_AI提示.Margin = New Padding(2)
         MB_AI提示.Name = "MB_AI提示"
         MB_AI提示.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -583,7 +620,7 @@ Partial Class Form_v6_起始页面
         MB_ARXChem.Dock = DockStyle.Top
         MB_ARXChem.ForeColor = Color.YellowGreen
         MB_ARXChem.HoverBackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_ARXChem.Location = New Point(20, 361)
+        MB_ARXChem.Location = New Point(0, 310)
         MB_ARXChem.Margin = New Padding(2)
         MB_ARXChem.Name = "MB_ARXChem"
         MB_ARXChem.PressedBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -613,6 +650,7 @@ Partial Class Form_v6_起始页面
         ModernPanel5.PerformLayout()
         MP_新闻列表.ResumeLayout(False)
         MP_新闻列表.PerformLayout()
+        MP_链接和文档列表.ResumeLayout(False)
         ModernPanel4.ResumeLayout(False)
         ModernPanel4.PerformLayout()
         ResumeLayout(False)
@@ -644,6 +682,8 @@ Partial Class Form_v6_起始页面
     Friend WithEvents MB_LakeUI As LakeUI.ModernButton
     Friend WithEvents MB_软件本体更新 As LakeUI.ModernButton
     Friend WithEvents MB_更新器更新 As LakeUI.ModernButton
+    Friend WithEvents MP_链接和文档列表 As LakeUI.ModernPanel
+    Friend WithEvents MB_FFmpegFull下载 As LakeUI.ModernButton
     Friend WithEvents MB_FFmpegFull As LakeUI.ModernButton
     Friend WithEvents MB_关于3F项目 As LakeUI.ModernButton
     Friend WithEvents MB_3FR单源录制器 As LakeUI.ModernButton

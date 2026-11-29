@@ -1,3 +1,4 @@
+Imports System.IO
 Imports LakeUI
 
 Public Class Form_v6_起始页面
@@ -71,6 +72,45 @@ Public Class Form_v6_起始页面
 
     Private Sub MB_ARXChem_Click(sender As Object, e As EventArgs) Handles MB_ARXChem.Click
         Process.Start(New ProcessStartInfo With {.FileName = "https://www1.arxchem.top/docs/1", .UseShellExecute = True})
+    End Sub
+
+    Private Sub 链接_Enter(sender As Object, e As EventArgs) Handles MB_AI提示.Enter, MB_GitHub.Enter, MB_官网.Enter,
+        MB_哔哩哔哩.Enter, MB_爱发电.Enter, MB_FFmpegFull.Enter, MB_终末诗.Enter, MB_ARXChem.Enter, MB_FFmpegFull下载.Enter
+        Dim 链接 = DirectCast(sender, Control)
+        Dim 列表 = MP_链接和文档列表
+        If 链接.Top < 0 Then
+            列表.ScrollTo(0, 列表.VerticalScrollOffset + 链接.Top)
+        ElseIf 链接.Bottom > 列表.ClientSize.Height Then
+            列表.ScrollTo(0, 列表.VerticalScrollOffset + 链接.Bottom - 列表.ClientSize.Height)
+        End If
+    End Sub
+
+    Private Async Sub MB_FFmpegFull下载_Click(sender As Object, e As EventArgs) Handles MB_FFmpegFull下载.Click
+        If Not MB_FFmpegFull下载.Enabled Then Return
+        Dim 原副标题 = MB_FFmpegFull下载.SubText
+        MB_FFmpegFull下载.Enabled = False
+        Dim 下载目录 = Path.Combine(Application.StartupPath, "download")
+        Dim 已保存 As Boolean
+        Try
+            Await 网络功能_v6_FFmpegFull下载.下载Async(
+                设置_v6.实例对象.更新服务器选择, 下载目录,
+                Sub(状态)
+                    If Not IsDisposed AndAlso Not MB_FFmpegFull下载.Enabled Then MB_FFmpegFull下载.SubText = 状态
+                End Sub)
+            已保存 = True
+            If Not IsDisposed Then Process.Start(New ProcessStartInfo With {.FileName = 下载目录, .UseShellExecute = True})
+        Catch ex As Exception
+            If Not IsDisposed Then
+                ExOverlayMsgBox(FormMain_v6,
+                                If(已保存, $"安装包已保存到：{下载目录}{vbCrLf}", "") & 网络功能_v6_通用.获取异常消息(ex),
+                                MsgBoxStyle.Exclamation, If(已保存, "无法打开下载文件夹", "FFmpeg-Full 下载失败"))
+            End If
+        Finally
+            If Not IsDisposed Then
+                MB_FFmpegFull下载.SubText = 原副标题
+                MB_FFmpegFull下载.Enabled = True
+            End If
+        End Try
     End Sub
 
     Private Sub MB_LakeUI_Click(sender As Object, e As EventArgs) Handles MB_LakeUI.Click
