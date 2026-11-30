@@ -107,8 +107,20 @@ Public Class 开发者内置预设_v6
         X264_Slower.视频参数_比特率_控制方式 = 预设数据_v6.视频全局质量控制方式.CRF
         X264_Slower.视频参数_质量控制_参数名 = "crf"
         X264_Slower.视频参数_质量控制_值 = "23"
-        X264_Slower.视频参数_色彩管理_像素格式 = "yuv420p10le"
-        result.Add(New 预设项("x264 最终压制", X264_Slower))
+        X264_Slower.视频参数_色彩管理_像素格式 = "yuv420p"
+        result.Add(New 预设项("x264 最终压制 8bit 兼容", X264_Slower))
+
+        Dim X264_10bit_Slower As New 预设数据_v6
+        X264_10bit_Slower.预设备注 = "264 的 10bit 在 PC 以外的设备上几乎不支持，如果要在非常规电脑上播放则不要选择此 10bit。此预设仅包含视频参数！"
+        X264_10bit_Slower.视频参数_编码器_类型 = 预设数据_v6.视频编码器类型.视频
+        X264_10bit_Slower.视频参数_编码器_分类名称 = "H.264/AVC"
+        X264_10bit_Slower.视频参数_编码器_具体编码 = "libx264"
+        X264_10bit_Slower.视频参数_编码器_编码预设 = "slower"
+        X264_10bit_Slower.视频参数_比特率_控制方式 = 预设数据_v6.视频全局质量控制方式.CRF
+        X264_10bit_Slower.视频参数_质量控制_参数名 = "crf"
+        X264_10bit_Slower.视频参数_质量控制_值 = "23"
+        X264_10bit_Slower.视频参数_色彩管理_像素格式 = "yuv420p10le"
+        result.Add(New 预设项("x264 最终压制 10bit", X264_10bit_Slower))
 
         Dim M4A_HDAudio As New 预设数据_v6
         M4A_HDAudio.预设备注 = "在找全能音乐压制方案？别看了就这个！三个愿望一次满足：接近无损的质量 + 小体积 + 元数据支持（歌曲信息以及专辑图等）。代价是你需要去找个自编译带 FDK AAC 的 ffmpeg，而且好像只支持 16 位深，反正听歌是足够了。"

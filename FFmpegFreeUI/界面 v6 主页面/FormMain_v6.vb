@@ -72,11 +72,11 @@ Public Class FormMain_v6
 
         用户使用统计_v6.启动时后台检查(Me)
 
-        If 设置_v6.实例对象.不再提示列表.Contains("LakeUI.DX12Available2") Then Return
-        If ExOverlayMsgBox(Me, $"{vbCrLf}在实验室压力测试下，DX12 的各项指标均超越 DX11{vbCrLf}如需切换至 DX12 渲染模式，可前往 LakeUI 性能选项中切换{vbCrLf}默认继续使用 DX11", {"稍后再说", "不再提示"}, "LakeUI DirectX 12 现已优化",, 1) = 1 Then 设置_v6.保存不再提示选择("LakeUI.DX12Available2")
+        If 设置_v6.实例对象.不再提示列表.Contains("LakeUI.DX12Available3") Then Return
+        If ExOverlayMsgBox(Me, $"{vbCrLf}DX12 已完成第三轮优化，异常现象现在应该显著减少{vbCrLf}如需切换至 DX12 渲染模式，可前往 LakeUI 性能选项中切换{vbCrLf}默认继续使用 DX11，DX12 在不同的机器上会有不同的性能表现", {"稍后再说", "不再提示"}, "LakeUI DirectX 12 第三轮优化",, 1) = 1 Then 设置_v6.保存不再提示选择("LakeUI.DX12Available3")
 
-        If 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制已优化1") Then Return
-        If ExOverlayMsgBox(Me, $"{vbCrLf}现在自恢复机制的占用相比原来巨幅下降{vbCrLf}暂未对该功能提供开关，如仍有问题请继续汇报", {"稍后再说", "不再提示"}, "编码队列自恢复机制已优化",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制已优化1")
+        If 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制说明") Then Return
+        If ExOverlayMsgBox(Me, $"{vbCrLf}3FUI 会将任务状态写入硬盘以对抗断电、进程强杀等{vbCrLf}请确保将 3FUI 放置于足够快且稳定的固态硬盘中以最大程度发挥该功能的可靠性{vbCrLf}该机制已经优化，正常使用不会影响硬盘的健康度{vbCrLf}{vbCrLf}注意重启后无法重连正在运行的任务，因为 Windows 不允许这样做{vbCrLf}所有任务的所有日志也不会记录", {"稍后再说", "不再提示"}, "编码队列自恢复机制说明",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制说明")
     End Sub
 
     Private Sub ModernTabListControl1_SelectedIndexChanged(发送者 As Object, 事件参数 As EventArgs) Handles ModernTabListControl1.SelectedIndexChanged

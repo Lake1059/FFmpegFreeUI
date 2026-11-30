@@ -143,7 +143,10 @@ Public Class 视频编码器数据库_v6
             特殊参数:=特殊列表(特殊("-crf 恒定质量：0~63；越低越清晰"), 特殊("-qp 固定 QP：0~63；越低越清晰"), 特殊("-svtav1-params SVT-AV1 原生参数：key=value:key=value")),
             无损模式说明:="不支持。"))
 
-        加入编码器(基础("av1_nvenc", "NVIDIA NVENC AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_nvenc",
+            "消费级：RTX Spark N1X | RTX50 | RTX40" & vbCrLf &
+            "工作站：RTX PRO Blackwell（工作站版） | RTX Ada" & vbCrLf &
+            "数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1"),
             场景优化:=参数("-tune", "hq/uhq/ll/ull/lossless", "", "hq", "uhq", "ll", "ull", "lossless"),
             像素格式:=像素("yuv420p nv12 p010le yuv444p p012le nv24 p016le nv16 p210le p212le p216le yuv444p10msble yuv444p12msble yuv444p16le p410le p412le p416le bgr0 bgra rgb0 rgba x2rgb10le x2bgr10le gbrp gbrp10msble gbrp16le cuda cuarray d3d11"),
@@ -151,13 +154,18 @@ Public Class 视频编码器数据库_v6
             视觉体积均衡点:="RTX 50 参考：标准 cq 36；UHQ cq 38；极简内容可试 cq 42。",
             无损模式说明:="使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。"))
 
-        加入编码器(基础("av1_qsv", "Intel Quick Sync AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_qsv",
+            "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | Arc A" & vbCrLf &
+            "工作站：Arc Pro B | Arc Pro A" & vbCrLf &
+            "数据中心：Data Center GPU Flex", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
             配置文件:=参数("-profile:v", "main", "", "main"),
             像素格式:=像素("nv12 p010le qsv"),
             特殊参数:=合并特殊列表(QSV质量参数(), 特殊列表(特殊("-qsv_params QSV 原生参数：key=value:key=value")))))
 
-        加入编码器(基础("av1_amf", "AMD AMF AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_amf",
+            "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | Radeon RX 7000" & vbCrLf &
+            "工作站：AI PRO R9000 | PRO W7000", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "high_quality 最好 ~ speed 最快", "high_quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main", "", "main"),
             场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
@@ -165,7 +173,9 @@ Public Class 视频编码器数据库_v6
             特殊参数:=AMF质量参数("-1=自动；0~255，越低越清晰", 是否AV1:=True),
             无损模式说明:="不支持；最低量化可用 -rc cqp -qp_i 0 -qp_p 0 -qp_b 0。"))
 
-        加入编码器(基础("av1_d3d12va", "D3D12VA AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_d3d12va",
+            "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Radeon 700M（部分） | Radeon RX 7000 | RTX40 | Intel Arc A" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada", "AV1", 预设数据_v6.视频编码器类型.视频,
             配置文件:=参数("-profile:v", "main/high/professional", "", "main", "high", "professional"),
             像素格式:=像素("d3d12"),
             特殊参数:=合并特殊列表(D3D12VA质量参数("0~52；越低越清晰"), 特殊列表(特殊("-tier AV1 层级：main/high"), 特殊("-tiles 图块列数和行数：如 2x2；默认自动")))))
@@ -180,7 +190,9 @@ Public Class 视频编码器数据库_v6
             特殊参数:=特殊列表(特殊("-qp 固定量化：-1=自动，0~255；越低越清晰"), 特殊("-rav1e-params rav1e 原生参数：key=value:key=value")),
             无损模式说明:="使用 -qp 0，并避免有损像素格式转换。"))
 
-        加入编码器(基础("av1_vulkan", "Vulkan AV1 硬件编码。", "AV1", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("av1_vulkan",
+            "消费级：RX 9000 | RTX50 | Radeon RX 7000 | RTX40" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada", "AV1", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "5 最慢 ~ 0 最快", "", "5", "4", "3", "2", "1", "0"),
             配置文件:=参数("-profile:v", "main/high/professional", "", "main", "high", "professional"),
             场景优化:=参数("-tune", "default/hq/ll/ull/lossless", "", "default", "hq", "ll", "ull", "lossless"),
@@ -197,7 +209,10 @@ Public Class 视频编码器数据库_v6
             无损模式说明:="使用 -x265-params lossless=1。",
             支持二次编码:=True))
 
-        加入编码器(基础("hevc_nvenc", "NVIDIA NVENC HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("hevc_nvenc",
+            "消费级：RTX Spark N1X | RTX50 | RTX40 | MX500（部分） | RTX30 | GTX16 | TITAN（Maxwell/Pascal/Volta/Turing） | RTX20 | GTX10 | GTX900（部分） | GTX750（GM206）" & vbCrLf &
+            "工作站：RTX PRO Blackwell（工作站版） | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P | Quadro M（部分）" & vbCrLf &
+            "数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列 | NVIDIA A 系列（部分） | Tesla T4 | Tesla V100 | Tesla P | Tesla M（部分）", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1"),
             配置文件:=参数("-profile:v", "main/main10/rext/mv", "", "main", "main10", "rext", "mv"),
             场景优化:=参数("-tune", "hq/uhq/ll/ull/lossless", "", "hq", "uhq", "ll", "ull", "lossless"),
@@ -206,13 +221,19 @@ Public Class 视频编码器数据库_v6
             视觉体积均衡点:="RTX 50 参考：标准 cq 26；UHQ cq 28。",
             无损模式说明:="使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。"))
 
-        加入编码器(基础("hevc_qsv", "Intel Quick Sync HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("hevc_qsv",
+            "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | 第 6–14 代 Core 核显 | Arc A | Iris Xe MAX" & vbCrLf &
+            "工作站：Arc Pro B | Arc Pro A" & vbCrLf &
+            "数据中心：Data Center GPU Flex" & vbCrLf &
+            "嵌入式：Atom x7000E 核显 | Atom x6000E 核显 | Atom E3900 核显", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
             配置文件:=参数("-profile:v", "main/main10/mainsp/rext/scc", "", "main", "main10", "mainsp", "rext", "scc"),
             像素格式:=像素("nv12 p010le p012le yuyv422 y210le qsv bgra x2rgb10le vuyx xv30le"),
             特殊参数:=合并特殊列表(QSV质量参数(), 特殊列表(特殊("-tier HEVC tier，main/high")))))
 
-        加入编码器(基础("hevc_amf", "AMD AMF HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("hevc_amf",
+            "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | RX 7000 | Ryzen RDNA 2 核显 | RX 66xx–69xx | Radeon 600（部分） | RX 5000 | Radeon VII | Ryzen Vega 核显 | RX Vega | RX 500 | Radeon RX 400" & vbCrLf &
+            "工作站：AI PRO R9000 | PRO W7000 | PRO W66xx–W68xx | PRO W5000 | PRO WX（部分）", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "high_quality/quality/balanced/speed", "quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main/main10", "", "main", "main10"),
             场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
@@ -220,7 +241,9 @@ Public Class 视频编码器数据库_v6
             特殊参数:=合并特殊列表(AMF质量参数("-1=自动；0~51，越低越清晰", False), 特殊列表(特殊("-profile_tier HEVC 层级：main/high"))),
             无损模式说明:="不支持；最低量化可用 -rc cqp -qp_i 0 -qp_p 0。"))
 
-        加入编码器(基础("hevc_d3d12va", "D3D12VA HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("hevc_d3d12va",
+            "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Ryzen Vega/RDNA 核显 | 第 11–14 代 Core 核显 | RX 7000 | RTX40 | Intel Arc A | RX 66xx–69xx | Iris Xe MAX | RTX30 | 第 10 代 Core（Ice Lake）核显 | Radeon RX 5000 | GTX16 | RTX20 | GTX10" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada | RTX A | Quadro RTX", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             配置文件:=参数("-profile:v", "main/main10", "", "main", "main10"),
             像素格式:=像素("d3d12"),
             特殊参数:=D3D12VA质量参数("0~52；越低越清晰")))
@@ -229,7 +252,9 @@ Public Class 视频编码器数据库_v6
             像素格式:=像素("nv12 yuv420p d3d11"),
             特殊参数:=MediaFoundation参数()))
 
-        加入编码器(基础("hevc_vulkan", "Vulkan HEVC 硬件编码。", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("hevc_vulkan",
+            "消费级：RX 9000 | RTX50 | RX 7000 | RTX40 | RX 66xx–69xx | RTX30 | Radeon RX 5000 | GTX16 | RTX20 | GTX10" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P", "H.265/HEVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "5 最慢 ~ 0 最快", "", "5", "4", "3", "2", "1", "0"),
             配置文件:=参数("-profile:v", "main/main10/rext", "", "main", "main10", "rext"),
             场景优化:=参数("-tune", "default/hq/ll/ull/lossless", "", "default", "hq", "ll", "ull", "lossless"),
@@ -272,7 +297,10 @@ Public Class 视频编码器数据库_v6
             像素格式:=像素("yuv420p yuvj420p"),
             特殊参数:=特殊列表(特殊("-rc_mode 码率模式：quality=质量优先，bitrate=目标码率，buffer=缓冲约束，timestamp=按时间戳调节"))))
 
-        加入编码器(基础("h264_nvenc", "NVIDIA NVENC H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("h264_nvenc",
+            "消费级：RTX Spark N1X | RTX50 | RTX40 | MX500（部分） | RTX30 | GTX16 | TITAN | RTX20 | GTX10 | GTX900（部分） | GTX800M（Maxwell） | GTX700（Maxwell）" & vbCrLf &
+            "工作站：RTX PRO Blackwell（工作站版） | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P | Quadro K/M（部分）" & vbCrLf &
+            "数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列 | NVIDIA A 系列（部分） | Tesla T4 | Tesla V100 | Tesla P | Tesla M（部分）", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "p7 最慢最好 ~ p1 最快", "p7", "p7", "p6", "p5", "p4", "p3", "p2", "p1"),
             配置文件:=参数("-profile:v", "baseline/main/high/high10/high422/high444p", "", "baseline", "main", "high", "high10", "high422", "high444p"),
             场景优化:=参数("-tune", "hq/ll/ull/lossless", "", "hq", "ll", "ull", "lossless"),
@@ -280,13 +308,19 @@ Public Class 视频编码器数据库_v6
             特殊参数:=合并特殊列表(特殊列表(特殊("-gpu GPU：-2=list 列出设备，-1=any 自动，0 起为编号")), NVENC质量参数("0=自动；1~51，越低越清晰", "-1=自动；0~51，越低越清晰")),
             无损模式说明:="使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。"))
 
-        加入编码器(基础("h264_qsv", "Intel Quick Sync H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("h264_qsv",
+            "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | 第 5–14 代 Core 核显 | Arc A | Iris Xe MAX" & vbCrLf &
+            "工作站：Arc Pro B | Arc Pro A" & vbCrLf &
+            "数据中心：Data Center GPU Flex" & vbCrLf &
+            "嵌入式：Atom x7000E 核显 | Atom x6000E 核显 | Atom E3900 核显", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
             配置文件:=参数("-profile:v", "baseline/main/high", "", "baseline", "main", "high"),
             像素格式:=像素("nv12 qsv"),
             特殊参数:=QSV质量参数(True)))
 
-        加入编码器(基础("h264_amf", "AMD AMF H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("h264_amf",
+            "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | RX 7000 | Ryzen RDNA 2 核显 | RX 66xx–69xx | Radeon 600（部分） | RX 5000 | Radeon VII | Ryzen Vega 核显 | RX Vega | RX 500 | Radeon RX 400 | Radeon R7/R9 300（部分） | Radeon R7/R9 200（部分） | Radeon HD 7000（部分）" & vbCrLf &
+            "工作站：AI PRO R9000 | PRO W7000 | PRO W66xx–W68xx | PRO W5000 | PRO WX（部分）", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "high_quality/quality/balanced/speed", "quality", "high_quality", "quality", "balanced", "speed"),
             配置文件:=参数("-profile:v", "main/high/constrained_baseline/constrained_high", "", "main", "high", "constrained_baseline", "constrained_high"),
             场景优化:=参数("-usage", "transcoding/low latency/high quality", "", "transcoding", "ultralowlatency", "lowlatency", "webcam", "high_quality", "lowlatency_high_quality"),
@@ -294,7 +328,9 @@ Public Class 视频编码器数据库_v6
             特殊参数:=AMF质量参数("-1=自动；0~51，越低越清晰"),
             无损模式说明:="不支持；最低量化可用 -rc cqp -qp_i 0 -qp_p 0 -qp_b 0。"))
 
-        加入编码器(基础("h264_d3d12va", "D3D12VA H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("h264_d3d12va",
+            "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Ryzen Vega/RDNA 核显 | 第 11–14 代 Core 核显 | RX 7000 | RTX40 | Intel Arc A | RX 66xx–69xx | Iris Xe MAX | RTX30 | 第 10 代 Core（Ice Lake）核显 | Radeon RX 5000 | GTX16 | RTX20 | GTX10" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada | RTX A | Quadro RTX", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             配置文件:=参数("-profile:v", "main/high/high10", "", "main", "high", "high10"),
             像素格式:=像素("d3d12"),
             特殊参数:=合并特殊列表(D3D12VA质量参数("0~52；越低越清晰"), 特殊列表(特殊("-coder 熵编码：cabac=压缩更好、解码更重，cavlc=兼容且简单")))))
@@ -303,7 +339,9 @@ Public Class 视频编码器数据库_v6
             像素格式:=像素("nv12 yuv420p d3d11"),
             特殊参数:=MediaFoundation参数()))
 
-        加入编码器(基础("h264_vulkan", "Vulkan H.264 硬件编码。", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("h264_vulkan",
+            "消费级：RX 9000 | RTX50 | RX 7000 | RTX40 | RX 66xx–69xx | RTX30 | Radeon RX 5000 | GTX16 | RTX20 | GTX10" & vbCrLf &
+            "工作站：RTX PRO Blackwell | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P", "H.264/AVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-quality", "5 最慢 ~ 0 最快", "", "5", "4", "3", "2", "1", "0"),
             配置文件:=参数("-profile:v", "constrained_baseline/main/high/high444p", "", "constrained_baseline", "main", "high", "high444p"),
             场景优化:=参数("-tune", "default/hq/ll/ull/lossless", "", "default", "hq", "ll", "ull", "lossless"),
@@ -336,7 +374,11 @@ Public Class 视频编码器数据库_v6
             场景优化:=参数("-tune", "vq/ssim/vmaf", "", "vq", "ssim", "vmaf"),
             像素格式:=像素("yuv420p")))
 
-        加入编码器(基础("vp9_qsv", "Intel Quick Sync VP9 硬件编码。", "VP9 # VP8", 预设数据_v6.视频编码器类型.视频,
+        加入编码器(基础("vp9_qsv",
+            "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 100/200H/200U/200S/200HX/300 核显 | 第 11–14 代 Core 核显 | Arc A | Iris Xe MAX | 第 10 代 Core（Ice Lake）核显" & vbCrLf &
+            "工作站：Arc Pro A" & vbCrLf &
+            "数据中心：Data Center GPU Flex" & vbCrLf &
+            "嵌入式：Atom x7000E 核显 | Atom x6000E 核显", "VP9 # VP8", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "veryslow 最慢 ~ veryfast 最快", "veryslow", "veryslow", "slower", "slow", "medium", "fast", "faster", "veryfast"),
             配置文件:=参数("-profile:v", "profile0/profile1/profile2/profile3", "", "profile0", "profile1", "profile2", "profile3"),
             像素格式:=像素("nv12 p010le vuyx qsv xv30le"),
