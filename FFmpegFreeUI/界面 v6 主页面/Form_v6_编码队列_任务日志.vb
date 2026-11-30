@@ -50,6 +50,10 @@ Public Class Form_v6_编码队列_任务日志
         刷新任务性能计数器()
     End Sub
 
+    Private Sub 任务日志窗口_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        ModernTextBox1.ScrollToBottom()
+    End Sub
+
     Private Sub 任务日志窗口_Disposed(sender As Object, e As EventArgs) Handles MyBase.Disposed
         刷新计时器.Dispose()
         性能计数器刷新计时器.Dispose()
