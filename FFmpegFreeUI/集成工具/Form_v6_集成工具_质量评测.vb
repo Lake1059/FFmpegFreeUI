@@ -512,7 +512,7 @@ Public Class Form_v6_集成工具_质量评测
 
     Private Shared Function 解析AutoVmaf模型(items As IEnumerable(Of VmafModelDisplayItem), width As Integer, height As Integer, fps As Double, ByRef note As String, Optional isHdr As Boolean = False) As VmafModelDisplayItem
         If width <= 0 OrElse height <= 0 Then Throw New InvalidOperationException("无法读取原视频尺寸，不能自动选择 VMAF 模型。请检查原视频或手动选择模型。")
-        Dim is4K = Math.Max(width, height) >= 3840
+        Dim is4K = Math.Max(width, height) > 2560 OrElse Math.Min(width, height) > 1440
         Dim highFrameRate = Double.IsFinite(fps) AndAlso fps >= 48
         Dim candidates = If(items, Enumerable.Empty(Of VmafModelDisplayItem)()).
             Where(Function(x) Not x.IsAuto AndAlso Not x.IsLocal AndAlso Not x.IsCheckOtherModels AndAlso Not x.IsOtherModel AndAlso Not x.IsNonNeg AndAlso Not x.UseCuda AndAlso x.IsRuntimeDetected AndAlso x.Is4K = is4K).ToList()
