@@ -1,0 +1,84 @@
+Imports LakeUI
+
+Friend NotInheritable Class 编码队列新手提示_v6
+    Private Enum 提示类型
+        找不到程序
+        FFmpeg错误退出
+    End Enum
+
+    Private Const FFmpeg错误退出提示标识 As String = "编码队列.FFmpeg错误退出"
+
+    ' 仅在 UI 线程访问，队首在弹窗关闭前保留，以合并并发任务的同类提示。
+    Private Shared ReadOnly 待显示提示 As New Queue(Of (类型 As 提示类型, 显示 As Action(Of FormMain_v6)))
+
+    Friend Shared Sub 提示找不到程序(程序名称 As String)
+        请求提示(提示类型.找不到程序, Sub(主窗体) 显示找不到程序提示(主窗体, 程序名称))
+    End Sub
+
+    Friend Shared Sub 提示FFmpeg错误退出(退出码 As Integer)
+        请求提示(提示类型.FFmpeg错误退出, Sub(主窗体) 显示FFmpeg错误退出提示(主窗体, 退出码))
+    End Sub
+
+    Private Shared Sub 请求提示(类型 As 提示类型, 显示 As Action(Of FormMain_v6))
+        UI同步上下文?.Post(
+            Sub(状态)
+                If 待显示提示.Any(Function(提示) 提示.类型 = 类型) Then Return
+                待显示提示.Enqueue((类型, 显示))
+                If 待显示提示.Count = 1 Then 显示下一条提示()
+            End Sub, Nothing)
+    End Sub
+
+    Private Shared Sub 显示下一条提示()
+        Try
+            Dim 主窗体 = FormMain_v6
+            If 主窗体.IsDisposed OrElse 主窗体.Disposing OrElse Not 主窗体.IsHandleCreated Then Return
+            待显示提示.Peek().显示(主窗体)
+        Finally
+            待显示提示.Dequeue()
+            If 待显示提示.Count > 0 Then UI同步上下文.Post(Sub(状态) 显示下一条提示(), Nothing)
+        End Try
+    End Sub
+
+    Private Shared Sub 显示找不到程序提示(主窗体 As FormMain_v6, 程序名称 As String)
+        ' 在这里填写找不到 ffmpeg / ffprobe 时的标题、正文和按钮文案。
+        Dim 标题 = $"Windows 找不到 {程序名称}"
+        Dim 正文 = $"{vbCrLf}新手教程：3FUI 只是一层壳，真正干活的是 ffmpeg，请将 ffmpeg、ffprobe、ffplay 放入环境变量 Path 或 3FUI 当前目录，如果你下载的是 Shared 版本，其附带的一堆 dll 全部都要放。{vbCrLf}{vbCrLf}如何正确添加环境变量：在 Windows 开始菜单里边或者它旁边的搜索栏搜 '环境变量' 四个字，出现 '编辑系统环境变量' 候选项，点击会打开 '系统属性' 页面，右下角区域就有环境变量按钮；将直接包含 ffmpeg 的文件夹路径添加到 Path 条目中，用户和系统两边都可以。当然如果你缺乏路径相关知识，那我教不了一点。"
+        Dim 按钮文字 As String() = {"确定"}
+
+        If 主窗体.WindowState = FormWindowState.Minimized Then 主窗体.WindowState = FormWindowState.Normal
+        Dim 原先置顶 = 主窗体.TopMost
+        Try
+            主窗体.TopMost = True
+            主窗体.Activate()
+            ExOverlayMsgBox(主窗体, 正文, 按钮文字, 标题)
+        Finally
+            If Not 主窗体.IsDisposed Then 主窗体.TopMost = 原先置顶
+        End Try
+    End Sub
+
+    Private Shared Sub 显示FFmpeg错误退出提示(主窗体 As FormMain_v6, 退出码 As Integer)
+        Dim 设置 = 设置_v6.实例对象
+        If 设置.不再提示列表.Contains(FFmpeg错误退出提示标识) Then Return
+        Dim 暂停至 = 设置.FFmpeg错误退出提示暂停至
+        If 暂停至.HasValue AndAlso DateOnly.FromDateTime(Date.Today) < 暂停至.Value Then Return
+
+        Const 标题 As String = "任务报错正确处理流程"
+        Dim 正文 = $"{vbCrLf}经典咏流传：请提供详细日志的截图或文本，而不是这个对话框的截图！{vbCrLf}遇到错误第一反应是调查和问，而不是原地抱怨！{vbCrLf}{vbCrLf}3FUI 是有任务的完整日志的，双击错误任务打开日志窗口，或者使用右键菜单，或者在左上角管理菜单里。{vbCrLf}{vbCrLf}提供日志请提供完整，不要就视野里那一点，很多神人提供个日志堪比抄他家好像多看一点就会爆炸，日志窗口的默认视野很可能没显示到关键问题，动动鼠标滚轮往上翻一翻，滚轮坏了或者史前鼠标没滚轮就去拉滚动条。{vbCrLf}{vbCrLf}Agent 不是摆设，都会配置端点了那这点思维意识要有，不好意思加群还不好意思问 AI 吗。MAN, WHAT CAN I SAY!"
+        Dim 按钮文字 As String() = {"知道了", "今日不再提醒", "本月不再提醒", "我是大佬，永远不要提醒"}
+        If 主窗体.WindowState = FormWindowState.Minimized Then 主窗体.WindowState = FormWindowState.Normal
+        Dim 选择 = ExOverlayMsgBox(主窗体, 正文, 按钮文字, 标题,, 0)
+        Dim 今日 = DateOnly.FromDateTime(Date.Today)
+        Select Case 选择
+            Case 1
+                设置.FFmpeg错误退出提示暂停至 = 今日.AddDays(1)
+            Case 2
+                设置.FFmpeg错误退出提示暂停至 = New DateOnly(今日.Year, 今日.Month, 1).AddMonths(1)
+            Case 3
+                设置_v6.保存不再提示选择(FFmpeg错误退出提示标识)
+                Return
+            Case Else
+                Return
+        End Select
+        设置_v6.退出时保存设置()
+    End Sub
+End Class

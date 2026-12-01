@@ -491,6 +491,9 @@ Public Class 编码任务_v6
                     记录输出(message, 编码任务日志类别_v6.错误, stepItem)
                     编码队列_v6.标记任务出错()
                     失败后清理输出()
+                    If stepItem.阶段 <> 预设数据_v6.命令行阶段.FFprobe获取时长 Then
+                        编码队列新手提示_v6.提示FFmpeg错误退出(exitCode)
+                    End If
                     Exit While
                 End If
                 stepItem.状态 = 编码步骤状态_v6.已完成
@@ -590,10 +593,13 @@ Public Class 编码任务_v6
     End Sub
 
     Private Async Function 运行步骤Async(stepItem As 编码步骤_v6) As Task(Of Integer)
+        Const ERROR_FILE_NOT_FOUND As Integer = 2
+        Const ERROR_PATH_NOT_FOUND As Integer = 3
+        Dim 是FFprobe = stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长
         Dim process As New Process()
-        process.StartInfo.FileName = If(stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名())
+        process.StartInfo.FileName = If(是FFprobe, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名())
         process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
-        process.StartInfo.Arguments = If(stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 OrElse 设置_v6.实例对象.覆盖参数传递 = "", stepItem.命令行, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", stepItem.命令行))
+        process.StartInfo.Arguments = If(是FFprobe OrElse 设置_v6.实例对象.覆盖参数传递 = "", stepItem.命令行, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", stepItem.命令行))
         stepItem.实际执行文件名 = process.StartInfo.FileName
         stepItem.实际执行参数 = process.StartInfo.Arguments
         process.StartInfo.UseShellExecute = False
@@ -614,7 +620,12 @@ Public Class 编码任务_v6
             ' Serialize launch and stop so a stop request cannot miss a not-yet-started process.
             SyncLock 状态锁
                 If 手动停止 Then Return -1
-                process.Start()
+                Try
+                    process.Start()
+                Catch ex As ComponentModel.Win32Exception When ex.NativeErrorCode = ERROR_FILE_NOT_FOUND OrElse ex.NativeErrorCode = ERROR_PATH_NOT_FOUND
+                    编码队列新手提示_v6.提示找不到程序(If(是FFprobe, "ffprobe", "ffmpeg"))
+                    Throw
+                End Try
                 当前进程 = process
                 processId = process.Id
                 恢复进程ID = processId

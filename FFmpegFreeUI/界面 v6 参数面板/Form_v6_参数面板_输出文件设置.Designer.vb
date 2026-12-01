@@ -91,7 +91,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         后缀菜单.PressedBackColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         后缀菜单.SeparatorColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         后缀菜单.SeparatorHeight = 20
-        后缀菜单.SubMenuHorizontalOffset = -2
+        后缀菜单.SubMenuHorizontalOffset = -1
         ' 
         ' 视频菜单
         ' 

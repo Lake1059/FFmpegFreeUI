@@ -186,6 +186,7 @@ Public Class 设置_v6
 
     Public Property 是否询问标记_下载服务器选择 As Boolean = False
     Public Property 不再提示列表 As New List(Of String)
+    Public Property FFmpeg错误退出提示暂停至 As DateOnly?
     Public Property 自定义视频编码器列表 As New List(Of String)
     ''' <summary>质量评测页面完整工作状态。</summary>
     Public Property 质量评测页面状态 As String = ""
