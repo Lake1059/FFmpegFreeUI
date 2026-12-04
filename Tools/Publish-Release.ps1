@@ -242,8 +242,8 @@ function Assert-SignedExe {
     Assert-FileExists -Path $Path
     $signature = Get-AuthenticodeSignature -LiteralPath $Path
     $certificate = $signature.SignerCertificate
-    if ($null -eq $certificate) {
-        throw "No Authenticode signer found for '$Path': $($signature.StatusMessage)"
+    if ($null -eq $certificate -or $signature.SignatureType -ne 'Authenticode') {
+        throw "No embedded Authenticode signer found for '$Path': $($signature.StatusMessage)"
     }
 
     if ($Policy -eq 'test-signing') {
@@ -255,7 +255,11 @@ function Assert-SignedExe {
         } finally {
             $hashAlgorithm.Dispose()
         }
-        if ($fingerprint -ne $expectedFingerprint -or $signature.Status -notin @('Valid', 'NotTrusted')) {
+        # Windows PowerShell can expose CERT_E_UNTRUSTEDROOT as UnknownError.
+        $untrustedRootMessage = [ComponentModel.Win32Exception]::new([int]0x800B0109).Message
+        $isTestStatus = $signature.Status -in @('Valid', 'NotTrusted') -or
+            ($signature.Status -eq 'UnknownError' -and $signature.StatusMessage -eq $untrustedRootMessage)
+        if ($fingerprint -ne $expectedFingerprint -or -not $isTestStatus) {
             throw "Test signature verification failed for '$Path': $($signature.StatusMessage)"
         }
     } else {
