@@ -65,7 +65,11 @@ jobs:
           retention-days: 7
 
   sign:
-    if: github.event_name == 'workflow_dispatch' && inputs.signing != 'unsigned'
+    if: >-
+      github.repository == 'Lake1059/FFmpegFreeUI' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.signing != 'unsigned'))
+    env:
+      SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
     needs: build
     runs-on: windows-2025
     timeout-minutes: 70
@@ -87,7 +91,6 @@ jobs:
         shell: pwsh
         env:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNING_POLICY: ${{ inputs.signing }}
         run: |
           if ($env:GITHUB_REF -ne 'refs/heads/main' -and $env:SIGNING_POLICY -eq 'release-signing') {
             throw 'Use the main branch for release signing.'
@@ -104,7 +107,7 @@ jobs:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: bccb9ad8-a1ed-409e-a970-197f98d05d00
           project-slug: FFmpegFreeUI
-          signing-policy-slug: ${{ inputs.signing }}
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
           github-artifact-id: ${{ needs.build.outputs[matrix.id] }}
           output-artifact-directory: artifacts/signed
           skip-decompress: true
@@ -113,13 +116,12 @@ jobs:
       - name: Verify Authenticode
         shell: pwsh
         env:
-          SIGNING_POLICY: ${{ inputs.signing }}
           SIGNED_FILENAME: ${{ matrix.file }}
         run: ./Tools/Publish-Release.ps1 -VerifySignedPath (Join-Path ./artifacts/signed $env:SIGNED_FILENAME) -SigningPolicy $env:SIGNING_POLICY
       - name: Upload verified executable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ inputs.signing }}-${{ matrix.id }}
+          name: ${{ env.SIGNING_POLICY }}-${{ matrix.id }}
           path: artifacts/signed/${{ matrix.file }}
           if-no-files-found: error
           retention-days: 7
