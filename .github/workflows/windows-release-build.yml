@@ -63,31 +63,13 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 7
-      - name: Install SignPath PowerShell module for test signing
-        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
-        shell: pwsh
-        run: Install-PSResource -Name SignPath -Version 4.4.6 -Repository PSGallery -Scope CurrentUser -TrustRepository
-      - name: Test sign and verify release executables
-        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
-        shell: pwsh
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-        run: ./Tools/Publish-Release.ps1 -TestSign -SkipBuild -OutputDirectory ./artifacts/unsigned
-      - name: Upload verified test-signed executables
-        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: test-signed-windows
-          path: artifacts/unsigned/test-signed/*.exe
-          if-no-files-found: error
-          retention-days: 7
 
-  release-sign:
+  sign:
     if: >-
       github.repository == 'Lake1059/FFmpegFreeUI' &&
-      github.event_name == 'workflow_dispatch' && inputs.signing == 'release-signing'
+      (github.event_name == 'push' || inputs.signing == 'test-signing' || inputs.signing == 'release-signing')
     env:
-      SIGNING_POLICY: release-signing
+      SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
     needs: build
     runs-on: windows-2025
     timeout-minutes: 70
@@ -139,7 +121,39 @@ jobs:
       - name: Upload verified executable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: ${{ env.SIGNING_POLICY }}-${{ matrix.id }}
+          name: signed-executable-${{ matrix.id }}
           path: artifacts/signed/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 1
+
+  collect:
+    needs: sign
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: signed-executable-*
+          merge-multiple: true
+          path: artifacts/verified
+      - name: Verify all three executables
+        shell: pwsh
+        env:
+          SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
+        run: |
+          foreach ($name in @('FFmpegFreeUI.x64.exe', 'FFmpegFreeUI.arm64.exe', 'Updater.exe')) {
+            ./Tools/Publish-Release.ps1 -VerifySignedPath (Join-Path ./artifacts/verified $name) -SigningPolicy $env:SIGNING_POLICY
+          }
+      - name: Upload manual release handoff
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.signing == 'release-signing' && 'release-signed-windows' || 'test-signed-windows' }}
+          path: |
+            artifacts/verified/FFmpegFreeUI.x64.exe
+            artifacts/verified/FFmpegFreeUI.arm64.exe
+            artifacts/verified/Updater.exe
           if-no-files-found: error
           retention-days: 7
