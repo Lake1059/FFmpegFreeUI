@@ -63,13 +63,31 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 7
+      - name: Install SignPath PowerShell module for test signing
+        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
+        shell: pwsh
+        run: Install-PSResource -Name SignPath -Version 4.4.6 -Repository PSGallery -Scope CurrentUser -TrustRepository
+      - name: Test sign and verify release executables
+        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: ./Tools/Publish-Release.ps1 -TestSign -SkipBuild -OutputDirectory ./artifacts/unsigned
+      - name: Upload verified test-signed executables
+        if: github.repository == 'Lake1059/FFmpegFreeUI' && (github.event_name == 'push' || inputs.signing == 'test-signing')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-signed-windows
+          path: artifacts/unsigned/test-signed/*.exe
+          if-no-files-found: error
+          retention-days: 7
 
-  sign:
+  release-sign:
     if: >-
       github.repository == 'Lake1059/FFmpegFreeUI' &&
-      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.signing != 'unsigned'))
+      github.event_name == 'workflow_dispatch' && inputs.signing == 'release-signing'
     env:
-      SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
+      SIGNING_POLICY: release-signing
     needs: build
     runs-on: windows-2025
     timeout-minutes: 70
