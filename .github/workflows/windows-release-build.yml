@@ -11,12 +11,6 @@ on:
           - unsigned
           - test-signing
           - release-signing
-  push:
-    branches: [codex/signpath-release]
-    paths:
-      - .github/workflows/windows-release-build.yml
-      - Tools/Publish-Release.ps1
-      - Updater/Updater.vbproj
 
 permissions:
   contents: read
@@ -67,7 +61,7 @@ jobs:
   sign:
     if: >-
       github.repository == 'Lake1059/FFmpegFreeUI' &&
-      (github.event_name == 'push' || inputs.signing == 'test-signing' || inputs.signing == 'release-signing')
+      (inputs.signing == 'test-signing' || inputs.signing == 'release-signing')
     env:
       SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
     needs: build
