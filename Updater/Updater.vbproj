@@ -23,9 +23,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="LakeUI">
+    <Reference Include="LakeUI" Condition="Exists('..\..\LakeUI\LakeUI\bin\Debug\net11.0-windows10.0.17763.0\LakeUI.dll')">
       <HintPath>..\..\LakeUI\LakeUI\bin\Debug\net11.0-windows10.0.17763.0\LakeUI.dll</HintPath>
     </Reference>
+    <PackageReference Include="LakeUI" Version="5.501" Condition="!Exists('..\..\LakeUI\LakeUI\bin\Debug\net11.0-windows10.0.17763.0\LakeUI.dll')" />
   </ItemGroup>
 
 </Project>
