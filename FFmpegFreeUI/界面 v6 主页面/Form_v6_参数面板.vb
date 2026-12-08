@@ -82,10 +82,11 @@ Public Class Form_v6_参数面板
         If SP_UnLock AndAlso 设置_v6.实例对象.窗口样式 = 2 AndAlso 设置_v6.实例对象.SP_毛玻璃模式 > 0 Then
             私有界面_自定义参数.ModernTabControl1.TabStripBackColor = Color.Transparent
             私有界面_自定义参数.ModernTabControl1.ContentBackColor = Color.Transparent
-            私有界面_自定义参数说明.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
-            私有界面_流自定义参数.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
-            私有界面_在位置插入参数.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
-            私有界面_完全自己写模式.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
+            Dim 边距 = CInt(私有界面_自定义参数.ModernPanel1.Padding.Right * DeviceDpi / 96)
+            私有界面_自定义参数说明.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
+            私有界面_流自定义参数.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
+            私有界面_在位置插入参数.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
+            私有界面_完全自己写模式.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
         End If
         Me.私有界面_自定义参数.ModernTabControl1.Items(0).BoundControl = 私有界面_自定义参数说明
         绑定选项卡(私有界面_自定义参数说明.ModernPanel1)
@@ -104,9 +105,10 @@ Public Class Form_v6_参数面板
         If SP_UnLock AndAlso 设置_v6.实例对象.窗口样式 = 2 AndAlso 设置_v6.实例对象.SP_毛玻璃模式 > 0 Then
             私有界面_附加内容.ModernTabControl1.TabStripBackColor = Color.Transparent
             私有界面_附加内容.ModernTabControl1.ContentBackColor = Color.Transparent
-            私有界面_元数据.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
-            私有界面_章节.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
-            私有界面_附件.ModernPanel1.Padding = New Padding(20, 0, 20, 20)
+            Dim 边距 = CInt(私有界面_附加内容.ModernPanel1.Padding.Right * DeviceDpi / 96)
+            私有界面_元数据.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
+            私有界面_章节.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
+            私有界面_附件.ModernPanel1.Padding = New Padding(边距, 0, 边距, 边距)
         End If
         Me.私有界面_附加内容.ModernTabControl1.Items(0).BoundControl = 私有界面_元数据
         私有界面_元数据.所属参数面板对象 = Me
@@ -152,6 +154,8 @@ Public Class Form_v6_参数面板
                     选项卡的根面板容器.BackColor = Color.Transparent
                     选项卡的根面板容器.BackColor1 = Color.Transparent
                     选项卡的根面板容器.BackgroundSource = Me.ParentForm
+                    Dim 边距 = CInt(10 * DeviceDpi / 96)
+                    选项卡的根面板容器.Padding = New Padding(边距)
             End Select
         End If
     End Sub

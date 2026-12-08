@@ -49,10 +49,10 @@ Partial Class Form_v6_参数面板_参数总览
         Panel1.Controls.Add(Panel3)
         Panel1.Controls.Add(HCL_参数总览标题)
         Panel1.Dock = DockStyle.Left
-        Panel1.Location = New Point(0, 0)
+        Panel1.Location = New Point(20, 20)
         Panel1.Name = "Panel1"
-        Panel1.Padding = New Padding(20, 20, 10, 20)
-        Panel1.Size = New Size(370, 611)
+        Panel1.Padding = New Padding(0, 0, 5, 0)
+        Panel1.Size = New Size(370, 571)
         Panel1.TabIndex = 0
         ' 
         ' MTB_参数总览
@@ -68,7 +68,7 @@ Partial Class Form_v6_参数面板_参数总览
         MTB_参数总览.LineHeight = 20
         MTB_参数总览.LineNumberBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.LineNumberForeColor = Color.Silver
-        MTB_参数总览.Location = New Point(20, 58)
+        MTB_参数总览.Location = New Point(0, 38)
         MTB_参数总览.Margin = New Padding(2)
         MTB_参数总览.MultiLine = True
         MTB_参数总览.Name = "MTB_参数总览"
@@ -76,7 +76,7 @@ Partial Class Form_v6_参数面板_参数总览
         MTB_参数总览.ReadOnly = True
         MTB_参数总览.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.ShowLineNumbers = True
-        MTB_参数总览.Size = New Size(340, 483)
+        MTB_参数总览.Size = New Size(365, 488)
         MTB_参数总览.TabIndex = 1
         ' 
         ' Panel3
@@ -86,10 +86,10 @@ Partial Class Form_v6_参数面板_参数总览
         Panel3.BorderSize = 0
         Panel3.Controls.Add(MB_复制参数总览)
         Panel3.Dock = DockStyle.Bottom
-        Panel3.Location = New Point(20, 541)
+        Panel3.Location = New Point(0, 526)
         Panel3.Name = "Panel3"
-        Panel3.Padding = New Padding(0, 15, 0, 0)
-        Panel3.Size = New Size(340, 50)
+        Panel3.Padding = New Padding(0, 10, 0, 0)
+        Panel3.Size = New Size(365, 45)
         Panel3.TabIndex = 40
         ' 
         ' MB_复制参数总览
@@ -99,11 +99,11 @@ Partial Class Form_v6_参数面板_参数总览
         MB_复制参数总览.BorderSize = 0
         MB_复制参数总览.Dock = DockStyle.Fill
         MB_复制参数总览.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_复制参数总览.Location = New Point(0, 15)
+        MB_复制参数总览.Location = New Point(0, 10)
         MB_复制参数总览.Margin = New Padding(2)
         MB_复制参数总览.Name = "MB_复制参数总览"
         MB_复制参数总览.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_复制参数总览.Size = New Size(340, 35)
+        MB_复制参数总览.Size = New Size(365, 35)
         MB_复制参数总览.TabIndex = 2
         MB_复制参数总览.Text = "复制参数总览"
         ' 
@@ -113,11 +113,11 @@ Partial Class Form_v6_参数面板_参数总览
         HCL_参数总览标题.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_参数总览标题.Dock = DockStyle.Top
         HCL_参数总览标题.Font = New Font("Microsoft YaHei UI", 13F)
-        HCL_参数总览标题.Location = New Point(20, 20)
+        HCL_参数总览标题.Location = New Point(0, 0)
         HCL_参数总览标题.Margin = New Padding(2)
         HCL_参数总览标题.Name = "HCL_参数总览标题"
         HCL_参数总览标题.Padding = New Padding(0, 0, 0, 15)
-        HCL_参数总览标题.Size = New Size(340, 38)
+        HCL_参数总览标题.Size = New Size(365, 38)
         HCL_参数总览标题.TabIndex = 0
         HCL_参数总览标题.Text = "参数总览"
         HCL_参数总览标题.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -131,10 +131,10 @@ Partial Class Form_v6_参数面板_参数总览
         Panel2.Controls.Add(Panel70)
         Panel2.Controls.Add(HCL_命令行模板标题)
         Panel2.Dock = DockStyle.Fill
-        Panel2.Location = New Point(370, 0)
+        Panel2.Location = New Point(390, 20)
         Panel2.Name = "Panel2"
-        Panel2.Padding = New Padding(10, 20, 20, 20)
-        Panel2.Size = New Size(392, 611)
+        Panel2.Padding = New Padding(5, 0, 0, 0)
+        Panel2.Size = New Size(352, 571)
         Panel2.TabIndex = 1
         ' 
         ' MTB_命令行模板
@@ -148,14 +148,14 @@ Partial Class Form_v6_参数面板_参数总览
         MTB_命令行模板.Dock = DockStyle.Fill
         MTB_命令行模板.Font = New Font("Microsoft YaHei UI", 11F)
         MTB_命令行模板.LineHeight = 20
-        MTB_命令行模板.Location = New Point(10, 58)
+        MTB_命令行模板.Location = New Point(5, 38)
         MTB_命令行模板.Margin = New Padding(2)
         MTB_命令行模板.MultiLine = True
         MTB_命令行模板.Name = "MTB_命令行模板"
         MTB_命令行模板.Padding = New Padding(10, 8, 10, 8)
         MTB_命令行模板.ReadOnly = True
         MTB_命令行模板.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_命令行模板.Size = New Size(362, 483)
+        MTB_命令行模板.Size = New Size(347, 488)
         MTB_命令行模板.TabIndex = 3
         ' 
         ' Panel70
@@ -165,10 +165,10 @@ Partial Class Form_v6_参数面板_参数总览
         Panel70.BorderSize = 0
         Panel70.Controls.Add(MB_复制命令行模板)
         Panel70.Dock = DockStyle.Bottom
-        Panel70.Location = New Point(10, 541)
+        Panel70.Location = New Point(5, 526)
         Panel70.Name = "Panel70"
-        Panel70.Padding = New Padding(0, 15, 0, 0)
-        Panel70.Size = New Size(362, 50)
+        Panel70.Padding = New Padding(0, 10, 0, 0)
+        Panel70.Size = New Size(347, 45)
         Panel70.TabIndex = 39
         ' 
         ' MB_复制命令行模板
@@ -178,11 +178,11 @@ Partial Class Form_v6_参数面板_参数总览
         MB_复制命令行模板.BorderSize = 0
         MB_复制命令行模板.Dock = DockStyle.Fill
         MB_复制命令行模板.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_复制命令行模板.Location = New Point(0, 15)
+        MB_复制命令行模板.Location = New Point(0, 10)
         MB_复制命令行模板.Margin = New Padding(2)
         MB_复制命令行模板.Name = "MB_复制命令行模板"
         MB_复制命令行模板.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_复制命令行模板.Size = New Size(362, 35)
+        MB_复制命令行模板.Size = New Size(347, 35)
         MB_复制命令行模板.TabIndex = 3
         MB_复制命令行模板.Text = "复制命令行模版"
         ' 
@@ -192,11 +192,11 @@ Partial Class Form_v6_参数面板_参数总览
         HCL_命令行模板标题.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_命令行模板标题.Dock = DockStyle.Top
         HCL_命令行模板标题.Font = New Font("Microsoft YaHei UI", 13F)
-        HCL_命令行模板标题.Location = New Point(10, 20)
+        HCL_命令行模板标题.Location = New Point(5, 0)
         HCL_命令行模板标题.Margin = New Padding(2)
         HCL_命令行模板标题.Name = "HCL_命令行模板标题"
         HCL_命令行模板标题.Padding = New Padding(0, 0, 0, 15)
-        HCL_命令行模板标题.Size = New Size(362, 38)
+        HCL_命令行模板标题.Size = New Size(347, 38)
         HCL_命令行模板标题.TabIndex = 2
         HCL_命令行模板标题.Text = "命令行模板"
         HCL_命令行模板标题.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -211,6 +211,7 @@ Partial Class Form_v6_参数面板_参数总览
         ModernPanel1.Dock = DockStyle.Fill
         ModernPanel1.Location = New Point(0, 0)
         ModernPanel1.Name = "ModernPanel1"
+        ModernPanel1.Padding = New Padding(20)
         ModernPanel1.Size = New Size(762, 611)
         ModernPanel1.TabIndex = 2
         ' 

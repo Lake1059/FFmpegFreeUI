@@ -23,11 +23,13 @@ Public Class Form_v6_设置
         Next
     End Sub
 
-    Shared Sub 绑定选项卡窗体背景透明(选项卡的根面板容器 As ModernPanel)
+    Sub 绑定选项卡窗体背景透明(选项卡的根面板容器 As ModernPanel)
         If 选项卡的根面板容器 Is Nothing OrElse Not SP_UnLock OrElse 设置_v6.实例对象.SP_毛玻璃模式 <= 0 Then Return
         选项卡的根面板容器.BackColor = Color.Transparent
         选项卡的根面板容器.BackColor1 = Color.Transparent
         选项卡的根面板容器.BackgroundSource = FormMain_v6
+        Dim 边距 = CInt(10 * DeviceDpi / 96)
+        选项卡的根面板容器.Padding = New Padding(边距)
     End Sub
 
 End Class
