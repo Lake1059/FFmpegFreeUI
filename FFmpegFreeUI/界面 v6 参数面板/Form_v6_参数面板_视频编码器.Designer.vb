@@ -24,24 +24,29 @@ Partial Class Form_v6_参数面板_视频编码器
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Form_v6_参数面板_视频编码器))
         ModernPanel1 = New LakeUI.ModernPanel()
-        Panel6 = New LakeUI.ModernPanel()
+        HCL_基准测试详情 = New LakeUI.HtmlColorLabel()
+        ModernPanel2 = New LakeUI.ModernPanel()
+        HCL_基准测试结果评价 = New LakeUI.HtmlColorLabel()
+        HCL_当前配置显示 = New LakeUI.HtmlColorLabel()
+        HCL_基准测试 = New LakeUI.HtmlColorLabel()
+        Panel5 = New LakeUI.ModernPanel()
         HCL_GPU编号说明 = New LakeUI.HtmlColorLabel()
         MTB_编码线程数 = New LakeUI.ModernTextBox()
-        Panel5 = New LakeUI.ModernPanel()
         HCL_编码线程数说明 = New LakeUI.HtmlColorLabel()
         MTB_GPU编号 = New LakeUI.ModernTextBox()
         HCL_性能选项 = New LakeUI.HtmlColorLabel()
         Panel4 = New LakeUI.ModernPanel()
-        MCB_场景优化 = New LakeUI.ModernComboBox()
         HCL_场景优化 = New LakeUI.HtmlColorLabel()
+        MCB_场景优化 = New LakeUI.ModernComboBox()
         Panel3 = New LakeUI.ModernPanel()
-        MCB_配置文件 = New LakeUI.ModernComboBox()
         HCL_配置文件 = New LakeUI.HtmlColorLabel()
+        MCB_配置文件 = New LakeUI.ModernComboBox()
         Panel1 = New LakeUI.ModernPanel()
-        MCB_编码预设 = New LakeUI.ModernComboBox()
         HCL_编码预设 = New LakeUI.HtmlColorLabel()
+        MCB_编码预设 = New LakeUI.ModernComboBox()
+        HCL_编码器通用设置 = New LakeUI.HtmlColorLabel()
         Panel7 = New LakeUI.ModernPanel()
-        HCL_图片编码器质量值 = New LakeUI.HtmlColorLabel()
+        MTB_图片编码器主要质量参数简短说明 = New LakeUI.ModernTextBox()
         MTB_图片编码器质量值 = New LakeUI.ModernTextBox()
         Panel2 = New LakeUI.ModernPanel()
         MCB_具体编码器 = New LakeUI.ModernComboBox()
@@ -51,8 +56,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器类型 = New LakeUI.ModernComboBox()
         HCL_视频编码器 = New LakeUI.HtmlColorLabel()
         HCL_视频编码器2 = New LakeUI.HtmlColorLabel()
+        MCB_选择分辨率以开始测试 = New LakeUI.ModernComboBox()
         ModernPanel1.SuspendLayout()
-        Panel6.SuspendLayout()
+        ModernPanel2.SuspendLayout()
         Panel5.SuspendLayout()
         Panel4.SuspendLayout()
         Panel3.SuspendLayout()
@@ -66,15 +72,16 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel1.BackColor = Color.Transparent
         ModernPanel1.BackColor1 = Color.Transparent
         ModernPanel1.BorderSize = 0
-        ModernPanel1.Controls.Add(Panel6)
+        ModernPanel1.Controls.Add(HCL_基准测试详情)
+        ModernPanel1.Controls.Add(ModernPanel2)
+        ModernPanel1.Controls.Add(HCL_当前配置显示)
+        ModernPanel1.Controls.Add(HCL_基准测试)
         ModernPanel1.Controls.Add(Panel5)
         ModernPanel1.Controls.Add(HCL_性能选项)
         ModernPanel1.Controls.Add(Panel4)
-        ModernPanel1.Controls.Add(HCL_场景优化)
         ModernPanel1.Controls.Add(Panel3)
-        ModernPanel1.Controls.Add(HCL_配置文件)
         ModernPanel1.Controls.Add(Panel1)
-        ModernPanel1.Controls.Add(HCL_编码预设)
+        ModernPanel1.Controls.Add(HCL_编码器通用设置)
         ModernPanel1.Controls.Add(Panel7)
         ModernPanel1.Controls.Add(Panel2)
         ModernPanel1.Controls.Add(HCL_视频编码器)
@@ -87,33 +94,108 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel1.Size = New Size(704, 625)
         ModernPanel1.TabIndex = 0
         ' 
-        ' Panel6
+        ' HCL_基准测试详情
         ' 
-        Panel6.BackColor = Color.Transparent
-        Panel6.BackColor1 = Color.Transparent
-        Panel6.BorderSize = 0
-        Panel6.Controls.Add(HCL_GPU编号说明)
-        Panel6.Controls.Add(MTB_编码线程数)
-        Panel6.Dock = DockStyle.Top
-        Panel6.Location = New Point(20, 489)
-        Panel6.Name = "Panel6"
-        Panel6.Padding = New Padding(0, 10, 0, 0)
-        Panel6.Size = New Size(664, 42)
-        Panel6.TabIndex = 12
+        HCL_基准测试详情.AutoSize = True
+        HCL_基准测试详情.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_基准测试详情.Dock = DockStyle.Top
+        HCL_基准测试详情.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_基准测试详情.Location = New Point(20, 510)
+        HCL_基准测试详情.Margin = New Padding(2)
+        HCL_基准测试详情.Name = "HCL_基准测试详情"
+        HCL_基准测试详情.Padding = New Padding(0, 10, 0, 0)
+        HCL_基准测试详情.Size = New Size(664, 27)
+        HCL_基准测试详情.TabIndex = 18
+        HCL_基准测试详情.Text = "基准测试详情"
+        HCL_基准测试详情.Visible = False
+        ' 
+        ' ModernPanel2
+        ' 
+        ModernPanel2.BackColor = Color.Transparent
+        ModernPanel2.BackColor1 = Color.Transparent
+        ModernPanel2.BorderSize = 0
+        ModernPanel2.Controls.Add(HCL_基准测试结果评价)
+        ModernPanel2.Controls.Add(MCB_选择分辨率以开始测试)
+        ModernPanel2.Dock = DockStyle.Top
+        ModernPanel2.Location = New Point(20, 468)
+        ModernPanel2.Name = "ModernPanel2"
+        ModernPanel2.Padding = New Padding(0, 10, 0, 0)
+        ModernPanel2.Size = New Size(664, 42)
+        ModernPanel2.TabIndex = 17
+        ' 
+        ' HCL_基准测试结果评价
+        ' 
+        HCL_基准测试结果评价.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_基准测试结果评价.Dock = DockStyle.Fill
+        HCL_基准测试结果评价.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_基准测试结果评价.Location = New Point(180, 10)
+        HCL_基准测试结果评价.Margin = New Padding(2)
+        HCL_基准测试结果评价.Name = "HCL_基准测试结果评价"
+        HCL_基准测试结果评价.Padding = New Padding(10, 0, 0, 0)
+        HCL_基准测试结果评价.Size = New Size(484, 32)
+        HCL_基准测试结果评价.TabIndex = 2
+        HCL_基准测试结果评价.Text = "<span style=""color:Silver"">结果评价</span>"
+        HCL_基准测试结果评价.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        HCL_基准测试结果评价.Visible = False
+        ' 
+        ' HCL_当前配置显示
+        ' 
+        HCL_当前配置显示.AutoSize = True
+        HCL_当前配置显示.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_当前配置显示.Dock = DockStyle.Top
+        HCL_当前配置显示.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_当前配置显示.Location = New Point(20, 446)
+        HCL_当前配置显示.Margin = New Padding(2)
+        HCL_当前配置显示.Name = "HCL_当前配置显示"
+        HCL_当前配置显示.Padding = New Padding(0, 5, 0, 0)
+        HCL_当前配置显示.Size = New Size(664, 22)
+        HCL_当前配置显示.TabIndex = 16
+        HCL_当前配置显示.Text = "当前配置：无"
+        ' 
+        ' HCL_基准测试
+        ' 
+        HCL_基准测试.AutoSize = True
+        HCL_基准测试.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_基准测试.Dock = DockStyle.Top
+        HCL_基准测试.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_基准测试.Location = New Point(20, 403)
+        HCL_基准测试.Margin = New Padding(2)
+        HCL_基准测试.Name = "HCL_基准测试"
+        HCL_基准测试.Padding = New Padding(0, 20, 0, 0)
+        HCL_基准测试.Size = New Size(664, 43)
+        HCL_基准测试.TabIndex = 15
+        HCL_基准测试.Text = "<span style=""font-size:13; color:Silver"">基准测试</span>   使用 testsrc2 和当前所有视频参数进行 10 秒测试"
+        ' 
+        ' Panel5
+        ' 
+        Panel5.BackColor = Color.Transparent
+        Panel5.BackColor1 = Color.Transparent
+        Panel5.BorderSize = 0
+        Panel5.Controls.Add(HCL_GPU编号说明)
+        Panel5.Controls.Add(MTB_编码线程数)
+        Panel5.Controls.Add(HCL_编码线程数说明)
+        Panel5.Controls.Add(MTB_GPU编号)
+        Panel5.Dock = DockStyle.Top
+        Panel5.Location = New Point(20, 361)
+        Panel5.Name = "Panel5"
+        Panel5.Padding = New Padding(0, 10, 0, 0)
+        Panel5.Size = New Size(664, 42)
+        Panel5.TabIndex = 11
         ' 
         ' HCL_GPU编号说明
         ' 
         HCL_GPU编号说明.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_GPU编号说明.Dock = DockStyle.Fill
         HCL_GPU编号说明.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_GPU编号说明.Location = New Point(100, 10)
+        HCL_GPU编号说明.Location = New Point(421, 10)
         HCL_GPU编号说明.Margin = New Padding(2)
         HCL_GPU编号说明.Name = "HCL_GPU编号说明"
         HCL_GPU编号说明.Padding = New Padding(10, 0, 0, 0)
-        HCL_GPU编号说明.Size = New Size(564, 32)
-        HCL_GPU编号说明.TabIndex = 8
-        HCL_GPU编号说明.Text = "指定 CPU 编码线程数，不一定有效，编码器有自己的逻辑"
+        HCL_GPU编号说明.Size = New Size(243, 32)
+        HCL_GPU编号说明.TabIndex = 9
+        HCL_GPU编号说明.Text = "CPU 编码线程数"
         HCL_GPU编号说明.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        HCL_GPU编号说明.ToolTipText = "不一定有效，编码器有自己的逻辑"
         ' 
         ' MTB_编码线程数
         ' 
@@ -123,47 +205,32 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_编码线程数.BorderRadius = 10
         MTB_编码线程数.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_编码线程数.Dock = DockStyle.Left
-        MTB_编码线程数.Location = New Point(0, 10)
+        MTB_编码线程数.Location = New Point(301, 10)
         MTB_编码线程数.Margin = New Padding(2)
         MTB_编码线程数.Name = "MTB_编码线程数"
         MTB_编码线程数.Padding = New Padding(10, 0, 10, 0)
+        MTB_编码线程数.PrefixForeColor = Color.MediumPurple
+        MTB_编码线程数.PrefixGap = 10
+        MTB_编码线程数.PrefixText = "-threads"
         MTB_编码线程数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_编码线程数.Size = New Size(100, 32)
-        MTB_编码线程数.TabIndex = 4
-        MTB_编码线程数.WaterText = "-threads"
+        MTB_编码线程数.Size = New Size(120, 32)
+        MTB_编码线程数.TabIndex = 8
         MTB_编码线程数.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
-        ' Panel5
-        ' 
-        Panel5.BackColor = Color.Transparent
-        Panel5.BackColor1 = Color.Transparent
-        Panel5.BorderSize = 0
-        Panel5.Controls.Add(HCL_编码线程数说明)
-        Panel5.Controls.Add(MTB_GPU编号)
-        Panel5.Dock = DockStyle.Top
-        Panel5.Location = New Point(20, 447)
-        Panel5.Name = "Panel5"
-        Panel5.Padding = New Padding(0, 10, 0, 0)
-        Panel5.Size = New Size(664, 42)
-        Panel5.TabIndex = 11
         ' 
         ' HCL_编码线程数说明
         ' 
         HCL_编码线程数说明.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HCL_编码线程数说明.Dock = DockStyle.Fill
+        HCL_编码线程数说明.Dock = DockStyle.Left
         HCL_编码线程数说明.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_编码线程数说明.InfoIconPosition = LakeUI.HtmlColorLabel.InfoIconPositionEnum.Start
-        HCL_编码线程数说明.InfoIconSizeRatio = 1F
-        HCL_编码线程数说明.InfoIconStrokeWidth = 1.5F
         HCL_编码线程数说明.Location = New Point(100, 10)
         HCL_编码线程数说明.Margin = New Padding(2)
         HCL_编码线程数说明.Name = "HCL_编码线程数说明"
         HCL_编码线程数说明.Padding = New Padding(10, 0, 0, 0)
-        HCL_编码线程数说明.Size = New Size(564, 32)
+        HCL_编码线程数说明.Size = New Size(201, 32)
         HCL_编码线程数说明.TabIndex = 7
-        HCL_编码线程数说明.Text = "指定 NVIDIA 显卡索引号，其他卡请从系统硬件加速或驱动中设置"
+        HCL_编码线程数说明.Text = "NVIDIA GPU 索引"
         HCL_编码线程数说明.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
-        HCL_编码线程数说明.ToolTipText = "此选项仅适用于 CPU 解码 + NV 编码的组合，如果使用全流程 NV cuda 链路，无需设置此参数，在解码参数里指定硬件即可"
+        HCL_编码线程数说明.ToolTipText = "使用解码页面的工具查看对应索引，此索引与任务管理器和 NVIDIA 工具中显示的不同。此选项仅适用于 CPU 解码 + NV 编码的组合，如果使用全流程 NV cuda 链路，无需设置此参数，在解码参数里指定硬件即可"
         ' 
         ' MTB_GPU编号
         ' 
@@ -177,10 +244,12 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_GPU编号.Margin = New Padding(2)
         MTB_GPU编号.Name = "MTB_GPU编号"
         MTB_GPU编号.Padding = New Padding(10, 0, 10, 0)
+        MTB_GPU编号.PrefixForeColor = Color.YellowGreen
+        MTB_GPU编号.PrefixGap = 10
+        MTB_GPU编号.PrefixText = "-gpu"
         MTB_GPU编号.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_GPU编号.Size = New Size(100, 32)
         MTB_GPU编号.TabIndex = 4
-        MTB_GPU编号.WaterText = "-gpu"
         MTB_GPU编号.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HCL_性能选项
@@ -189,26 +258,41 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_性能选项.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_性能选项.Dock = DockStyle.Top
         HCL_性能选项.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_性能选项.Location = New Point(20, 404)
+        HCL_性能选项.Location = New Point(20, 318)
         HCL_性能选项.Margin = New Padding(2)
         HCL_性能选项.Name = "HCL_性能选项"
         HCL_性能选项.Padding = New Padding(0, 20, 0, 0)
         HCL_性能选项.Size = New Size(664, 43)
         HCL_性能选项.TabIndex = 10
-        HCL_性能选项.Text = "<span style=""font-size:13; color:Silver"">性能选项</span>   通常不需要考虑，也不一定起作用"
+        HCL_性能选项.Text = "<span style=""font-size:13; color:Silver"">特定选项</span>"
         ' 
         ' Panel4
         ' 
         Panel4.BackColor = Color.Transparent
         Panel4.BackColor1 = Color.Transparent
         Panel4.BorderSize = 0
+        Panel4.Controls.Add(HCL_场景优化)
         Panel4.Controls.Add(MCB_场景优化)
         Panel4.Dock = DockStyle.Top
-        Panel4.Location = New Point(20, 362)
+        Panel4.Location = New Point(20, 276)
         Panel4.Name = "Panel4"
         Panel4.Padding = New Padding(0, 10, 0, 0)
         Panel4.Size = New Size(664, 42)
         Panel4.TabIndex = 9
+        ' 
+        ' HCL_场景优化
+        ' 
+        HCL_场景优化.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_场景优化.Dock = DockStyle.Fill
+        HCL_场景优化.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_场景优化.Location = New Point(180, 10)
+        HCL_场景优化.Margin = New Padding(2)
+        HCL_场景优化.Name = "HCL_场景优化"
+        HCL_场景优化.Padding = New Padding(10, 0, 0, 0)
+        HCL_场景优化.Size = New Size(484, 32)
+        HCL_场景优化.TabIndex = 4
+        HCL_场景优化.Text = "<span style=""color:Silver"">场景优化</span>   例如 CPU 编码的颗粒保留或是 GPU 编码的特调模式"
+        HCL_场景优化.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MCB_场景优化
         ' 
@@ -229,40 +313,43 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_场景优化.Margin = New Padding(2, 2, 2, 2)
         MCB_场景优化.Name = "MCB_场景优化"
         MCB_场景优化.Padding = New Padding(10, 0, 10, 0)
+        MCB_场景优化.PrefixForeColor = Color.Orange
+        MCB_场景优化.PrefixGap = 10
+        MCB_场景优化.PrefixText = "-tune"
         MCB_场景优化.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_场景优化.Size = New Size(150, 32)
+        MCB_场景优化.Size = New Size(180, 32)
         MCB_场景优化.TabIndex = 0
         MCB_场景优化.ToolTipMaxWidth = 350
         MCB_场景优化.ToolTipPadding = New Padding(15)
-        MCB_场景优化.WaterText = "-tune"
         MCB_场景优化.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
-        ' HCL_场景优化
-        ' 
-        HCL_场景优化.AutoSize = True
-        HCL_场景优化.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HCL_场景优化.Dock = DockStyle.Top
-        HCL_场景优化.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_场景优化.Location = New Point(20, 319)
-        HCL_场景优化.Margin = New Padding(2)
-        HCL_场景优化.Name = "HCL_场景优化"
-        HCL_场景优化.Padding = New Padding(0, 20, 0, 0)
-        HCL_场景优化.Size = New Size(664, 43)
-        HCL_场景优化.TabIndex = 8
-        HCL_场景优化.Text = "<span style=""font-size:13; color:Silver"">场景优化</span>   对特定需求的专项优化，例如 CPU 编码的颗粒保留或是 GPU 编码的特调模式"
         ' 
         ' Panel3
         ' 
         Panel3.BackColor = Color.Transparent
         Panel3.BackColor1 = Color.Transparent
         Panel3.BorderSize = 0
+        Panel3.Controls.Add(HCL_配置文件)
         Panel3.Controls.Add(MCB_配置文件)
         Panel3.Dock = DockStyle.Top
-        Panel3.Location = New Point(20, 277)
+        Panel3.Location = New Point(20, 234)
         Panel3.Name = "Panel3"
         Panel3.Padding = New Padding(0, 10, 0, 0)
         Panel3.Size = New Size(664, 42)
         Panel3.TabIndex = 7
+        ' 
+        ' HCL_配置文件
+        ' 
+        HCL_配置文件.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_配置文件.Dock = DockStyle.Fill
+        HCL_配置文件.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_配置文件.Location = New Point(180, 10)
+        HCL_配置文件.Margin = New Padding(2)
+        HCL_配置文件.Name = "HCL_配置文件"
+        HCL_配置文件.Padding = New Padding(10, 0, 0, 0)
+        HCL_配置文件.Size = New Size(484, 32)
+        HCL_配置文件.TabIndex = 3
+        HCL_配置文件.Text = "<span style=""color:Silver"">配置文件</span>   控制要支持怎样的技术规格和功能，一般不用指定"
+        HCL_配置文件.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MCB_配置文件
         ' 
@@ -283,33 +370,22 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_配置文件.Margin = New Padding(2, 2, 2, 2)
         MCB_配置文件.Name = "MCB_配置文件"
         MCB_配置文件.Padding = New Padding(10, 0, 10, 0)
+        MCB_配置文件.PrefixForeColor = Color.Orange
+        MCB_配置文件.PrefixGap = 10
+        MCB_配置文件.PrefixText = "-profile"
         MCB_配置文件.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_配置文件.Size = New Size(150, 32)
+        MCB_配置文件.Size = New Size(180, 32)
         MCB_配置文件.TabIndex = 0
         MCB_配置文件.ToolTipMaxWidth = 350
         MCB_配置文件.ToolTipPadding = New Padding(15)
-        MCB_配置文件.WaterText = "-profile"
         MCB_配置文件.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
-        ' HCL_配置文件
-        ' 
-        HCL_配置文件.AutoSize = True
-        HCL_配置文件.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HCL_配置文件.Dock = DockStyle.Top
-        HCL_配置文件.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_配置文件.Location = New Point(20, 234)
-        HCL_配置文件.Margin = New Padding(2)
-        HCL_配置文件.Name = "HCL_配置文件"
-        HCL_配置文件.Padding = New Padding(0, 20, 0, 0)
-        HCL_配置文件.Size = New Size(664, 43)
-        HCL_配置文件.TabIndex = 6
-        HCL_配置文件.Text = "<span style=""font-size:13; color:Silver"">配置文件</span>   控制要支持怎样的技术规格和功能，一般不用指定"
         ' 
         ' Panel1
         ' 
         Panel1.BackColor = Color.Transparent
         Panel1.BackColor1 = Color.Transparent
         Panel1.BorderSize = 0
+        Panel1.Controls.Add(HCL_编码预设)
         Panel1.Controls.Add(MCB_编码预设)
         Panel1.Dock = DockStyle.Top
         Panel1.Location = New Point(20, 192)
@@ -317,6 +393,20 @@ Partial Class Form_v6_参数面板_视频编码器
         Panel1.Padding = New Padding(0, 10, 0, 0)
         Panel1.Size = New Size(664, 42)
         Panel1.TabIndex = 5
+        ' 
+        ' HCL_编码预设
+        ' 
+        HCL_编码预设.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_编码预设.Dock = DockStyle.Fill
+        HCL_编码预设.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_编码预设.Location = New Point(180, 10)
+        HCL_编码预设.Margin = New Padding(2)
+        HCL_编码预设.Name = "HCL_编码预设"
+        HCL_编码预设.Padding = New Padding(10, 0, 0, 0)
+        HCL_编码预设.Size = New Size(484, 32)
+        HCL_编码预设.TabIndex = 2
+        HCL_编码预设.Text = "<span style=""color:Silver"">编码预设</span>   控制压缩度和速度，往上越慢，往下越快"
+        HCL_编码预设.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MCB_编码预设
         ' 
@@ -337,34 +427,36 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_编码预设.Margin = New Padding(2, 2, 2, 2)
         MCB_编码预设.Name = "MCB_编码预设"
         MCB_编码预设.Padding = New Padding(10, 0, 10, 0)
+        MCB_编码预设.PrefixForeColor = Color.Orange
+        MCB_编码预设.PrefixGap = 10
+        MCB_编码预设.PrefixText = "-preset"
         MCB_编码预设.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_编码预设.Size = New Size(150, 32)
+        MCB_编码预设.Size = New Size(180, 32)
         MCB_编码预设.TabIndex = 0
         MCB_编码预设.ToolTipMaxWidth = 350
         MCB_编码预设.ToolTipPadding = New Padding(15)
-        MCB_编码预设.WaterText = "-preset"
         MCB_编码预设.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
-        ' HCL_编码预设
+        ' HCL_编码器通用设置
         ' 
-        HCL_编码预设.AutoSize = True
-        HCL_编码预设.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HCL_编码预设.Dock = DockStyle.Top
-        HCL_编码预设.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_编码预设.Location = New Point(20, 149)
-        HCL_编码预设.Margin = New Padding(2)
-        HCL_编码预设.Name = "HCL_编码预设"
-        HCL_编码预设.Padding = New Padding(0, 20, 0, 0)
-        HCL_编码预设.Size = New Size(664, 43)
-        HCL_编码预设.TabIndex = 4
-        HCL_编码预设.Text = "<span style=""font-size:13; color:Silver"">编码预设</span>   如何平衡压缩度和速度，往上越慢，往下越快"
+        HCL_编码器通用设置.AutoSize = True
+        HCL_编码器通用设置.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HCL_编码器通用设置.Dock = DockStyle.Top
+        HCL_编码器通用设置.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HCL_编码器通用设置.Location = New Point(20, 149)
+        HCL_编码器通用设置.Margin = New Padding(2)
+        HCL_编码器通用设置.Name = "HCL_编码器通用设置"
+        HCL_编码器通用设置.Padding = New Padding(0, 20, 0, 0)
+        HCL_编码器通用设置.Size = New Size(664, 43)
+        HCL_编码器通用设置.TabIndex = 4
+        HCL_编码器通用设置.Text = "<span style=""font-size:13; color:Silver"">通用设置</span>"
         ' 
         ' Panel7
         ' 
         Panel7.BackColor = Color.Transparent
         Panel7.BackColor1 = Color.Transparent
         Panel7.BorderSize = 0
-        Panel7.Controls.Add(HCL_图片编码器质量值)
+        Panel7.Controls.Add(MTB_图片编码器主要质量参数简短说明)
         Panel7.Controls.Add(MTB_图片编码器质量值)
         Panel7.Dock = DockStyle.Top
         Panel7.Location = New Point(20, 107)
@@ -374,19 +466,22 @@ Partial Class Form_v6_参数面板_视频编码器
         Panel7.TabIndex = 14
         Panel7.Visible = False
         ' 
-        ' HCL_图片编码器质量值
+        ' MTB_图片编码器主要质量参数简短说明
         ' 
-        HCL_图片编码器质量值.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HCL_图片编码器质量值.Dock = DockStyle.Fill
-        HCL_图片编码器质量值.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_图片编码器质量值.Location = New Point(150, 10)
-        HCL_图片编码器质量值.Margin = New Padding(2)
-        HCL_图片编码器质量值.Name = "HCL_图片编码器质量值"
-        HCL_图片编码器质量值.Padding = New Padding(10, 0, 0, 0)
-        HCL_图片编码器质量值.Size = New Size(514, 32)
-        HCL_图片编码器质量值.TabIndex = 6
-        HCL_图片编码器质量值.Text = "图片编码器质量值 / 其他定制参数"
-        HCL_图片编码器质量值.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        MTB_图片编码器主要质量参数简短说明.BackColor1 = Color.Transparent
+        MTB_图片编码器主要质量参数简短说明.BorderColor = Color.Empty
+        MTB_图片编码器主要质量参数简短说明.BorderColorFocus = Color.Empty
+        MTB_图片编码器主要质量参数简短说明.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器主要质量参数简短说明.Dock = DockStyle.Fill
+        MTB_图片编码器主要质量参数简短说明.Location = New Point(180, 10)
+        MTB_图片编码器主要质量参数简短说明.Margin = New Padding(2)
+        MTB_图片编码器主要质量参数简短说明.Name = "MTB_图片编码器主要质量参数简短说明"
+        MTB_图片编码器主要质量参数简短说明.Padding = New Padding(10, 0, 10, 0)
+        MTB_图片编码器主要质量参数简短说明.ReadOnly = True
+        MTB_图片编码器主要质量参数简短说明.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器主要质量参数简短说明.Size = New Size(484, 32)
+        MTB_图片编码器主要质量参数简短说明.TabIndex = 6
+        MTB_图片编码器主要质量参数简短说明.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' MTB_图片编码器质量值
         ' 
@@ -401,7 +496,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_图片编码器质量值.Name = "MTB_图片编码器质量值"
         MTB_图片编码器质量值.Padding = New Padding(10, 0, 10, 0)
         MTB_图片编码器质量值.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_图片编码器质量值.Size = New Size(150, 32)
+        MTB_图片编码器质量值.Size = New Size(180, 32)
         MTB_图片编码器质量值.TabIndex = 5
         MTB_图片编码器质量值.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
@@ -437,25 +532,27 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_具体编码器.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_具体编码器.DropDownSelectedForeColor = Color.White
         MCB_具体编码器.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_具体编码器.Location = New Point(320, 10)
+        MCB_具体编码器.Location = New Point(400, 10)
         MCB_具体编码器.Margin = New Padding(2, 2, 2, 2)
         MCB_具体编码器.MaxDropDownItems = 20
         MCB_具体编码器.Name = "MCB_具体编码器"
         MCB_具体编码器.Padding = New Padding(10, 0, 10, 0)
+        MCB_具体编码器.PrefixForeColor = Color.Orange
+        MCB_具体编码器.PrefixGap = 10
+        MCB_具体编码器.PrefixText = "编码器"
         MCB_具体编码器.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_具体编码器.Size = New Size(160, 32)
+        MCB_具体编码器.Size = New Size(200, 32)
         MCB_具体编码器.TabIndex = 6
         MCB_具体编码器.ToolTipGap = -1
         MCB_具体编码器.ToolTipMaxWidth = 500
         MCB_具体编码器.ToolTipPadding = New Padding(15)
         MCB_具体编码器.ToolTipSide = LakeUI.ModernComboBox.ToolTipSideEnum.Left
-        MCB_具体编码器.WaterText = "具体编码"
         MCB_具体编码器.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl2
         ' 
         JustEmptyControl2.Dock = DockStyle.Left
-        JustEmptyControl2.Location = New Point(310, 10)
+        JustEmptyControl2.Location = New Point(390, 10)
         JustEmptyControl2.Name = "JustEmptyControl2"
         JustEmptyControl2.Size = New Size(10, 32)
         JustEmptyControl2.TabIndex = 5
@@ -475,24 +572,26 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器分类.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_视频编码器分类.DropDownSelectedForeColor = Color.White
         MCB_视频编码器分类.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_视频编码器分类.Location = New Point(110, 10)
+        MCB_视频编码器分类.Location = New Point(190, 10)
         MCB_视频编码器分类.Margin = New Padding(2, 2, 2, 2)
         MCB_视频编码器分类.MaxDropDownItems = 15
         MCB_视频编码器分类.Name = "MCB_视频编码器分类"
         MCB_视频编码器分类.Padding = New Padding(10, 0, 10, 0)
+        MCB_视频编码器分类.PrefixForeColor = Color.Orange
+        MCB_视频编码器分类.PrefixGap = 10
+        MCB_视频编码器分类.PrefixText = "编码标准"
         MCB_视频编码器分类.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_视频编码器分类.Size = New Size(200, 32)
         MCB_视频编码器分类.TabIndex = 4
         MCB_视频编码器分类.ToolTipGap = -1
         MCB_视频编码器分类.ToolTipMaxWidth = 350
         MCB_视频编码器分类.ToolTipPadding = New Padding(15)
-        MCB_视频编码器分类.WaterText = "分类"
         MCB_视频编码器分类.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl1
         ' 
         JustEmptyControl1.Dock = DockStyle.Left
-        JustEmptyControl1.Location = New Point(100, 10)
+        JustEmptyControl1.Location = New Point(180, 10)
         JustEmptyControl1.Name = "JustEmptyControl1"
         JustEmptyControl1.Size = New Size(10, 32)
         JustEmptyControl1.TabIndex = 3
@@ -519,12 +618,14 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器类型.Margin = New Padding(2, 2, 2, 2)
         MCB_视频编码器类型.Name = "MCB_视频编码器类型"
         MCB_视频编码器类型.Padding = New Padding(10, 0, 10, 0)
+        MCB_视频编码器类型.PrefixForeColor = Color.Orange
+        MCB_视频编码器类型.PrefixGap = 10
+        MCB_视频编码器类型.PrefixText = "媒体类型"
         MCB_视频编码器类型.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_视频编码器类型.Size = New Size(100, 32)
+        MCB_视频编码器类型.Size = New Size(180, 32)
         MCB_视频编码器类型.TabIndex = 0
         MCB_视频编码器类型.ToolTipMaxWidth = 350
         MCB_视频编码器类型.ToolTipPadding = New Padding(15)
-        MCB_视频编码器类型.WaterText = "类型"
         MCB_视频编码器类型.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HCL_视频编码器
@@ -553,6 +654,42 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_视频编码器2.Size = New Size(664, 28)
         HCL_视频编码器2.TabIndex = 1
         HCL_视频编码器2.Text = "<span style=""font-size:13; color:Silver"">视频编码器</span>   依次选择类别，再选具体；可编辑设置文件添加自定义"
+        HCL_视频编码器2.ToolTipText = "新手扫盲：分清标准和实际编码器，所谓的 GPU 加速其实就是换一个编码器，并不是真的帮着加速，每个编码器都有自己的特色，没有适合所有人的万金油。3FUI 的收录按照 ffmpeg 源码支持，而不是公开发布的版本，要使用某些编码器请到群获取自编译版本"
+        ' 
+        ' MCB_选择分辨率以开始测试
+        ' 
+        MCB_选择分辨率以开始测试.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.BorderRadius = 10
+        MCB_选择分辨率以开始测试.BorderSize = 0
+        MCB_选择分辨率以开始测试.Dock = DockStyle.Left
+        MCB_选择分辨率以开始测试.DropDownBackdropBlurPasses = 2
+        MCB_选择分辨率以开始测试.DropDownBackdropBlurRadius = 30
+        MCB_选择分辨率以开始测试.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_选择分辨率以开始测试.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_选择分辨率以开始测试.DropDownPadding = New Padding(10)
+        MCB_选择分辨率以开始测试.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.DropDownSelectedForeColor = Color.White
+        MCB_选择分辨率以开始测试.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.Items.Add("720P")
+        MCB_选择分辨率以开始测试.Items.Add("900P")
+        MCB_选择分辨率以开始测试.Items.Add("1080P")
+        MCB_选择分辨率以开始测试.Items.Add("1440P")
+        MCB_选择分辨率以开始测试.Items.Add("2160P")
+        MCB_选择分辨率以开始测试.Items.Add("4320P")
+        MCB_选择分辨率以开始测试.Location = New Point(0, 10)
+        MCB_选择分辨率以开始测试.Margin = New Padding(2, 2, 2, 2)
+        MCB_选择分辨率以开始测试.Name = "MCB_选择分辨率以开始测试"
+        MCB_选择分辨率以开始测试.Padding = New Padding(10, 0, 10, 0)
+        MCB_选择分辨率以开始测试.PrefixForeColor = Color.Violet
+        MCB_选择分辨率以开始测试.PrefixGap = 10
+        MCB_选择分辨率以开始测试.PrefixText = "测试分辨率"
+        MCB_选择分辨率以开始测试.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.Size = New Size(180, 32)
+        MCB_选择分辨率以开始测试.TabIndex = 3
+        MCB_选择分辨率以开始测试.ToolTipMaxWidth = 350
+        MCB_选择分辨率以开始测试.ToolTipPadding = New Padding(15)
+        MCB_选择分辨率以开始测试.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' Form_v6_参数面板_视频编码器
         ' 
@@ -567,7 +704,7 @@ Partial Class Form_v6_参数面板_视频编码器
         Text = "Form_v6_参数面板_视频编码器"
         ModernPanel1.ResumeLayout(False)
         ModernPanel1.PerformLayout()
-        Panel6.ResumeLayout(False)
+        ModernPanel2.ResumeLayout(False)
         Panel5.ResumeLayout(False)
         Panel4.ResumeLayout(False)
         Panel3.ResumeLayout(False)
@@ -585,24 +722,32 @@ Partial Class Form_v6_参数面板_视频编码器
     Friend WithEvents JustEmptyControl2 As LakeUI.JustEmptyControl
     Friend WithEvents MCB_视频编码器分类 As LakeUI.ModernComboBox
     Friend WithEvents JustEmptyControl1 As LakeUI.JustEmptyControl
-    Friend WithEvents HCL_编码预设 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_编码器通用设置 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel1 As LakeUI.ModernPanel
     Friend WithEvents MCB_编码预设 As LakeUI.ModernComboBox
     Friend WithEvents Panel3 As LakeUI.ModernPanel
     Friend WithEvents MCB_配置文件 As LakeUI.ModernComboBox
-    Friend WithEvents HCL_配置文件 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel4 As LakeUI.ModernPanel
     Friend WithEvents MCB_场景优化 As LakeUI.ModernComboBox
-    Friend WithEvents HCL_场景优化 As LakeUI.HtmlColorLabel
     Friend WithEvents HCL_性能选项 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel5 As LakeUI.ModernPanel
-    Friend WithEvents MTB_GPU编号 As LakeUI.ModernTextBox
-    Friend WithEvents Panel6 As LakeUI.ModernPanel
-    Friend WithEvents MTB_编码线程数 As LakeUI.ModernTextBox
     Friend WithEvents HCL_视频编码器 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel7 As LakeUI.ModernPanel
     Friend WithEvents MTB_图片编码器质量值 As LakeUI.ModernTextBox
-    Friend WithEvents HCL_图片编码器质量值 As LakeUI.HtmlColorLabel
-    Friend WithEvents HCL_GPU编号说明 As LakeUI.HtmlColorLabel
     Friend WithEvents HCL_编码线程数说明 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_编码预设 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_场景优化 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_配置文件 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_基准测试 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_当前配置显示 As LakeUI.HtmlColorLabel
+    Friend WithEvents ModernPanel2 As LakeUI.ModernPanel
+    Friend WithEvents HCL_基准测试结果评价 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_基准测试详情 As LakeUI.HtmlColorLabel
+    Friend WithEvents HCL_GPU编号说明 As LakeUI.HtmlColorLabel
+    Friend WithEvents MTB_编码线程数 As LakeUI.ModernTextBox
+    Friend WithEvents MTB_GPU编号 As LakeUI.ModernTextBox
+    Friend WithEvents ModernPanel3 As LakeUI.ModernPanel
+    Friend WithEvents MCB_NVGPU索引 As LakeUI.ModernComboBox
+    Friend WithEvents MTB_图片编码器主要质量参数简短说明 As LakeUI.ModernTextBox
+    Friend WithEvents MCB_选择分辨率以开始测试 As LakeUI.ModernComboBox
 End Class

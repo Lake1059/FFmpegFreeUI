@@ -36,56 +36,30 @@ Partial Class Form_v6_参数面板_音频参数
         Dim TrackLabel12 As LakeUI.ExcellentTrackBar.TrackLabel = New LakeUI.ExcellentTrackBar.TrackLabel()
         Dim TrackLabel13 As LakeUI.ExcellentTrackBar.TrackLabel = New LakeUI.ExcellentTrackBar.TrackLabel()
         ModernPanel1 = New LakeUI.ModernPanel()
-        ModernPanel1.BackColor = Color.Transparent
-        ModernPanel1.BackColor1 = Color.Transparent
         Panel7 = New LakeUI.ModernPanel()
-        Panel7.BackColor = Color.Transparent
-        Panel7.BackColor1 = Color.Transparent
-        Panel7.BorderSize = 0
         Panel14 = New LakeUI.ModernPanel()
-        Panel14.BackColor = Color.Transparent
-        Panel14.BackColor1 = Color.Transparent
-        Panel14.BorderSize = 0
         ETB_峰值电平 = New LakeUI.ExcellentTrackBar()
         MCK_启用峰值电平 = New LakeUI.ModernCheckBox()
         JustEmptyControl3 = New LakeUI.JustEmptyControl()
         Panel11 = New LakeUI.ModernPanel()
-        Panel11.BackColor = Color.Transparent
-        Panel11.BackColor1 = Color.Transparent
-        Panel11.BorderSize = 0
         ETB_动态范围 = New LakeUI.ExcellentTrackBar()
         MCK_启用动态范围 = New LakeUI.ModernCheckBox()
         JustEmptyControl2 = New LakeUI.JustEmptyControl()
         Panel10 = New LakeUI.ModernPanel()
-        Panel10.BackColor = Color.Transparent
-        Panel10.BackColor1 = Color.Transparent
-        Panel10.BorderSize = 0
         ETB_目标响度 = New LakeUI.ExcellentTrackBar()
         MCK_启用目标响度 = New LakeUI.ModernCheckBox()
         HCL_响度标准化 = New LakeUI.HtmlColorLabel()
         Panel6 = New LakeUI.ModernPanel()
-        Panel6.BackColor = Color.Transparent
-        Panel6.BackColor1 = Color.Transparent
-        Panel6.BorderSize = 0
         HCL_声道布局 = New LakeUI.HtmlColorLabel()
         MCB_声道布局 = New LakeUI.ModernComboBox()
         Panel5 = New LakeUI.ModernPanel()
-        Panel5.BackColor = Color.Transparent
-        Panel5.BackColor1 = Color.Transparent
-        Panel5.BorderSize = 0
         HCL_位深度 = New LakeUI.HtmlColorLabel()
         MCB_位深度 = New LakeUI.ModernComboBox()
         Panel4 = New LakeUI.ModernPanel()
-        Panel4.BackColor = Color.Transparent
-        Panel4.BackColor1 = Color.Transparent
-        Panel4.BorderSize = 0
         HCL_采样率 = New LakeUI.HtmlColorLabel()
         MCB_采样率 = New LakeUI.ModernComboBox()
         HCL_规格 = New LakeUI.HtmlColorLabel()
         Panel3 = New LakeUI.ModernPanel()
-        Panel3.BackColor = Color.Transparent
-        Panel3.BackColor1 = Color.Transparent
-        Panel3.BorderSize = 0
         MTB_质量值2 = New LakeUI.ModernTextBox()
         JustEmptyControl5 = New LakeUI.JustEmptyControl()
         MCB_质量参数名2 = New LakeUI.ModernComboBox()
@@ -94,15 +68,9 @@ Partial Class Form_v6_参数面板_音频参数
         JustEmptyControl1 = New LakeUI.JustEmptyControl()
         MCB_质量参数名 = New LakeUI.ModernComboBox()
         Panel1 = New LakeUI.ModernPanel()
-        Panel1.BackColor = Color.Transparent
-        Panel1.BackColor1 = Color.Transparent
-        Panel1.BorderSize = 0
         MCB_比特率 = New LakeUI.ModernComboBox()
         HCL_质量 = New LakeUI.HtmlColorLabel()
         Panel2 = New LakeUI.ModernPanel()
-        Panel2.BackColor = Color.Transparent
-        Panel2.BackColor1 = Color.Transparent
-        Panel2.BorderSize = 0
         MCB_音频编码器 = New LakeUI.ModernComboBox()
         HCL_音频编码器 = New LakeUI.HtmlColorLabel()
         ModernPanel1.SuspendLayout()
@@ -120,6 +88,8 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' ModernPanel1
         ' 
+        ModernPanel1.BackColor = Color.Transparent
+        ModernPanel1.BackColor1 = Color.Transparent
         ModernPanel1.BorderSize = 0
         ModernPanel1.Controls.Add(Panel7)
         ModernPanel1.Controls.Add(HCL_响度标准化)
@@ -142,25 +112,31 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' Panel7
         ' 
+        Panel7.BackColor = Color.Transparent
+        Panel7.BackColor1 = Color.Transparent
+        Panel7.BorderSize = 0
         Panel7.Controls.Add(Panel14)
         Panel7.Controls.Add(JustEmptyControl3)
         Panel7.Controls.Add(Panel11)
         Panel7.Controls.Add(JustEmptyControl2)
         Panel7.Controls.Add(Panel10)
-        Panel7.Dock = DockStyle.Fill
-        Panel7.Location = New Point(20, 442)
+        Panel7.Dock = DockStyle.Top
+        Panel7.Location = New Point(20, 434)
         Panel7.Name = "Panel7"
-        Panel7.Size = New Size(734, 207)
+        Panel7.Size = New Size(734, 200)
         Panel7.TabIndex = 17
         ' 
         ' Panel14
         ' 
+        Panel14.BackColor = Color.Transparent
+        Panel14.BackColor1 = Color.Transparent
+        Panel14.BorderSize = 0
         Panel14.Controls.Add(ETB_峰值电平)
         Panel14.Controls.Add(MCK_启用峰值电平)
         Panel14.Dock = DockStyle.Left
         Panel14.Location = New Point(460, 0)
         Panel14.Name = "Panel14"
-        Panel14.Size = New Size(200, 207)
+        Panel14.Size = New Size(200, 200)
         Panel14.TabIndex = 7
         ' 
         ' ETB_峰值电平
@@ -188,7 +164,7 @@ Partial Class Form_v6_参数面板_音频参数
         ETB_峰值电平.Name = "ETB_峰值电平"
         ETB_峰值电平.Orientation = LakeUI.ExcellentTrackBar.TrackOrientationEnum.Vertical
         ETB_峰值电平.Padding = New Padding(10)
-        ETB_峰值电平.Size = New Size(200, 165)
+        ETB_峰值电平.Size = New Size(200, 158)
         ETB_峰值电平.SmallChange = 0.1R
         ETB_峰值电平.TabIndex = 1
         ETB_峰值电平.ThumbBorderWidth = 0
@@ -214,7 +190,7 @@ Partial Class Form_v6_参数面板_音频参数
         MCK_启用峰值电平.BoxUncheckedBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCK_启用峰值电平.ClickAnywhere = True
         MCK_启用峰值电平.Dock = DockStyle.Bottom
-        MCK_启用峰值电平.Location = New Point(0, 165)
+        MCK_启用峰值电平.Location = New Point(0, 158)
         MCK_启用峰值电平.Name = "MCK_启用峰值电平"
         MCK_启用峰值电平.Padding = New Padding(10)
         MCK_启用峰值电平.Size = New Size(200, 42)
@@ -226,17 +202,20 @@ Partial Class Form_v6_参数面板_音频参数
         JustEmptyControl3.Dock = DockStyle.Left
         JustEmptyControl3.Location = New Point(455, 0)
         JustEmptyControl3.Name = "JustEmptyControl3"
-        JustEmptyControl3.Size = New Size(5, 207)
+        JustEmptyControl3.Size = New Size(5, 200)
         JustEmptyControl3.TabIndex = 6
         ' 
         ' Panel11
         ' 
+        Panel11.BackColor = Color.Transparent
+        Panel11.BackColor1 = Color.Transparent
+        Panel11.BorderSize = 0
         Panel11.Controls.Add(ETB_动态范围)
         Panel11.Controls.Add(MCK_启用动态范围)
         Panel11.Dock = DockStyle.Left
         Panel11.Location = New Point(255, 0)
         Panel11.Name = "Panel11"
-        Panel11.Size = New Size(200, 207)
+        Panel11.Size = New Size(200, 200)
         Panel11.TabIndex = 5
         ' 
         ' ETB_动态范围
@@ -270,7 +249,7 @@ Partial Class Form_v6_参数面板_音频参数
         ETB_动态范围.Name = "ETB_动态范围"
         ETB_动态范围.Orientation = LakeUI.ExcellentTrackBar.TrackOrientationEnum.Vertical
         ETB_动态范围.Padding = New Padding(10)
-        ETB_动态范围.Size = New Size(200, 165)
+        ETB_动态范围.Size = New Size(200, 158)
         ETB_动态范围.TabIndex = 1
         ETB_动态范围.ThumbBorderWidth = 0
         ETB_动态范围.ThumbColor = Color.OliveDrab
@@ -295,7 +274,7 @@ Partial Class Form_v6_参数面板_音频参数
         MCK_启用动态范围.BoxUncheckedBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCK_启用动态范围.ClickAnywhere = True
         MCK_启用动态范围.Dock = DockStyle.Bottom
-        MCK_启用动态范围.Location = New Point(0, 165)
+        MCK_启用动态范围.Location = New Point(0, 158)
         MCK_启用动态范围.Name = "MCK_启用动态范围"
         MCK_启用动态范围.Padding = New Padding(10)
         MCK_启用动态范围.Size = New Size(200, 42)
@@ -307,17 +286,20 @@ Partial Class Form_v6_参数面板_音频参数
         JustEmptyControl2.Dock = DockStyle.Left
         JustEmptyControl2.Location = New Point(250, 0)
         JustEmptyControl2.Name = "JustEmptyControl2"
-        JustEmptyControl2.Size = New Size(5, 207)
+        JustEmptyControl2.Size = New Size(5, 200)
         JustEmptyControl2.TabIndex = 4
         ' 
         ' Panel10
         ' 
+        Panel10.BackColor = Color.Transparent
+        Panel10.BackColor1 = Color.Transparent
+        Panel10.BorderSize = 0
         Panel10.Controls.Add(ETB_目标响度)
         Panel10.Controls.Add(MCK_启用目标响度)
         Panel10.Dock = DockStyle.Left
         Panel10.Location = New Point(0, 0)
         Panel10.Name = "Panel10"
-        Panel10.Size = New Size(250, 207)
+        Panel10.Size = New Size(250, 200)
         Panel10.TabIndex = 2
         ' 
         ' ETB_目标响度
@@ -357,7 +339,7 @@ Partial Class Form_v6_参数面板_音频参数
         ETB_目标响度.Name = "ETB_目标响度"
         ETB_目标响度.Orientation = LakeUI.ExcellentTrackBar.TrackOrientationEnum.Vertical
         ETB_目标响度.Padding = New Padding(0, 10, 0, 10)
-        ETB_目标响度.Size = New Size(250, 165)
+        ETB_目标响度.Size = New Size(250, 158)
         ETB_目标响度.TabIndex = 1
         ETB_目标响度.ThumbBorderWidth = 0
         ETB_目标响度.ThumbColor = Color.IndianRed
@@ -382,7 +364,7 @@ Partial Class Form_v6_参数面板_音频参数
         MCK_启用目标响度.BoxUncheckedBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCK_启用目标响度.ClickAnywhere = True
         MCK_启用目标响度.Dock = DockStyle.Bottom
-        MCK_启用目标响度.Location = New Point(0, 165)
+        MCK_启用目标响度.Location = New Point(0, 158)
         MCK_启用目标响度.Name = "MCK_启用目标响度"
         MCK_启用目标响度.Padding = New Padding(10)
         MCK_启用目标响度.Size = New Size(250, 42)
@@ -395,20 +377,23 @@ Partial Class Form_v6_参数面板_音频参数
         HCL_响度标准化.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_响度标准化.Dock = DockStyle.Top
         HCL_响度标准化.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_响度标准化.Location = New Point(20, 387)
+        HCL_响度标准化.Location = New Point(20, 381)
         HCL_响度标准化.Margin = New Padding(2)
         HCL_响度标准化.Name = "HCL_响度标准化"
         HCL_响度标准化.Padding = New Padding(0, 20, 0, 10)
-        HCL_响度标准化.Size = New Size(734, 55)
+        HCL_响度标准化.Size = New Size(734, 53)
         HCL_响度标准化.TabIndex = 16
         HCL_响度标准化.Text = "<span style=""font-size:13; color:Silver"">响度标准化</span>   歌曲细节少可适当拉响，电影细节多需要放静并提升动态；勾选上才有效"
         ' 
         ' Panel6
         ' 
+        Panel6.BackColor = Color.Transparent
+        Panel6.BackColor1 = Color.Transparent
+        Panel6.BorderSize = 0
         Panel6.Controls.Add(HCL_声道布局)
         Panel6.Controls.Add(MCB_声道布局)
         Panel6.Dock = DockStyle.Top
-        Panel6.Location = New Point(20, 345)
+        Panel6.Location = New Point(20, 339)
         Panel6.Name = "Panel6"
         Panel6.Padding = New Padding(0, 10, 0, 0)
         Panel6.Size = New Size(734, 42)
@@ -468,10 +453,13 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' Panel5
         ' 
+        Panel5.BackColor = Color.Transparent
+        Panel5.BackColor1 = Color.Transparent
+        Panel5.BorderSize = 0
         Panel5.Controls.Add(HCL_位深度)
         Panel5.Controls.Add(MCB_位深度)
         Panel5.Dock = DockStyle.Top
-        Panel5.Location = New Point(20, 303)
+        Panel5.Location = New Point(20, 297)
         Panel5.Name = "Panel5"
         Panel5.Padding = New Padding(0, 10, 0, 0)
         Panel5.Size = New Size(734, 42)
@@ -526,10 +514,13 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' Panel4
         ' 
+        Panel4.BackColor = Color.Transparent
+        Panel4.BackColor1 = Color.Transparent
+        Panel4.BorderSize = 0
         Panel4.Controls.Add(HCL_采样率)
         Panel4.Controls.Add(MCB_采样率)
         Panel4.Dock = DockStyle.Top
-        Panel4.Location = New Point(20, 261)
+        Panel4.Location = New Point(20, 255)
         Panel4.Name = "Panel4"
         Panel4.Padding = New Padding(0, 10, 0, 0)
         Panel4.Size = New Size(734, 42)
@@ -594,16 +585,19 @@ Partial Class Form_v6_参数面板_音频参数
         HCL_规格.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_规格.Dock = DockStyle.Top
         HCL_规格.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_规格.Location = New Point(20, 216)
+        HCL_规格.Location = New Point(20, 212)
         HCL_规格.Margin = New Padding(2)
         HCL_规格.Name = "HCL_规格"
         HCL_规格.Padding = New Padding(0, 20, 0, 0)
-        HCL_规格.Size = New Size(734, 45)
+        HCL_规格.Size = New Size(734, 43)
         HCL_规格.TabIndex = 12
         HCL_规格.Text = "<span style=""font-size:13; color:Silver"">规格</span>"
         ' 
         ' Panel3
         ' 
+        Panel3.BackColor = Color.Transparent
+        Panel3.BackColor1 = Color.Transparent
+        Panel3.BorderSize = 0
         Panel3.Controls.Add(MTB_质量值2)
         Panel3.Controls.Add(JustEmptyControl5)
         Panel3.Controls.Add(MCB_质量参数名2)
@@ -612,7 +606,7 @@ Partial Class Form_v6_参数面板_音频参数
         Panel3.Controls.Add(JustEmptyControl1)
         Panel3.Controls.Add(MCB_质量参数名)
         Panel3.Dock = DockStyle.Top
-        Panel3.Location = New Point(20, 174)
+        Panel3.Location = New Point(20, 170)
         Panel3.Name = "Panel3"
         Panel3.Padding = New Padding(0, 10, 0, 0)
         Panel3.Size = New Size(734, 42)
@@ -736,9 +730,12 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' Panel1
         ' 
+        Panel1.BackColor = Color.Transparent
+        Panel1.BackColor1 = Color.Transparent
+        Panel1.BorderSize = 0
         Panel1.Controls.Add(MCB_比特率)
         Panel1.Dock = DockStyle.Top
-        Panel1.Location = New Point(20, 132)
+        Panel1.Location = New Point(20, 128)
         Panel1.Name = "Panel1"
         Panel1.Padding = New Padding(0, 10, 0, 0)
         Panel1.Size = New Size(734, 42)
@@ -789,19 +786,22 @@ Partial Class Form_v6_参数面板_音频参数
         HCL_质量.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_质量.Dock = DockStyle.Top
         HCL_质量.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_质量.Location = New Point(20, 87)
+        HCL_质量.Location = New Point(20, 85)
         HCL_质量.Margin = New Padding(2)
         HCL_质量.Name = "HCL_质量"
         HCL_质量.Padding = New Padding(0, 20, 0, 0)
-        HCL_质量.Size = New Size(734, 45)
+        HCL_质量.Size = New Size(734, 43)
         HCL_质量.TabIndex = 9
         HCL_质量.Text = "<span style=""font-size:13; color:Silver"">质量</span>   CBR 直接写比特率，VBR 通过对应参数名和值来实现"
         ' 
         ' Panel2
         ' 
+        Panel2.BackColor = Color.Transparent
+        Panel2.BackColor1 = Color.Transparent
+        Panel2.BorderSize = 0
         Panel2.Controls.Add(MCB_音频编码器)
         Panel2.Dock = DockStyle.Top
-        Panel2.Location = New Point(20, 45)
+        Panel2.Location = New Point(20, 43)
         Panel2.Name = "Panel2"
         Panel2.Padding = New Padding(0, 10, 0, 0)
         Panel2.Size = New Size(734, 42)
@@ -845,7 +845,7 @@ Partial Class Form_v6_参数面板_音频参数
         HCL_音频编码器.Location = New Point(20, 20)
         HCL_音频编码器.Margin = New Padding(2)
         HCL_音频编码器.Name = "HCL_音频编码器"
-        HCL_音频编码器.Size = New Size(734, 25)
+        HCL_音频编码器.Size = New Size(734, 23)
         HCL_音频编码器.TabIndex = 7
         HCL_音频编码器.Text = "<span style=""font-size:13; color:Silver"">音频编码器</span>"
         ' 

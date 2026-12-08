@@ -91,6 +91,11 @@ Public Class 编码进度_v6
         End If
     End Sub
 
+    Friend Shared Function 尝试读取Progress帧数(line As String, ByRef 帧数 As Long) As Boolean
+        Return line.StartsWith("frame=", StringComparison.Ordinal) AndAlso
+               Long.TryParse(line.AsSpan(6), NumberStyles.Integer, CultureInfo.InvariantCulture, 帧数) AndAlso 帧数 >= 0
+    End Function
+
     Private Function 解析Progress键值(line As String) As Boolean
         Dim separator = line.IndexOf("="c)
         If separator < 0 Then Return False

@@ -513,13 +513,16 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCB_保留子文件夹结构起始点.Margin = New Padding(2, 2, 2, 2)
         MCB_保留子文件夹结构起始点.Name = "MCB_保留子文件夹结构起始点"
         MCB_保留子文件夹结构起始点.Padding = New Padding(10, 0, 10, 0)
+        MCB_保留子文件夹结构起始点.PrefixForeColor = Color.CornflowerBlue
+        MCB_保留子文件夹结构起始点.PrefixGap = 10
+        MCB_保留子文件夹结构起始点.PrefixText = "保留子文件夹结构的起始点"
         MCB_保留子文件夹结构起始点.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_保留子文件夹结构起始点.Size = New Size(660, 32)
         MCB_保留子文件夹结构起始点.TabIndex = 7
         MCB_保留子文件夹结构起始点.ToolTipGap = -1
         MCB_保留子文件夹结构起始点.ToolTipMaxWidth = 350
         MCB_保留子文件夹结构起始点.ToolTipPadding = New Padding(15)
-        MCB_保留子文件夹结构起始点.WaterText = "保留子文件夹结构起始点，输入文件目录的一部分"
+        MCB_保留子文件夹结构起始点.WaterText = "这是输入文件路径的一部分"
         MCB_保留子文件夹结构起始点.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HCL_保留子文件夹结构起始点
@@ -533,7 +536,8 @@ Partial Class Form_v6_参数面板_输出文件设置
         HCL_保留子文件夹结构起始点.Padding = New Padding(0, 15, 0, 0)
         HCL_保留子文件夹结构起始点.Size = New Size(660, 32)
         HCL_保留子文件夹结构起始点.TabIndex = 16
-        HCL_保留子文件夹结构起始点.Text = "要保留子文件夹结构时设置起始点（从根目录开始）右键点击清空"
+        HCL_保留子文件夹结构起始点.Text = "要保留子文件夹结构时设置起始点，右键点击清空"
+        HCL_保留子文件夹结构起始点.ToolTipText = "如果实在理解不了这个可以让 AI 去翻源码"
         ' 
         ' Panel2
         ' 

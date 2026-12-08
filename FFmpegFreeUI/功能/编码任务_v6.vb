@@ -592,24 +592,31 @@ Public Class 编码任务_v6
         步骤 = items
     End Sub
 
+    Friend Shared Function 创建媒体进程启动信息(参数 As String, Optional 是FFprobe As Boolean = False,
+                                                Optional 重定向输入 As Boolean = True) As ProcessStartInfo
+        Return New ProcessStartInfo With {
+            .FileName = If(是FFprobe, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名()),
+            .WorkingDirectory = 设置_v6.获取有效工作目录(),
+            .Arguments = 参数,
+            .UseShellExecute = False,
+            .RedirectStandardOutput = True,
+            .RedirectStandardError = True,
+            .StandardOutputEncoding = Encoding.UTF8,
+            .StandardErrorEncoding = Encoding.UTF8,
+            .RedirectStandardInput = 重定向输入,
+            .StandardInputEncoding = If(重定向输入, Encoding.UTF8, Nothing),
+            .CreateNoWindow = True
+        }
+    End Function
+
     Private Async Function 运行步骤Async(stepItem As 编码步骤_v6) As Task(Of Integer)
         Const ERROR_FILE_NOT_FOUND As Integer = 2
         Const ERROR_PATH_NOT_FOUND As Integer = 3
         Dim 是FFprobe = stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长
-        Dim process As New Process()
-        process.StartInfo.FileName = If(是FFprobe, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名())
-        process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
-        process.StartInfo.Arguments = If(是FFprobe OrElse 设置_v6.实例对象.覆盖参数传递 = "", stepItem.命令行, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", stepItem.命令行))
+        Dim 参数 = If(是FFprobe OrElse 设置_v6.实例对象.覆盖参数传递 = "", stepItem.命令行, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", stepItem.命令行))
+        Dim process As New Process With {.StartInfo = 创建媒体进程启动信息(参数, 是FFprobe)}
         stepItem.实际执行文件名 = process.StartInfo.FileName
         stepItem.实际执行参数 = process.StartInfo.Arguments
-        process.StartInfo.UseShellExecute = False
-        process.StartInfo.RedirectStandardOutput = True
-        process.StartInfo.RedirectStandardError = True
-        process.StartInfo.StandardOutputEncoding = Encoding.UTF8
-        process.StartInfo.StandardErrorEncoding = Encoding.UTF8
-        process.StartInfo.RedirectStandardInput = True
-        process.StartInfo.StandardInputEncoding = Encoding.UTF8
-        process.StartInfo.CreateNoWindow = True
         Dim outputHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, e.Data)
         Dim errorHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, e.Data, False)
         AddHandler process.OutputDataReceived, outputHandler

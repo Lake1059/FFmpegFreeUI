@@ -26,7 +26,6 @@ Partial Class Form_v6_参数面板_质量
         预制条目菜单 = New LakeUI.ModernContextMenu()
         ModernPanel1 = New LakeUI.ModernPanel()
         MTB_进阶质量控制参数 = New LakeUI.ModernTextBox()
-        JustEmptyControl8 = New LakeUI.JustEmptyControl()
         Panel3 = New LakeUI.ModernPanel()
         HCL_进阶参数空格提示 = New LakeUI.HtmlColorLabel()
         MB_插入预制条目 = New LakeUI.ModernButton()
@@ -46,11 +45,13 @@ Partial Class Form_v6_参数面板_质量
         HCL_基础比特率 = New LakeUI.HtmlColorLabel()
         HCL_比特率单位提示 = New LakeUI.HtmlColorLabel()
         HCL_比特率 = New LakeUI.HtmlColorLabel()
-        Panel2 = New LakeUI.ModernPanel()
+        ModernPanel2 = New LakeUI.ModernPanel()
+        HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
         MTB_质量值 = New LakeUI.ModernTextBox()
         JustEmptyControl1 = New LakeUI.JustEmptyControl()
         MCB_质量参数名称 = New LakeUI.ModernComboBox()
-        JustEmptyControl2 = New LakeUI.JustEmptyControl()
+        Panel2 = New LakeUI.ModernPanel()
+        HtmlColorLabel1 = New LakeUI.HtmlColorLabel()
         MCB_全局质量控制方式 = New LakeUI.ModernComboBox()
         HCL_质量 = New LakeUI.HtmlColorLabel()
         HCL_全局质量控制 = New LakeUI.HtmlColorLabel()
@@ -58,6 +59,7 @@ Partial Class Form_v6_参数面板_质量
         Panel3.SuspendLayout()
         Panel1.SuspendLayout()
         Panel4.SuspendLayout()
+        ModernPanel2.SuspendLayout()
         Panel2.SuspendLayout()
         SuspendLayout()
         ' 
@@ -87,13 +89,13 @@ Partial Class Form_v6_参数面板_质量
         ModernPanel1.BackColor1 = Color.Transparent
         ModernPanel1.BorderSize = 0
         ModernPanel1.Controls.Add(MTB_进阶质量控制参数)
-        ModernPanel1.Controls.Add(JustEmptyControl8)
         ModernPanel1.Controls.Add(Panel3)
         ModernPanel1.Controls.Add(HCL_进阶质量控制)
         ModernPanel1.Controls.Add(Panel1)
         ModernPanel1.Controls.Add(Panel4)
         ModernPanel1.Controls.Add(HCL_比特率单位提示)
         ModernPanel1.Controls.Add(HCL_比特率)
+        ModernPanel1.Controls.Add(ModernPanel2)
         ModernPanel1.Controls.Add(Panel2)
         ModernPanel1.Controls.Add(HCL_质量)
         ModernPanel1.Controls.Add(HCL_全局质量控制)
@@ -115,25 +117,17 @@ Partial Class Form_v6_参数面板_质量
         MTB_进阶质量控制参数.Dock = DockStyle.Fill
         MTB_进阶质量控制参数.LineNumberBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_进阶质量控制参数.LineNumberForeColor = Color.Silver
-        MTB_进阶质量控制参数.Location = New Point(20, 354)
+        MTB_进阶质量控制参数.Location = New Point(20, 396)
         MTB_进阶质量控制参数.Margin = New Padding(2)
         MTB_进阶质量控制参数.MultiLine = True
         MTB_进阶质量控制参数.Name = "MTB_进阶质量控制参数"
         MTB_进阶质量控制参数.Padding = New Padding(10, 8, 10, 8)
         MTB_进阶质量控制参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_进阶质量控制参数.ShowLineNumbers = True
-        MTB_进阶质量控制参数.Size = New Size(807, 302)
+        MTB_进阶质量控制参数.Size = New Size(807, 260)
         MTB_进阶质量控制参数.TabIndex = 17
         MTB_进阶质量控制参数.WaterText = "如果要写滤镜，请用滤镜排序功能，现在强制使用滤镜图，单独写必报错"
         MTB_进阶质量控制参数.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
-        ' JustEmptyControl8
-        ' 
-        JustEmptyControl8.Dock = DockStyle.Top
-        JustEmptyControl8.Location = New Point(20, 344)
-        JustEmptyControl8.Name = "JustEmptyControl8"
-        JustEmptyControl8.Size = New Size(807, 10)
-        JustEmptyControl8.TabIndex = 16
         ' 
         ' Panel3
         ' 
@@ -143,10 +137,10 @@ Partial Class Form_v6_参数面板_质量
         Panel3.Controls.Add(HCL_进阶参数空格提示)
         Panel3.Controls.Add(MB_插入预制条目)
         Panel3.Dock = DockStyle.Top
-        Panel3.Location = New Point(20, 302)
+        Panel3.Location = New Point(20, 344)
         Panel3.Name = "Panel3"
-        Panel3.Padding = New Padding(0, 10, 0, 0)
-        Panel3.Size = New Size(807, 42)
+        Panel3.Padding = New Padding(0, 10, 0, 10)
+        Panel3.Size = New Size(807, 52)
         Panel3.TabIndex = 13
         ' 
         ' HCL_进阶参数空格提示
@@ -185,7 +179,7 @@ Partial Class Form_v6_参数面板_质量
         HCL_进阶质量控制.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_进阶质量控制.Dock = DockStyle.Top
         HCL_进阶质量控制.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_进阶质量控制.Location = New Point(20, 259)
+        HCL_进阶质量控制.Location = New Point(20, 301)
         HCL_进阶质量控制.Margin = New Padding(2)
         HCL_进阶质量控制.Name = "HCL_进阶质量控制"
         HCL_进阶质量控制.Padding = New Padding(0, 20, 0, 0)
@@ -206,7 +200,7 @@ Partial Class Form_v6_参数面板_质量
         Panel1.Controls.Add(JustEmptyControl3)
         Panel1.Controls.Add(MTB_基础比特率)
         Panel1.Dock = DockStyle.Top
-        Panel1.Location = New Point(20, 219)
+        Panel1.Location = New Point(20, 261)
         Panel1.Name = "Panel1"
         Panel1.Padding = New Padding(0, 8, 0, 0)
         Panel1.Size = New Size(807, 40)
@@ -220,12 +214,12 @@ Partial Class Form_v6_参数面板_质量
         MTB_缓冲区.BorderRadius = 10
         MTB_缓冲区.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_缓冲区.Dock = DockStyle.Left
-        MTB_缓冲区.Location = New Point(405, 8)
+        MTB_缓冲区.Location = New Point(390, 8)
         MTB_缓冲区.Margin = New Padding(2)
         MTB_缓冲区.Name = "MTB_缓冲区"
         MTB_缓冲区.Padding = New Padding(10, 0, 10, 0)
         MTB_缓冲区.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_缓冲区.Size = New Size(125, 32)
+        MTB_缓冲区.Size = New Size(120, 32)
         MTB_缓冲区.TabIndex = 19
         MTB_缓冲区.WaterText = "-bufsize"
         MTB_缓冲区.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
@@ -233,7 +227,7 @@ Partial Class Form_v6_参数面板_质量
         ' JustEmptyControl5
         ' 
         JustEmptyControl5.Dock = DockStyle.Left
-        JustEmptyControl5.Location = New Point(395, 8)
+        JustEmptyControl5.Location = New Point(380, 8)
         JustEmptyControl5.Name = "JustEmptyControl5"
         JustEmptyControl5.Size = New Size(10, 32)
         JustEmptyControl5.TabIndex = 18
@@ -246,12 +240,12 @@ Partial Class Form_v6_参数面板_质量
         MTB_最高比特率.BorderRadius = 10
         MTB_最高比特率.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_最高比特率.Dock = DockStyle.Left
-        MTB_最高比特率.Location = New Point(270, 8)
+        MTB_最高比特率.Location = New Point(260, 8)
         MTB_最高比特率.Margin = New Padding(2)
         MTB_最高比特率.Name = "MTB_最高比特率"
         MTB_最高比特率.Padding = New Padding(10, 0, 10, 0)
         MTB_最高比特率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_最高比特率.Size = New Size(125, 32)
+        MTB_最高比特率.Size = New Size(120, 32)
         MTB_最高比特率.TabIndex = 17
         MTB_最高比特率.WaterText = "-maxrate"
         MTB_最高比特率.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
@@ -259,7 +253,7 @@ Partial Class Form_v6_参数面板_质量
         ' JustEmptyControl4
         ' 
         JustEmptyControl4.Dock = DockStyle.Left
-        JustEmptyControl4.Location = New Point(260, 8)
+        JustEmptyControl4.Location = New Point(250, 8)
         JustEmptyControl4.Name = "JustEmptyControl4"
         JustEmptyControl4.Size = New Size(10, 32)
         JustEmptyControl4.TabIndex = 16
@@ -272,12 +266,12 @@ Partial Class Form_v6_参数面板_质量
         MTB_最低比特率.BorderRadius = 10
         MTB_最低比特率.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_最低比特率.Dock = DockStyle.Left
-        MTB_最低比特率.Location = New Point(135, 8)
+        MTB_最低比特率.Location = New Point(130, 8)
         MTB_最低比特率.Margin = New Padding(2)
         MTB_最低比特率.Name = "MTB_最低比特率"
         MTB_最低比特率.Padding = New Padding(10, 0, 10, 0)
         MTB_最低比特率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_最低比特率.Size = New Size(125, 32)
+        MTB_最低比特率.Size = New Size(120, 32)
         MTB_最低比特率.TabIndex = 15
         MTB_最低比特率.WaterText = "-minrate"
         MTB_最低比特率.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
@@ -285,7 +279,7 @@ Partial Class Form_v6_参数面板_质量
         ' JustEmptyControl3
         ' 
         JustEmptyControl3.Dock = DockStyle.Left
-        JustEmptyControl3.Location = New Point(125, 8)
+        JustEmptyControl3.Location = New Point(120, 8)
         JustEmptyControl3.Name = "JustEmptyControl3"
         JustEmptyControl3.Size = New Size(10, 32)
         JustEmptyControl3.TabIndex = 14
@@ -303,7 +297,7 @@ Partial Class Form_v6_参数面板_质量
         MTB_基础比特率.Name = "MTB_基础比特率"
         MTB_基础比特率.Padding = New Padding(10, 0, 10, 0)
         MTB_基础比特率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_基础比特率.Size = New Size(125, 32)
+        MTB_基础比特率.Size = New Size(120, 32)
         MTB_基础比特率.TabIndex = 13
         MTB_基础比特率.WaterText = "-b:v"
         MTB_基础比特率.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
@@ -318,7 +312,7 @@ Partial Class Form_v6_参数面板_质量
         Panel4.Controls.Add(HCL_最低比特率)
         Panel4.Controls.Add(HCL_基础比特率)
         Panel4.Dock = DockStyle.Top
-        Panel4.Location = New Point(20, 189)
+        Panel4.Location = New Point(20, 231)
         Panel4.Name = "Panel4"
         Panel4.Size = New Size(807, 30)
         Panel4.TabIndex = 9
@@ -328,10 +322,10 @@ Partial Class Form_v6_参数面板_质量
         HCL_缓冲区.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_缓冲区.Dock = DockStyle.Left
         HCL_缓冲区.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_缓冲区.Location = New Point(405, 0)
+        HCL_缓冲区.Location = New Point(390, 0)
         HCL_缓冲区.Margin = New Padding(2)
         HCL_缓冲区.Name = "HCL_缓冲区"
-        HCL_缓冲区.Size = New Size(135, 30)
+        HCL_缓冲区.Size = New Size(120, 30)
         HCL_缓冲区.TabIndex = 3
         HCL_缓冲区.Text = "缓冲区"
         HCL_缓冲区.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.BottomLeft
@@ -341,10 +335,10 @@ Partial Class Form_v6_参数面板_质量
         HCL_最高比特率.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_最高比特率.Dock = DockStyle.Left
         HCL_最高比特率.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_最高比特率.Location = New Point(270, 0)
+        HCL_最高比特率.Location = New Point(260, 0)
         HCL_最高比特率.Margin = New Padding(2)
         HCL_最高比特率.Name = "HCL_最高比特率"
-        HCL_最高比特率.Size = New Size(135, 30)
+        HCL_最高比特率.Size = New Size(130, 30)
         HCL_最高比特率.TabIndex = 2
         HCL_最高比特率.Text = "最高比特率"
         HCL_最高比特率.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.BottomLeft
@@ -354,10 +348,10 @@ Partial Class Form_v6_参数面板_质量
         HCL_最低比特率.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_最低比特率.Dock = DockStyle.Left
         HCL_最低比特率.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_最低比特率.Location = New Point(135, 0)
+        HCL_最低比特率.Location = New Point(130, 0)
         HCL_最低比特率.Margin = New Padding(2)
         HCL_最低比特率.Name = "HCL_最低比特率"
-        HCL_最低比特率.Size = New Size(135, 30)
+        HCL_最低比特率.Size = New Size(130, 30)
         HCL_最低比特率.TabIndex = 1
         HCL_最低比特率.Text = "最低比特率"
         HCL_最低比特率.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.BottomLeft
@@ -370,7 +364,7 @@ Partial Class Form_v6_参数面板_质量
         HCL_基础比特率.Location = New Point(0, 0)
         HCL_基础比特率.Margin = New Padding(2)
         HCL_基础比特率.Name = "HCL_基础比特率"
-        HCL_基础比特率.Size = New Size(135, 30)
+        HCL_基础比特率.Size = New Size(130, 30)
         HCL_基础比特率.TabIndex = 0
         HCL_基础比特率.Text = "基础比特率"
         HCL_基础比特率.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.BottomLeft
@@ -382,7 +376,7 @@ Partial Class Form_v6_参数面板_质量
         HCL_比特率单位提示.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_比特率单位提示.Dock = DockStyle.Top
         HCL_比特率单位提示.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_比特率单位提示.Location = New Point(20, 172)
+        HCL_比特率单位提示.Location = New Point(20, 214)
         HCL_比特率单位提示.Margin = New Padding(2)
         HCL_比特率单位提示.Name = "HCL_比特率单位提示"
         HCL_比特率单位提示.Size = New Size(807, 17)
@@ -396,7 +390,7 @@ Partial Class Form_v6_参数面板_质量
         HCL_比特率.Dock = DockStyle.Top
         HCL_比特率.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         HCL_比特率.InfoIconTextGap = 7
-        HCL_比特率.Location = New Point(20, 124)
+        HCL_比特率.Location = New Point(20, 166)
         HCL_比特率.Margin = New Padding(2)
         HCL_比特率.Name = "HCL_比特率"
         HCL_比特率.Padding = New Padding(0, 20, 0, 5)
@@ -405,22 +399,36 @@ Partial Class Form_v6_参数面板_质量
         HCL_比特率.Text = "<span style=""font-size:13; color:Silver"">比特率</span>   传统的转码直接写比特率，范围和缓冲区可配合全局质量控制"
         HCL_比特率.ToolTipText = "追求质量又追求体积的压制只使用全局质量控制，如果你在设置比特率就说明质量不重要。单纯设置比特率是过时的思路，如果你要求质量那么就请走出历史包袱和惯性思维，不要让群友来给你强行传教。"
         ' 
-        ' Panel2
+        ' ModernPanel2
         ' 
-        Panel2.BackColor = Color.Transparent
-        Panel2.BackColor1 = Color.Transparent
-        Panel2.BorderSize = 0
-        Panel2.Controls.Add(MTB_质量值)
-        Panel2.Controls.Add(JustEmptyControl1)
-        Panel2.Controls.Add(MCB_质量参数名称)
-        Panel2.Controls.Add(JustEmptyControl2)
-        Panel2.Controls.Add(MCB_全局质量控制方式)
-        Panel2.Dock = DockStyle.Top
-        Panel2.Location = New Point(20, 82)
-        Panel2.Name = "Panel2"
-        Panel2.Padding = New Padding(0, 10, 0, 0)
-        Panel2.Size = New Size(807, 42)
-        Panel2.TabIndex = 6
+        ModernPanel2.BackColor = Color.Transparent
+        ModernPanel2.BackColor1 = Color.Transparent
+        ModernPanel2.BorderSize = 0
+        ModernPanel2.Controls.Add(HtmlColorLabel2)
+        ModernPanel2.Controls.Add(MTB_质量值)
+        ModernPanel2.Controls.Add(JustEmptyControl1)
+        ModernPanel2.Controls.Add(MCB_质量参数名称)
+        ModernPanel2.Dock = DockStyle.Top
+        ModernPanel2.Location = New Point(20, 124)
+        ModernPanel2.Name = "ModernPanel2"
+        ModernPanel2.Padding = New Padding(0, 10, 0, 0)
+        ModernPanel2.Size = New Size(807, 42)
+        ModernPanel2.TabIndex = 18
+        ' 
+        ' HtmlColorLabel2
+        ' 
+        HtmlColorLabel2.AutoSize = True
+        HtmlColorLabel2.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel2.Dock = DockStyle.Fill
+        HtmlColorLabel2.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel2.Location = New Point(350, 10)
+        HtmlColorLabel2.Margin = New Padding(2)
+        HtmlColorLabel2.Name = "HtmlColorLabel2"
+        HtmlColorLabel2.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel2.Size = New Size(457, 32)
+        HtmlColorLabel2.TabIndex = 16
+        HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        HtmlColorLabel2.ToolTipText = "每个编码器（仅 crf/cq/global_quality）都有自己的质量值基准，要自己针对不同类型的内容慢慢调整，没有万金油的值；某些不支持 crf 的CPU编码器只能用 qp，qp 基本上对有编码器通用质量，如果编码器没有做特殊优化的话。可以在文本框里使用鼠标滚轮来快捷微调。"
         ' 
         ' MTB_质量值
         ' 
@@ -430,23 +438,23 @@ Partial Class Form_v6_参数面板_质量
         MTB_质量值.BorderRadius = 10
         MTB_质量值.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_质量值.Dock = DockStyle.Left
-        MTB_质量值.Location = New Point(470, 10)
+        MTB_质量值.Location = New Point(250, 10)
         MTB_质量值.Margin = New Padding(2)
         MTB_质量值.Name = "MTB_质量值"
         MTB_质量值.Padding = New Padding(10, 0, 10, 0)
         MTB_质量值.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_质量值.Size = New Size(100, 32)
-        MTB_质量值.TabIndex = 12
+        MTB_质量值.TabIndex = 15
         MTB_质量值.WaterText = "质量值"
         MTB_质量值.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl1
         ' 
         JustEmptyControl1.Dock = DockStyle.Left
-        JustEmptyControl1.Location = New Point(460, 10)
+        JustEmptyControl1.Location = New Point(240, 10)
         JustEmptyControl1.Name = "JustEmptyControl1"
         JustEmptyControl1.Size = New Size(10, 32)
-        JustEmptyControl1.TabIndex = 11
+        JustEmptyControl1.TabIndex = 14
         ' 
         ' MCB_质量参数名称
         ' 
@@ -468,26 +476,49 @@ Partial Class Form_v6_参数面板_质量
         MCB_质量参数名称.Items.Add("-cq")
         MCB_质量参数名称.Items.Add("-global_quality")
         MCB_质量参数名称.Items.Add("-qp")
-        MCB_质量参数名称.Location = New Point(310, 10)
+        MCB_质量参数名称.Location = New Point(0, 10)
         MCB_质量参数名称.Margin = New Padding(2, 2, 2, 2)
         MCB_质量参数名称.Name = "MCB_质量参数名称"
         MCB_质量参数名称.Padding = New Padding(10, 0, 10, 0)
+        MCB_质量参数名称.PrefixForeColor = Color.Orange
+        MCB_质量参数名称.PrefixGap = 10
+        MCB_质量参数名称.PrefixText = "质量参数名"
         MCB_质量参数名称.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_质量参数名称.Size = New Size(150, 32)
-        MCB_质量参数名称.TabIndex = 10
+        MCB_质量参数名称.Size = New Size(240, 32)
+        MCB_质量参数名称.TabIndex = 13
         MCB_质量参数名称.ToolTipGap = -1
         MCB_质量参数名称.ToolTipMaxWidth = 350
         MCB_质量参数名称.ToolTipPadding = New Padding(15)
-        MCB_质量参数名称.WaterText = "参数名"
         MCB_质量参数名称.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
-        ' JustEmptyControl2
+        ' Panel2
         ' 
-        JustEmptyControl2.Dock = DockStyle.Left
-        JustEmptyControl2.Location = New Point(300, 10)
-        JustEmptyControl2.Name = "JustEmptyControl2"
-        JustEmptyControl2.Size = New Size(10, 32)
-        JustEmptyControl2.TabIndex = 9
+        Panel2.BackColor = Color.Transparent
+        Panel2.BackColor1 = Color.Transparent
+        Panel2.BorderSize = 0
+        Panel2.Controls.Add(HtmlColorLabel1)
+        Panel2.Controls.Add(MCB_全局质量控制方式)
+        Panel2.Dock = DockStyle.Top
+        Panel2.Location = New Point(20, 82)
+        Panel2.Name = "Panel2"
+        Panel2.Padding = New Padding(0, 10, 0, 0)
+        Panel2.Size = New Size(807, 42)
+        Panel2.TabIndex = 6
+        ' 
+        ' HtmlColorLabel1
+        ' 
+        HtmlColorLabel1.AutoSize = True
+        HtmlColorLabel1.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel1.Dock = DockStyle.Fill
+        HtmlColorLabel1.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel1.Location = New Point(350, 10)
+        HtmlColorLabel1.Margin = New Padding(2)
+        HtmlColorLabel1.Name = "HtmlColorLabel1"
+        HtmlColorLabel1.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel1.Size = New Size(457, 32)
+        HtmlColorLabel1.TabIndex = 13
+        HtmlColorLabel1.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        HtmlColorLabel1.ToolTipText = "编码器要有对应的 rc 才会拼接对应参数；对于二次编码，3FUI 仅支持对 x264/x265/aom-av1"
         ' 
         ' MCB_全局质量控制方式
         ' 
@@ -514,13 +545,16 @@ Partial Class Form_v6_参数面板_质量
         MCB_全局质量控制方式.Margin = New Padding(2, 2, 2, 2)
         MCB_全局质量控制方式.Name = "MCB_全局质量控制方式"
         MCB_全局质量控制方式.Padding = New Padding(10, 0, 10, 0)
+        MCB_全局质量控制方式.PrefixForeColor = Color.Orange
+        MCB_全局质量控制方式.PrefixGap = 10
+        MCB_全局质量控制方式.PrefixText = "控制方式"
         MCB_全局质量控制方式.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_全局质量控制方式.Size = New Size(300, 32)
+        MCB_全局质量控制方式.Size = New Size(350, 32)
         MCB_全局质量控制方式.TabIndex = 0
         MCB_全局质量控制方式.ToolTipGap = -1
         MCB_全局质量控制方式.ToolTipMaxWidth = 350
         MCB_全局质量控制方式.ToolTipPadding = New Padding(15)
-        MCB_全局质量控制方式.WaterText = "选择控制方式 -rc"
+        MCB_全局质量控制方式.WaterText = "-rc"
         MCB_全局质量控制方式.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HCL_质量
@@ -569,7 +603,10 @@ Partial Class Form_v6_参数面板_质量
         Panel3.PerformLayout()
         Panel1.ResumeLayout(False)
         Panel4.ResumeLayout(False)
+        ModernPanel2.ResumeLayout(False)
+        ModernPanel2.PerformLayout()
         Panel2.ResumeLayout(False)
+        Panel2.PerformLayout()
         ResumeLayout(False)
     End Sub
 
@@ -577,10 +614,6 @@ Partial Class Form_v6_参数面板_质量
     Friend WithEvents HCL_全局质量控制 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel2 As LakeUI.ModernPanel
     Friend WithEvents MCB_全局质量控制方式 As LakeUI.ModernComboBox
-    Friend WithEvents JustEmptyControl2 As LakeUI.JustEmptyControl
-    Friend WithEvents JustEmptyControl1 As LakeUI.JustEmptyControl
-    Friend WithEvents MCB_质量参数名称 As LakeUI.ModernComboBox
-    Friend WithEvents MTB_质量值 As LakeUI.ModernTextBox
     Friend WithEvents HCL_质量 As LakeUI.HtmlColorLabel
     Friend WithEvents HCL_比特率 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel1 As LakeUI.ModernPanel
@@ -600,8 +633,13 @@ Partial Class Form_v6_参数面板_质量
     Friend WithEvents HCL_进阶质量控制 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel3 As LakeUI.ModernPanel
     Friend WithEvents MB_插入预制条目 As LakeUI.ModernButton
-    Friend WithEvents JustEmptyControl8 As LakeUI.JustEmptyControl
     Friend WithEvents MTB_进阶质量控制参数 As LakeUI.ModernTextBox
     Friend WithEvents HCL_进阶参数空格提示 As LakeUI.HtmlColorLabel
     Friend WithEvents 预制条目菜单 As LakeUI.ModernContextMenu
+    Friend WithEvents ModernPanel2 As LakeUI.ModernPanel
+    Friend WithEvents MTB_质量值 As LakeUI.ModernTextBox
+    Friend WithEvents JustEmptyControl1 As LakeUI.JustEmptyControl
+    Friend WithEvents MCB_质量参数名称 As LakeUI.ModernComboBox
+    Friend WithEvents HtmlColorLabel2 As LakeUI.HtmlColorLabel
+    Friend WithEvents HtmlColorLabel1 As LakeUI.HtmlColorLabel
 End Class

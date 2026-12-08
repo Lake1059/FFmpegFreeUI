@@ -22,30 +22,25 @@ Partial Class Form_v6_设置_LakeUI性能选项
     '不要使用代码编辑器修改它。
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Dim ToolTipEntry1 As LakeUI.ModernComboBox.ToolTipEntry = New LakeUI.ModernComboBox.ToolTipEntry()
-        Dim ToolTipEntry2 As LakeUI.ModernComboBox.ToolTipEntry = New LakeUI.ModernComboBox.ToolTipEntry()
+        Dim ToolTipEntry3 As LakeUI.ModernComboBox.ToolTipEntry = New LakeUI.ModernComboBox.ToolTipEntry()
+        Dim ToolTipEntry4 As LakeUI.ModernComboBox.ToolTipEntry = New LakeUI.ModernComboBox.ToolTipEntry()
         ModernPanel1 = New LakeUI.ModernPanel()
+        ModernPanel3 = New LakeUI.ModernPanel()
+        MCB_渲染任务后台并发 = New LakeUI.ModernComboBox()
         Panel6 = New LakeUI.ModernPanel()
-        HtmlColorLabel5 = New LakeUI.HtmlColorLabel()
         MCB_动画帧率 = New LakeUI.ModernComboBox()
         HtmlColorLabel3 = New LakeUI.HtmlColorLabel()
-        Panel3 = New LakeUI.ModernPanel()
-        HtmlColorLabel9 = New LakeUI.HtmlColorLabel()
-        MCB_超容器背景映射条目预算 = New LakeUI.ModernComboBox()
         Panel11 = New LakeUI.ModernPanel()
-        HtmlColorLabel10 = New LakeUI.HtmlColorLabel()
+        MCB_SSAA分桶粒度 = New LakeUI.ModernComboBox()
+        JustEmptyControl5 = New LakeUI.JustEmptyControl()
         MCB_超容器背景映射脏区策略极限 = New LakeUI.ModernComboBox()
-        Panel10 = New LakeUI.ModernPanel()
-        HtmlColorLabel6 = New LakeUI.HtmlColorLabel()
-        MCB_超容器背景映射源位图缓存 = New LakeUI.ModernComboBox()
-        Panel5 = New LakeUI.ModernPanel()
-        HtmlColorLabel4 = New LakeUI.HtmlColorLabel()
-        MCB_DW字体相关预算 = New LakeUI.ModernComboBox()
         Panel4 = New LakeUI.ModernPanel()
-        HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
+        MCB_DW字体相关预算 = New LakeUI.ModernComboBox()
+        JustEmptyControl3 = New LakeUI.JustEmptyControl()
         MCB_D2D每对象画刷缓存数量 = New LakeUI.ModernComboBox()
         Panel1 = New LakeUI.ModernPanel()
-        HtmlColorLabel8 = New LakeUI.HtmlColorLabel()
+        MCB_超容器背景映射源位图缓存 = New LakeUI.ModernComboBox()
+        JustEmptyControl4 = New LakeUI.JustEmptyControl()
         MCB_D2DImage缓存预算 = New LakeUI.ModernComboBox()
         HtmlColorLabel7 = New LakeUI.HtmlColorLabel()
         Panel8 = New LakeUI.ModernPanel()
@@ -59,16 +54,20 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel1 = New LakeUI.HtmlColorLabel()
         MCB_DX版本 = New LakeUI.ModernComboBox()
         HtmlColorLabel15 = New LakeUI.HtmlColorLabel()
+        ModernPanel4 = New LakeUI.ModernPanel()
+        MCB_DX12Atlas并行命令录制 = New LakeUI.ModernComboBox()
+        HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
+        HtmlColorLabel4 = New LakeUI.HtmlColorLabel()
+        HtmlColorLabel5 = New LakeUI.HtmlColorLabel()
         ModernPanel1.SuspendLayout()
+        ModernPanel3.SuspendLayout()
         Panel6.SuspendLayout()
-        Panel3.SuspendLayout()
         Panel11.SuspendLayout()
-        Panel10.SuspendLayout()
-        Panel5.SuspendLayout()
         Panel4.SuspendLayout()
         Panel1.SuspendLayout()
         Panel8.SuspendLayout()
         ModernPanel2.SuspendLayout()
+        ModernPanel4.SuspendLayout()
         SuspendLayout()
         ' 
         ' ModernPanel1
@@ -76,17 +75,16 @@ Partial Class Form_v6_设置_LakeUI性能选项
         ModernPanel1.BackColor = Color.Transparent
         ModernPanel1.BackColor1 = Color.Transparent
         ModernPanel1.BorderSize = 0
+        ModernPanel1.Controls.Add(ModernPanel3)
         ModernPanel1.Controls.Add(Panel6)
         ModernPanel1.Controls.Add(HtmlColorLabel3)
-        ModernPanel1.Controls.Add(Panel3)
         ModernPanel1.Controls.Add(Panel11)
-        ModernPanel1.Controls.Add(Panel10)
-        ModernPanel1.Controls.Add(Panel5)
         ModernPanel1.Controls.Add(Panel4)
         ModernPanel1.Controls.Add(Panel1)
         ModernPanel1.Controls.Add(HtmlColorLabel7)
         ModernPanel1.Controls.Add(Panel8)
         ModernPanel1.Controls.Add(HtmlColorLabel11)
+        ModernPanel1.Controls.Add(ModernPanel4)
         ModernPanel1.Controls.Add(ModernPanel2)
         ModernPanel1.Controls.Add(HtmlColorLabel15)
         ModernPanel1.Dock = DockStyle.Fill
@@ -97,33 +95,75 @@ Partial Class Form_v6_设置_LakeUI性能选项
         ModernPanel1.Size = New Size(769, 683)
         ModernPanel1.TabIndex = 0
         ' 
+        ' ModernPanel3
+        ' 
+        ModernPanel3.BackColor = Color.Transparent
+        ModernPanel3.BackColor1 = Color.Transparent
+        ModernPanel3.BorderSize = 0
+        ModernPanel3.Controls.Add(HtmlColorLabel4)
+        ModernPanel3.Controls.Add(MCB_渲染任务后台并发)
+        ModernPanel3.Dock = DockStyle.Top
+        ModernPanel3.Location = New Point(20, 466)
+        ModernPanel3.Name = "ModernPanel3"
+        ModernPanel3.Padding = New Padding(0, 10, 0, 0)
+        ModernPanel3.Size = New Size(729, 42)
+        ModernPanel3.TabIndex = 42
+        ' 
+        ' MCB_渲染任务后台并发
+        ' 
+        MCB_渲染任务后台并发.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_渲染任务后台并发.BorderRadius = 10
+        MCB_渲染任务后台并发.BorderSize = 0
+        MCB_渲染任务后台并发.Dock = DockStyle.Left
+        MCB_渲染任务后台并发.DropDownBackdropBlurPasses = 2
+        MCB_渲染任务后台并发.DropDownBackdropBlurRadius = 30
+        MCB_渲染任务后台并发.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_渲染任务后台并发.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_渲染任务后台并发.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_渲染任务后台并发.DropDownPadding = New Padding(10)
+        MCB_渲染任务后台并发.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_渲染任务后台并发.DropDownSelectedForeColor = Color.White
+        MCB_渲染任务后台并发.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_渲染任务后台并发.Items.Add("1")
+        MCB_渲染任务后台并发.Items.Add("2")
+        MCB_渲染任务后台并发.Items.Add("3")
+        MCB_渲染任务后台并发.Items.Add("4")
+        MCB_渲染任务后台并发.Items.Add("5")
+        MCB_渲染任务后台并发.Items.Add("6")
+        MCB_渲染任务后台并发.Items.Add("7")
+        MCB_渲染任务后台并发.Items.Add("8")
+        MCB_渲染任务后台并发.Items.Add("9")
+        MCB_渲染任务后台并发.Items.Add("10")
+        MCB_渲染任务后台并发.Items.Add("11")
+        MCB_渲染任务后台并发.Items.Add("12")
+        MCB_渲染任务后台并发.Location = New Point(0, 10)
+        MCB_渲染任务后台并发.Margin = New Padding(2, 2, 2, 2)
+        MCB_渲染任务后台并发.Name = "MCB_渲染任务后台并发"
+        MCB_渲染任务后台并发.Padding = New Padding(10, 0, 10, 0)
+        MCB_渲染任务后台并发.PrefixForeColor = Color.Orange
+        MCB_渲染任务后台并发.PrefixGap = 10
+        MCB_渲染任务后台并发.PrefixText = "渲染任务后台并发"
+        MCB_渲染任务后台并发.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_渲染任务后台并发.Size = New Size(300, 32)
+        MCB_渲染任务后台并发.TabIndex = 0
+        MCB_渲染任务后台并发.ToolTipGap = -1
+        MCB_渲染任务后台并发.ToolTipMaxWidth = 350
+        MCB_渲染任务后台并发.ToolTipPadding = New Padding(15)
+        MCB_渲染任务后台并发.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
         ' Panel6
         ' 
         Panel6.BackColor = Color.Transparent
         Panel6.BackColor1 = Color.Transparent
         Panel6.BorderSize = 0
-        Panel6.Controls.Add(HtmlColorLabel5)
+        Panel6.Controls.Add(HtmlColorLabel2)
         Panel6.Controls.Add(MCB_动画帧率)
         Panel6.Dock = DockStyle.Top
-        Panel6.Location = New Point(20, 508)
+        Panel6.Location = New Point(20, 424)
         Panel6.Name = "Panel6"
         Panel6.Padding = New Padding(0, 10, 0, 0)
         Panel6.Size = New Size(729, 42)
         Panel6.TabIndex = 23
-        ' 
-        ' HtmlColorLabel5
-        ' 
-        HtmlColorLabel5.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel5.Dock = DockStyle.Fill
-        HtmlColorLabel5.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel5.Location = New Point(200, 10)
-        HtmlColorLabel5.Margin = New Padding(2)
-        HtmlColorLabel5.Name = "HtmlColorLabel5"
-        HtmlColorLabel5.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel5.Size = New Size(529, 32)
-        HtmlColorLabel5.TabIndex = 19
-        HtmlColorLabel5.Text = "LakeUI 2.6+ 使用统一调度器来优化体验，无需特意高刷"
-        HtmlColorLabel5.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MCB_动画帧率
         ' 
@@ -152,8 +192,11 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_动画帧率.Margin = New Padding(2, 2, 2, 2)
         MCB_动画帧率.Name = "MCB_动画帧率"
         MCB_动画帧率.Padding = New Padding(10, 0, 10, 0)
+        MCB_动画帧率.PrefixForeColor = Color.Orange
+        MCB_动画帧率.PrefixGap = 10
+        MCB_动画帧率.PrefixText = "覆盖全局动画帧率"
         MCB_动画帧率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_动画帧率.Size = New Size(200, 32)
+        MCB_动画帧率.Size = New Size(300, 32)
         MCB_动画帧率.TabIndex = 0
         MCB_动画帧率.ToolTipGap = -1
         MCB_动画帧率.ToolTipMaxWidth = 350
@@ -166,105 +209,75 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel3.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HtmlColorLabel3.Dock = DockStyle.Top
         HtmlColorLabel3.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel3.Location = New Point(20, 465)
+        HtmlColorLabel3.Location = New Point(20, 381)
         HtmlColorLabel3.Margin = New Padding(2)
         HtmlColorLabel3.Name = "HtmlColorLabel3"
         HtmlColorLabel3.Padding = New Padding(0, 20, 0, 0)
         HtmlColorLabel3.Size = New Size(729, 43)
         HtmlColorLabel3.TabIndex = 22
-        HtmlColorLabel3.Text = "<span style=""font-size:13; color:Silver"">动画帧率</span>   帧率属性的更新与字体更新绑定，动一下字体或者重启来应用"
-        ' 
-        ' Panel3
-        ' 
-        Panel3.BackColor = Color.Transparent
-        Panel3.BackColor1 = Color.Transparent
-        Panel3.BorderSize = 0
-        Panel3.Controls.Add(HtmlColorLabel9)
-        Panel3.Controls.Add(MCB_超容器背景映射条目预算)
-        Panel3.Dock = DockStyle.Top
-        Panel3.Location = New Point(20, 423)
-        Panel3.Name = "Panel3"
-        Panel3.Padding = New Padding(0, 10, 0, 0)
-        Panel3.Size = New Size(729, 42)
-        Panel3.TabIndex = 31
-        ' 
-        ' HtmlColorLabel9
-        ' 
-        HtmlColorLabel9.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel9.Dock = DockStyle.Fill
-        HtmlColorLabel9.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel9.Location = New Point(200, 10)
-        HtmlColorLabel9.Margin = New Padding(2)
-        HtmlColorLabel9.Name = "HtmlColorLabel9"
-        HtmlColorLabel9.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel9.Size = New Size(529, 32)
-        HtmlColorLabel9.TabIndex = 17
-        HtmlColorLabel9.Text = "<span style=""color:Silver"">SSAA 缓存分桶粒度</span>   粒度越大越容易复用，同时更占用显存"
-        HtmlColorLabel9.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
-        ' 
-        ' MCB_超容器背景映射条目预算
-        ' 
-        MCB_超容器背景映射条目预算.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射条目预算.BorderRadius = 10
-        MCB_超容器背景映射条目预算.BorderSize = 0
-        MCB_超容器背景映射条目预算.Dock = DockStyle.Left
-        MCB_超容器背景映射条目预算.DropDownBackdropBlurPasses = 2
-        MCB_超容器背景映射条目预算.DropDownBackdropBlurRadius = 30
-        MCB_超容器背景映射条目预算.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
-        MCB_超容器背景映射条目预算.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射条目预算.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
-        MCB_超容器背景映射条目预算.DropDownPadding = New Padding(10)
-        MCB_超容器背景映射条目预算.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射条目预算.DropDownSelectedForeColor = Color.White
-        MCB_超容器背景映射条目预算.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射条目预算.Items.Add("32 px")
-        MCB_超容器背景映射条目预算.Items.Add("64 px 默认")
-        MCB_超容器背景映射条目预算.Items.Add("96 px")
-        MCB_超容器背景映射条目预算.Items.Add("128 px")
-        MCB_超容器背景映射条目预算.Items.Add("192 px")
-        MCB_超容器背景映射条目预算.Items.Add("256 px")
-        MCB_超容器背景映射条目预算.Items.Add("384 px")
-        MCB_超容器背景映射条目预算.Items.Add("512 px")
-        MCB_超容器背景映射条目预算.Items.Add("1024 px")
-        MCB_超容器背景映射条目预算.Location = New Point(0, 10)
-        MCB_超容器背景映射条目预算.Margin = New Padding(2, 2, 2, 2)
-        MCB_超容器背景映射条目预算.Name = "MCB_超容器背景映射条目预算"
-        MCB_超容器背景映射条目预算.Padding = New Padding(10, 0, 10, 0)
-        MCB_超容器背景映射条目预算.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射条目预算.Size = New Size(200, 32)
-        MCB_超容器背景映射条目预算.TabIndex = 0
-        MCB_超容器背景映射条目预算.ToolTipGap = -1
-        MCB_超容器背景映射条目预算.ToolTipMaxWidth = 350
-        MCB_超容器背景映射条目预算.ToolTipPadding = New Padding(15)
-        MCB_超容器背景映射条目预算.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel3.Text = "<span style=""font-size:13; color:Silver"">渲染压力</span>"
         ' 
         ' Panel11
         ' 
         Panel11.BackColor = Color.Transparent
         Panel11.BackColor1 = Color.Transparent
         Panel11.BorderSize = 0
-        Panel11.Controls.Add(HtmlColorLabel10)
+        Panel11.Controls.Add(MCB_SSAA分桶粒度)
+        Panel11.Controls.Add(JustEmptyControl5)
         Panel11.Controls.Add(MCB_超容器背景映射脏区策略极限)
         Panel11.Dock = DockStyle.Top
-        Panel11.Location = New Point(20, 381)
+        Panel11.Location = New Point(20, 339)
         Panel11.Name = "Panel11"
         Panel11.Padding = New Padding(0, 10, 0, 0)
         Panel11.Size = New Size(729, 42)
         Panel11.TabIndex = 39
         ' 
-        ' HtmlColorLabel10
+        ' MCB_SSAA分桶粒度
         ' 
-        HtmlColorLabel10.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel10.Dock = DockStyle.Fill
-        HtmlColorLabel10.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel10.Location = New Point(200, 10)
-        HtmlColorLabel10.Margin = New Padding(2)
-        HtmlColorLabel10.Name = "HtmlColorLabel10"
-        HtmlColorLabel10.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel10.Size = New Size(529, 32)
-        HtmlColorLabel10.TabIndex = 17
-        HtmlColorLabel10.Text = "<span style=""color:Silver"">背景穿透脏区策略</span>   脏区过多或面积过大时改为完整重采"
-        HtmlColorLabel10.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        MCB_SSAA分桶粒度.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_SSAA分桶粒度.BorderRadius = 10
+        MCB_SSAA分桶粒度.BorderSize = 0
+        MCB_SSAA分桶粒度.Dock = DockStyle.Left
+        MCB_SSAA分桶粒度.DropDownBackdropBlurPasses = 2
+        MCB_SSAA分桶粒度.DropDownBackdropBlurRadius = 30
+        MCB_SSAA分桶粒度.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_SSAA分桶粒度.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_SSAA分桶粒度.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_SSAA分桶粒度.DropDownPadding = New Padding(10)
+        MCB_SSAA分桶粒度.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_SSAA分桶粒度.DropDownSelectedForeColor = Color.White
+        MCB_SSAA分桶粒度.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_SSAA分桶粒度.Items.Add("32 px")
+        MCB_SSAA分桶粒度.Items.Add("64 px 默认")
+        MCB_SSAA分桶粒度.Items.Add("96 px")
+        MCB_SSAA分桶粒度.Items.Add("128 px")
+        MCB_SSAA分桶粒度.Items.Add("192 px")
+        MCB_SSAA分桶粒度.Items.Add("256 px")
+        MCB_SSAA分桶粒度.Items.Add("384 px")
+        MCB_SSAA分桶粒度.Items.Add("512 px")
+        MCB_SSAA分桶粒度.Items.Add("1024 px")
+        MCB_SSAA分桶粒度.Location = New Point(310, 10)
+        MCB_SSAA分桶粒度.Margin = New Padding(2, 2, 2, 2)
+        MCB_SSAA分桶粒度.Name = "MCB_SSAA分桶粒度"
+        MCB_SSAA分桶粒度.Padding = New Padding(10, 0, 10, 0)
+        MCB_SSAA分桶粒度.PrefixForeColor = Color.Orange
+        MCB_SSAA分桶粒度.PrefixGap = 10
+        MCB_SSAA分桶粒度.PrefixText = "SSAA 分桶粒度"
+        MCB_SSAA分桶粒度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_SSAA分桶粒度.Size = New Size(300, 32)
+        MCB_SSAA分桶粒度.TabIndex = 1
+        MCB_SSAA分桶粒度.ToolTipGap = -1
+        MCB_SSAA分桶粒度.ToolTipMaxWidth = 350
+        MCB_SSAA分桶粒度.ToolTipPadding = New Padding(15)
+        MCB_SSAA分桶粒度.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' JustEmptyControl5
+        ' 
+        JustEmptyControl5.Dock = DockStyle.Left
+        JustEmptyControl5.Location = New Point(300, 10)
+        JustEmptyControl5.Name = "JustEmptyControl5"
+        JustEmptyControl5.Size = New Size(10, 32)
+        JustEmptyControl5.TabIndex = 10
         ' 
         ' MCB_超容器背景映射脏区策略极限
         ' 
@@ -294,105 +307,31 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_超容器背景映射脏区策略极限.Margin = New Padding(2, 2, 2, 2)
         MCB_超容器背景映射脏区策略极限.Name = "MCB_超容器背景映射脏区策略极限"
         MCB_超容器背景映射脏区策略极限.Padding = New Padding(10, 0, 10, 0)
+        MCB_超容器背景映射脏区策略极限.PrefixForeColor = Color.Orange
+        MCB_超容器背景映射脏区策略极限.PrefixGap = 10
+        MCB_超容器背景映射脏区策略极限.PrefixText = "背景脏区策略"
         MCB_超容器背景映射脏区策略极限.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射脏区策略极限.Size = New Size(200, 32)
+        MCB_超容器背景映射脏区策略极限.Size = New Size(300, 32)
         MCB_超容器背景映射脏区策略极限.TabIndex = 0
         MCB_超容器背景映射脏区策略极限.ToolTipGap = -1
         MCB_超容器背景映射脏区策略极限.ToolTipMaxWidth = 350
         MCB_超容器背景映射脏区策略极限.ToolTipPadding = New Padding(15)
         MCB_超容器背景映射脏区策略极限.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
-        ' Panel10
+        ' Panel4
         ' 
-        Panel10.BackColor = Color.Transparent
-        Panel10.BackColor1 = Color.Transparent
-        Panel10.BorderSize = 0
-        Panel10.Controls.Add(HtmlColorLabel6)
-        Panel10.Controls.Add(MCB_超容器背景映射源位图缓存)
-        Panel10.Dock = DockStyle.Top
-        Panel10.Location = New Point(20, 339)
-        Panel10.Name = "Panel10"
-        Panel10.Padding = New Padding(0, 10, 0, 0)
-        Panel10.Size = New Size(729, 42)
-        Panel10.TabIndex = 38
-        ' 
-        ' HtmlColorLabel6
-        ' 
-        HtmlColorLabel6.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel6.Dock = DockStyle.Fill
-        HtmlColorLabel6.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel6.Location = New Point(200, 10)
-        HtmlColorLabel6.Margin = New Padding(2)
-        HtmlColorLabel6.Name = "HtmlColorLabel6"
-        HtmlColorLabel6.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel6.Size = New Size(529, 32)
-        HtmlColorLabel6.TabIndex = 17
-        HtmlColorLabel6.Text = "<span style=""color:Silver"">进程级 CPU 位图缓存总预算</span>   背景穿透、Markdown 图片、Backdrop 帧"
-        HtmlColorLabel6.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
-        ' 
-        ' MCB_超容器背景映射源位图缓存
-        ' 
-        MCB_超容器背景映射源位图缓存.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射源位图缓存.BorderRadius = 10
-        MCB_超容器背景映射源位图缓存.BorderSize = 0
-        MCB_超容器背景映射源位图缓存.Dock = DockStyle.Left
-        MCB_超容器背景映射源位图缓存.DropDownBackdropBlurPasses = 2
-        MCB_超容器背景映射源位图缓存.DropDownBackdropBlurRadius = 30
-        MCB_超容器背景映射源位图缓存.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
-        MCB_超容器背景映射源位图缓存.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射源位图缓存.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
-        MCB_超容器背景映射源位图缓存.DropDownPadding = New Padding(10)
-        MCB_超容器背景映射源位图缓存.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射源位图缓存.DropDownSelectedForeColor = Color.White
-        MCB_超容器背景映射源位图缓存.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射源位图缓存.Items.Add("禁用 CPU 位图缓存")
-        MCB_超容器背景映射源位图缓存.Items.Add("32 MiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("64 MiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("96 MiB 默认")
-        MCB_超容器背景映射源位图缓存.Items.Add("128 MiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("256 MiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("512 MiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("1 GiB")
-        MCB_超容器背景映射源位图缓存.Items.Add("2 GiB")
-        MCB_超容器背景映射源位图缓存.Location = New Point(0, 10)
-        MCB_超容器背景映射源位图缓存.Margin = New Padding(2, 2, 2, 2)
-        MCB_超容器背景映射源位图缓存.Name = "MCB_超容器背景映射源位图缓存"
-        MCB_超容器背景映射源位图缓存.Padding = New Padding(10, 0, 10, 0)
-        MCB_超容器背景映射源位图缓存.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_超容器背景映射源位图缓存.Size = New Size(200, 32)
-        MCB_超容器背景映射源位图缓存.TabIndex = 0
-        MCB_超容器背景映射源位图缓存.ToolTipGap = -1
-        MCB_超容器背景映射源位图缓存.ToolTipMaxWidth = 350
-        MCB_超容器背景映射源位图缓存.ToolTipPadding = New Padding(15)
-        MCB_超容器背景映射源位图缓存.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
-        ' Panel5
-        ' 
-        Panel5.BackColor = Color.Transparent
-        Panel5.BackColor1 = Color.Transparent
-        Panel5.BorderSize = 0
-        Panel5.Controls.Add(HtmlColorLabel4)
-        Panel5.Controls.Add(MCB_DW字体相关预算)
-        Panel5.Dock = DockStyle.Top
-        Panel5.Location = New Point(20, 297)
-        Panel5.Name = "Panel5"
-        Panel5.Padding = New Padding(0, 10, 0, 0)
-        Panel5.Size = New Size(729, 42)
-        Panel5.TabIndex = 37
-        ' 
-        ' HtmlColorLabel4
-        ' 
-        HtmlColorLabel4.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel4.Dock = DockStyle.Fill
-        HtmlColorLabel4.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel4.Location = New Point(200, 10)
-        HtmlColorLabel4.Margin = New Padding(2)
-        HtmlColorLabel4.Name = "HtmlColorLabel4"
-        HtmlColorLabel4.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel4.Size = New Size(529, 32)
-        HtmlColorLabel4.TabIndex = 17
-        HtmlColorLabel4.Text = "<span style=""color:Silver"">DirectWrite 字体缓存条目上限</span>   TextFormat + 字体解析"
-        HtmlColorLabel4.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        Panel4.BackColor = Color.Transparent
+        Panel4.BackColor1 = Color.Transparent
+        Panel4.BorderSize = 0
+        Panel4.Controls.Add(MCB_DW字体相关预算)
+        Panel4.Controls.Add(JustEmptyControl3)
+        Panel4.Controls.Add(MCB_D2D每对象画刷缓存数量)
+        Panel4.Dock = DockStyle.Top
+        Panel4.Location = New Point(20, 297)
+        Panel4.Name = "Panel4"
+        Panel4.Padding = New Padding(0, 10, 0, 0)
+        Panel4.Size = New Size(729, 42)
+        Panel4.TabIndex = 36
         ' 
         ' MCB_DW字体相关预算
         ' 
@@ -416,45 +355,28 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_DW字体相关预算.Items.Add("256 TF + 256 解析")
         MCB_DW字体相关预算.Items.Add("512 TF + 512 解析")
         MCB_DW字体相关预算.Items.Add("1024 TF + 1024 解析")
-        MCB_DW字体相关预算.Location = New Point(0, 10)
+        MCB_DW字体相关预算.Location = New Point(310, 10)
         MCB_DW字体相关预算.Margin = New Padding(2, 2, 2, 2)
         MCB_DW字体相关预算.Name = "MCB_DW字体相关预算"
         MCB_DW字体相关预算.Padding = New Padding(10, 0, 10, 0)
+        MCB_DW字体相关预算.PrefixForeColor = Color.Orange
+        MCB_DW字体相关预算.PrefixGap = 10
+        MCB_DW字体相关预算.PrefixText = "字体缓存上限"
         MCB_DW字体相关预算.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_DW字体相关预算.Size = New Size(200, 32)
-        MCB_DW字体相关预算.TabIndex = 0
+        MCB_DW字体相关预算.Size = New Size(300, 32)
+        MCB_DW字体相关预算.TabIndex = 1
         MCB_DW字体相关预算.ToolTipGap = -1
         MCB_DW字体相关预算.ToolTipMaxWidth = 350
         MCB_DW字体相关预算.ToolTipPadding = New Padding(15)
         MCB_DW字体相关预算.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
-        ' Panel4
+        ' JustEmptyControl3
         ' 
-        Panel4.BackColor = Color.Transparent
-        Panel4.BackColor1 = Color.Transparent
-        Panel4.BorderSize = 0
-        Panel4.Controls.Add(HtmlColorLabel2)
-        Panel4.Controls.Add(MCB_D2D每对象画刷缓存数量)
-        Panel4.Dock = DockStyle.Top
-        Panel4.Location = New Point(20, 255)
-        Panel4.Name = "Panel4"
-        Panel4.Padding = New Padding(0, 10, 0, 0)
-        Panel4.Size = New Size(729, 42)
-        Panel4.TabIndex = 36
-        ' 
-        ' HtmlColorLabel2
-        ' 
-        HtmlColorLabel2.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel2.Dock = DockStyle.Fill
-        HtmlColorLabel2.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel2.Location = New Point(200, 10)
-        HtmlColorLabel2.Margin = New Padding(2)
-        HtmlColorLabel2.Name = "HtmlColorLabel2"
-        HtmlColorLabel2.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel2.Size = New Size(529, 32)
-        HtmlColorLabel2.TabIndex = 17
-        HtmlColorLabel2.Text = "<span style=""color:Silver"">D2D 纯色画刷缓存条目上限</span>   画刷按条目数限制"
-        HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        JustEmptyControl3.Dock = DockStyle.Left
+        JustEmptyControl3.Location = New Point(300, 10)
+        JustEmptyControl3.Name = "JustEmptyControl3"
+        JustEmptyControl3.Size = New Size(10, 32)
+        JustEmptyControl3.TabIndex = 9
         ' 
         ' MCB_D2D每对象画刷缓存数量
         ' 
@@ -484,8 +406,11 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_D2D每对象画刷缓存数量.Margin = New Padding(2, 2, 2, 2)
         MCB_D2D每对象画刷缓存数量.Name = "MCB_D2D每对象画刷缓存数量"
         MCB_D2D每对象画刷缓存数量.Padding = New Padding(10, 0, 10, 0)
+        MCB_D2D每对象画刷缓存数量.PrefixForeColor = Color.Orange
+        MCB_D2D每对象画刷缓存数量.PrefixGap = 10
+        MCB_D2D每对象画刷缓存数量.PrefixText = "纯色画刷上限"
         MCB_D2D每对象画刷缓存数量.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_D2D每对象画刷缓存数量.Size = New Size(200, 32)
+        MCB_D2D每对象画刷缓存数量.Size = New Size(300, 32)
         MCB_D2D每对象画刷缓存数量.TabIndex = 0
         MCB_D2D每对象画刷缓存数量.ToolTipGap = -1
         MCB_D2D每对象画刷缓存数量.ToolTipMaxWidth = 350
@@ -497,28 +422,62 @@ Partial Class Form_v6_设置_LakeUI性能选项
         Panel1.BackColor = Color.Transparent
         Panel1.BackColor1 = Color.Transparent
         Panel1.BorderSize = 0
-        Panel1.Controls.Add(HtmlColorLabel8)
+        Panel1.Controls.Add(MCB_超容器背景映射源位图缓存)
+        Panel1.Controls.Add(JustEmptyControl4)
         Panel1.Controls.Add(MCB_D2DImage缓存预算)
         Panel1.Dock = DockStyle.Top
-        Panel1.Location = New Point(20, 213)
+        Panel1.Location = New Point(20, 255)
         Panel1.Name = "Panel1"
         Panel1.Padding = New Padding(0, 10, 0, 0)
         Panel1.Size = New Size(729, 42)
         Panel1.TabIndex = 30
         ' 
-        ' HtmlColorLabel8
+        ' MCB_超容器背景映射源位图缓存
         ' 
-        HtmlColorLabel8.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        HtmlColorLabel8.Dock = DockStyle.Fill
-        HtmlColorLabel8.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel8.Location = New Point(200, 10)
-        HtmlColorLabel8.Margin = New Padding(2)
-        HtmlColorLabel8.Name = "HtmlColorLabel8"
-        HtmlColorLabel8.Padding = New Padding(10, 0, 0, 0)
-        HtmlColorLabel8.Size = New Size(529, 32)
-        HtmlColorLabel8.TabIndex = 17
-        HtmlColorLabel8.Text = "<span style=""color:Silver"">进程级 GPU 缓存总预算</span>   统一约束大多数 D2D 资源占用"
-        HtmlColorLabel8.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        MCB_超容器背景映射源位图缓存.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_超容器背景映射源位图缓存.BorderRadius = 10
+        MCB_超容器背景映射源位图缓存.BorderSize = 0
+        MCB_超容器背景映射源位图缓存.Dock = DockStyle.Left
+        MCB_超容器背景映射源位图缓存.DropDownBackdropBlurPasses = 2
+        MCB_超容器背景映射源位图缓存.DropDownBackdropBlurRadius = 30
+        MCB_超容器背景映射源位图缓存.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_超容器背景映射源位图缓存.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_超容器背景映射源位图缓存.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_超容器背景映射源位图缓存.DropDownPadding = New Padding(10)
+        MCB_超容器背景映射源位图缓存.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_超容器背景映射源位图缓存.DropDownSelectedForeColor = Color.White
+        MCB_超容器背景映射源位图缓存.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_超容器背景映射源位图缓存.Items.Add("禁用 CPU 位图缓存")
+        MCB_超容器背景映射源位图缓存.Items.Add("32 MiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("64 MiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("96 MiB 默认")
+        MCB_超容器背景映射源位图缓存.Items.Add("128 MiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("256 MiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("512 MiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("1 GiB")
+        MCB_超容器背景映射源位图缓存.Items.Add("2 GiB")
+        MCB_超容器背景映射源位图缓存.Location = New Point(310, 10)
+        MCB_超容器背景映射源位图缓存.Margin = New Padding(2, 2, 2, 2)
+        MCB_超容器背景映射源位图缓存.Name = "MCB_超容器背景映射源位图缓存"
+        MCB_超容器背景映射源位图缓存.Padding = New Padding(10, 0, 10, 0)
+        MCB_超容器背景映射源位图缓存.PrefixForeColor = Color.Orange
+        MCB_超容器背景映射源位图缓存.PrefixGap = 10
+        MCB_超容器背景映射源位图缓存.PrefixText = "CPU 位图预算"
+        MCB_超容器背景映射源位图缓存.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_超容器背景映射源位图缓存.Size = New Size(300, 32)
+        MCB_超容器背景映射源位图缓存.TabIndex = 11
+        MCB_超容器背景映射源位图缓存.ToolTipGap = -1
+        MCB_超容器背景映射源位图缓存.ToolTipMaxWidth = 350
+        MCB_超容器背景映射源位图缓存.ToolTipPadding = New Padding(15)
+        MCB_超容器背景映射源位图缓存.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' JustEmptyControl4
+        ' 
+        JustEmptyControl4.Dock = DockStyle.Left
+        JustEmptyControl4.Location = New Point(300, 10)
+        JustEmptyControl4.Name = "JustEmptyControl4"
+        JustEmptyControl4.Size = New Size(10, 32)
+        JustEmptyControl4.TabIndex = 10
         ' 
         ' MCB_D2DImage缓存预算
         ' 
@@ -548,8 +507,11 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_D2DImage缓存预算.Margin = New Padding(2, 2, 2, 2)
         MCB_D2DImage缓存预算.Name = "MCB_D2DImage缓存预算"
         MCB_D2DImage缓存预算.Padding = New Padding(10, 0, 10, 0)
+        MCB_D2DImage缓存预算.PrefixForeColor = Color.Orange
+        MCB_D2DImage缓存预算.PrefixGap = 10
+        MCB_D2DImage缓存预算.PrefixText = "GPU 显存总预算"
         MCB_D2DImage缓存预算.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_D2DImage缓存预算.Size = New Size(200, 32)
+        MCB_D2DImage缓存预算.Size = New Size(300, 32)
         MCB_D2DImage缓存预算.TabIndex = 0
         MCB_D2DImage缓存预算.ToolTipGap = -1
         MCB_D2DImage缓存预算.ToolTipMaxWidth = 350
@@ -562,13 +524,13 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel7.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HtmlColorLabel7.Dock = DockStyle.Top
         HtmlColorLabel7.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel7.Location = New Point(20, 170)
+        HtmlColorLabel7.Location = New Point(20, 212)
         HtmlColorLabel7.Margin = New Padding(2)
         HtmlColorLabel7.Name = "HtmlColorLabel7"
         HtmlColorLabel7.Padding = New Padding(0, 20, 0, 0)
         HtmlColorLabel7.Size = New Size(729, 43)
         HtmlColorLabel7.TabIndex = 29
-        HtmlColorLabel7.Text = "<span style=""font-size:13; color:Silver"">渲染缓存预算</span>   这些选项按进程总量约束缓存占用"
+        HtmlColorLabel7.Text = "<span style=""font-size:13; color:Silver"">渲染缓存预算</span>"
         ' 
         ' Panel8
         ' 
@@ -581,7 +543,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         Panel8.Controls.Add(JustEmptyControl1)
         Panel8.Controls.Add(MCB_GPU抗锯齿)
         Panel8.Dock = DockStyle.Top
-        Panel8.Location = New Point(20, 128)
+        Panel8.Location = New Point(20, 170)
         Panel8.Name = "Panel8"
         Panel8.Padding = New Padding(0, 10, 0, 0)
         Panel8.Size = New Size(729, 42)
@@ -602,14 +564,14 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_SSAA.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_SSAA.DropDownSelectedForeColor = Color.White
         MCB_SSAA.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_SSAA.Items.Add("x1 / 独立")
+        MCB_SSAA.Items.Add("OFF / 独立")
         MCB_SSAA.Items.Add("x2")
         MCB_SSAA.Items.Add("x3")
         MCB_SSAA.Items.Add("x4")
-        ToolTipEntry1.ItemText = "矢量几何 (试验选项)"
-        ToolTipEntry1.ToolTipText = "矢量几何 Outline 是仿制 MacType 的超高质量绘制模式，彻底避开 Windows 的 GASP表 和 TrueType hinting 字节码，让不想安装三方软件的用户也能体验到 Web 甚至 macOS 的文字效果，其效果由开发者定制，如有不适请及时切换到其他模式"
-        MCB_SSAA.ItemToolTips.AddRange(New LakeUI.ModernComboBox.ToolTipEntry() {ToolTipEntry1})
-        MCB_SSAA.Location = New Point(370, 10)
+        ToolTipEntry3.ItemText = "矢量几何 (试验选项)"
+        ToolTipEntry3.ToolTipText = "矢量几何 Outline 是仿制 MacType 的超高质量绘制模式，彻底避开 Windows 的 GASP表 和 TrueType hinting 字节码，让不想安装三方软件的用户也能体验到 Web 甚至 macOS 的文字效果，其效果由开发者定制，如有不适请及时切换到其他模式"
+        MCB_SSAA.ItemToolTips.AddRange(New LakeUI.ModernComboBox.ToolTipEntry() {ToolTipEntry3})
+        MCB_SSAA.Location = New Point(420, 10)
         MCB_SSAA.Margin = New Padding(2, 2, 2, 2)
         MCB_SSAA.Name = "MCB_SSAA"
         MCB_SSAA.Padding = New Padding(10, 0, 10, 0)
@@ -617,7 +579,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_SSAA.PrefixGap = 10
         MCB_SSAA.PrefixText = "SSAA"
         MCB_SSAA.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_SSAA.Size = New Size(150, 32)
+        MCB_SSAA.Size = New Size(190, 32)
         MCB_SSAA.TabIndex = 9
         MCB_SSAA.ToolTipGap = -1
         MCB_SSAA.ToolTipMaxWidth = 350
@@ -627,7 +589,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         ' JustEmptyControl2
         ' 
         JustEmptyControl2.Dock = DockStyle.Left
-        JustEmptyControl2.Location = New Point(360, 10)
+        JustEmptyControl2.Location = New Point(410, 10)
         JustEmptyControl2.Name = "JustEmptyControl2"
         JustEmptyControl2.Size = New Size(10, 32)
         JustEmptyControl2.TabIndex = 8
@@ -651,10 +613,10 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_文字渲染模式.Items.Add("灰度抗锯齿")
         MCB_文字渲染模式.Items.Add("禁用抗锯齿")
         MCB_文字渲染模式.Items.Add("矢量几何")
-        ToolTipEntry2.ItemText = "矢量几何 (试验选项)"
-        ToolTipEntry2.ToolTipText = "矢量几何 Outline 是仿制 MacType 的超高质量绘制模式，彻底避开 Windows 的 GASP表 和 TrueType hinting 字节码，让不想安装三方软件的用户也能体验到 Web 甚至 macOS 的文字效果，其效果由开发者定制，如有不适请及时切换到其他模式"
-        MCB_文字渲染模式.ItemToolTips.AddRange(New LakeUI.ModernComboBox.ToolTipEntry() {ToolTipEntry2})
-        MCB_文字渲染模式.Location = New Point(160, 10)
+        ToolTipEntry4.ItemText = "矢量几何"
+        ToolTipEntry4.ToolTipText = "矢量几何 Outline 是仿制 MacType 的超高质量绘制模式，彻底避开 Windows 的 GASP表 和 TrueType hinting 字节码，让不想安装三方软件的用户也能体验到 Web 甚至 macOS 的文字效果，其效果由开发者定制，如有不适请及时切换到其他模式"
+        MCB_文字渲染模式.ItemToolTips.AddRange(New LakeUI.ModernComboBox.ToolTipEntry() {ToolTipEntry4})
+        MCB_文字渲染模式.Location = New Point(210, 10)
         MCB_文字渲染模式.Margin = New Padding(2, 2, 2, 2)
         MCB_文字渲染模式.Name = "MCB_文字渲染模式"
         MCB_文字渲染模式.Padding = New Padding(10, 0, 10, 0)
@@ -672,7 +634,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         ' JustEmptyControl1
         ' 
         JustEmptyControl1.Dock = DockStyle.Left
-        JustEmptyControl1.Location = New Point(150, 10)
+        JustEmptyControl1.Location = New Point(200, 10)
         JustEmptyControl1.Name = "JustEmptyControl1"
         JustEmptyControl1.Size = New Size(10, 32)
         JustEmptyControl1.TabIndex = 6
@@ -702,7 +664,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_GPU抗锯齿.PrefixGap = 10
         MCB_GPU抗锯齿.PrefixText = "抗锯齿"
         MCB_GPU抗锯齿.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_GPU抗锯齿.Size = New Size(150, 32)
+        MCB_GPU抗锯齿.Size = New Size(200, 32)
         MCB_GPU抗锯齿.TabIndex = 0
         MCB_GPU抗锯齿.ToolTipGap = -1
         MCB_GPU抗锯齿.ToolTipMaxWidth = 350
@@ -715,7 +677,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel11.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HtmlColorLabel11.Dock = DockStyle.Top
         HtmlColorLabel11.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HtmlColorLabel11.Location = New Point(20, 85)
+        HtmlColorLabel11.Location = New Point(20, 127)
         HtmlColorLabel11.Margin = New Padding(2)
         HtmlColorLabel11.Name = "HtmlColorLabel11"
         HtmlColorLabel11.Padding = New Padding(0, 20, 0, 0)
@@ -748,7 +710,7 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel1.Padding = New Padding(10, 0, 0, 0)
         HtmlColorLabel1.Size = New Size(529, 32)
         HtmlColorLabel1.TabIndex = 17
-        HtmlColorLabel1.Text = "DX12 较难优化，可能存在性能问题或质量瑕疵"
+        HtmlColorLabel1.Text = "切换后立即重载，DX12 较难优化，可能存在性能问题或质量瑕疵"
         HtmlColorLabel1.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MCB_DX版本
@@ -772,6 +734,9 @@ Partial Class Form_v6_设置_LakeUI性能选项
         MCB_DX版本.Margin = New Padding(2, 2, 2, 2)
         MCB_DX版本.Name = "MCB_DX版本"
         MCB_DX版本.Padding = New Padding(10, 0, 10, 0)
+        MCB_DX版本.PrefixForeColor = Color.Orange
+        MCB_DX版本.PrefixGap = 10
+        MCB_DX版本.PrefixText = "渲染引擎"
         MCB_DX版本.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_DX版本.Size = New Size(200, 32)
         MCB_DX版本.TabIndex = 0
@@ -791,7 +756,95 @@ Partial Class Form_v6_设置_LakeUI性能选项
         HtmlColorLabel15.Name = "HtmlColorLabel15"
         HtmlColorLabel15.Size = New Size(729, 23)
         HtmlColorLabel15.TabIndex = 40
-        HtmlColorLabel15.Text = "<span style=""font-size:13; color:Silver"">LakeUI DirectX 渲染引擎 API</span>   切换后将立即重载"
+        HtmlColorLabel15.Text = "<span style=""font-size:13; color:Silver"">LakeUI DirectX 渲染引擎 API</span>"
+        ' 
+        ' ModernPanel4
+        ' 
+        ModernPanel4.BackColor = Color.Transparent
+        ModernPanel4.BackColor1 = Color.Transparent
+        ModernPanel4.BorderSize = 0
+        ModernPanel4.Controls.Add(HtmlColorLabel5)
+        ModernPanel4.Controls.Add(MCB_DX12Atlas并行命令录制)
+        ModernPanel4.Dock = DockStyle.Top
+        ModernPanel4.Location = New Point(20, 85)
+        ModernPanel4.Name = "ModernPanel4"
+        ModernPanel4.Padding = New Padding(0, 10, 0, 0)
+        ModernPanel4.Size = New Size(729, 42)
+        ModernPanel4.TabIndex = 43
+        ' 
+        ' MCB_DX12Atlas并行命令录制
+        ' 
+        MCB_DX12Atlas并行命令录制.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_DX12Atlas并行命令录制.BorderRadius = 10
+        MCB_DX12Atlas并行命令录制.BorderSize = 0
+        MCB_DX12Atlas并行命令录制.Dock = DockStyle.Left
+        MCB_DX12Atlas并行命令录制.DropDownBackdropBlurPasses = 2
+        MCB_DX12Atlas并行命令录制.DropDownBackdropBlurRadius = 30
+        MCB_DX12Atlas并行命令录制.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_DX12Atlas并行命令录制.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_DX12Atlas并行命令录制.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_DX12Atlas并行命令录制.DropDownPadding = New Padding(10)
+        MCB_DX12Atlas并行命令录制.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_DX12Atlas并行命令录制.DropDownSelectedForeColor = Color.White
+        MCB_DX12Atlas并行命令录制.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_DX12Atlas并行命令录制.Items.Add("默认策略")
+        MCB_DX12Atlas并行命令录制.Items.Add("并行策略")
+        MCB_DX12Atlas并行命令录制.Location = New Point(0, 10)
+        MCB_DX12Atlas并行命令录制.Margin = New Padding(2, 2, 2, 2)
+        MCB_DX12Atlas并行命令录制.Name = "MCB_DX12Atlas并行命令录制"
+        MCB_DX12Atlas并行命令录制.Padding = New Padding(10, 0, 10, 0)
+        MCB_DX12Atlas并行命令录制.PrefixForeColor = Color.Orange
+        MCB_DX12Atlas并行命令录制.PrefixGap = 10
+        MCB_DX12Atlas并行命令录制.PrefixText = "DX12 Atlas"
+        MCB_DX12Atlas并行命令录制.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_DX12Atlas并行命令录制.Size = New Size(200, 32)
+        MCB_DX12Atlas并行命令录制.TabIndex = 0
+        MCB_DX12Atlas并行命令录制.ToolTipGap = -1
+        MCB_DX12Atlas并行命令录制.ToolTipMaxWidth = 350
+        MCB_DX12Atlas并行命令录制.ToolTipPadding = New Padding(15)
+        MCB_DX12Atlas并行命令录制.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' HtmlColorLabel2
+        ' 
+        HtmlColorLabel2.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel2.Dock = DockStyle.Fill
+        HtmlColorLabel2.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel2.Location = New Point(300, 10)
+        HtmlColorLabel2.Margin = New Padding(2)
+        HtmlColorLabel2.Name = "HtmlColorLabel2"
+        HtmlColorLabel2.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel2.Size = New Size(429, 32)
+        HtmlColorLabel2.TabIndex = 18
+        HtmlColorLabel2.Text = "动一下字体或重启来应用"
+        HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        ' 
+        ' HtmlColorLabel4
+        ' 
+        HtmlColorLabel4.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel4.Dock = DockStyle.Fill
+        HtmlColorLabel4.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel4.Location = New Point(300, 10)
+        HtmlColorLabel4.Margin = New Padding(2)
+        HtmlColorLabel4.Name = "HtmlColorLabel4"
+        HtmlColorLabel4.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel4.Size = New Size(429, 32)
+        HtmlColorLabel4.TabIndex = 18
+        HtmlColorLabel4.Text = "总是不会超过 CPU 物理核心数"
+        HtmlColorLabel4.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        ' 
+        ' HtmlColorLabel5
+        ' 
+        HtmlColorLabel5.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel5.Dock = DockStyle.Fill
+        HtmlColorLabel5.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel5.Location = New Point(200, 10)
+        HtmlColorLabel5.Margin = New Padding(2)
+        HtmlColorLabel5.Name = "HtmlColorLabel5"
+        HtmlColorLabel5.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel5.Size = New Size(529, 32)
+        HtmlColorLabel5.TabIndex = 19
+        HtmlColorLabel5.Text = "实验性 DX12 同格式 Atlas 并行命令录制，不一定会有性能改善"
+        HtmlColorLabel5.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' Form_v6_设置_LakeUI性能选项
         ' 
@@ -806,44 +859,30 @@ Partial Class Form_v6_设置_LakeUI性能选项
         Text = "Form_v6_设置_LakeUI性能选项"
         ModernPanel1.ResumeLayout(False)
         ModernPanel1.PerformLayout()
+        ModernPanel3.ResumeLayout(False)
         Panel6.ResumeLayout(False)
-        Panel3.ResumeLayout(False)
         Panel11.ResumeLayout(False)
-        Panel10.ResumeLayout(False)
-        Panel5.ResumeLayout(False)
         Panel4.ResumeLayout(False)
         Panel1.ResumeLayout(False)
         Panel8.ResumeLayout(False)
         ModernPanel2.ResumeLayout(False)
+        ModernPanel4.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
 
     Friend WithEvents ModernPanel1 As LakeUI.ModernPanel
     Friend WithEvents HtmlColorLabel3 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel6 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel5 As LakeUI.HtmlColorLabel
     Friend WithEvents MCB_动画帧率 As LakeUI.ModernComboBox
     Friend WithEvents HtmlColorLabel11 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel8 As LakeUI.ModernPanel
     Friend WithEvents MCB_GPU抗锯齿 As LakeUI.ModernComboBox
     Friend WithEvents HtmlColorLabel7 As LakeUI.HtmlColorLabel
-    Friend WithEvents Panel3 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel9 As LakeUI.HtmlColorLabel
-    Friend WithEvents MCB_超容器背景映射条目预算 As LakeUI.ModernComboBox
     Friend WithEvents Panel1 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel8 As LakeUI.HtmlColorLabel
     Friend WithEvents MCB_D2DImage缓存预算 As LakeUI.ModernComboBox
     Friend WithEvents Panel11 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel10 As LakeUI.HtmlColorLabel
     Friend WithEvents MCB_超容器背景映射脏区策略极限 As LakeUI.ModernComboBox
-    Friend WithEvents Panel10 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel6 As LakeUI.HtmlColorLabel
-    Friend WithEvents MCB_超容器背景映射源位图缓存 As LakeUI.ModernComboBox
-    Friend WithEvents Panel5 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel4 As LakeUI.HtmlColorLabel
-    Friend WithEvents MCB_DW字体相关预算 As LakeUI.ModernComboBox
     Friend WithEvents Panel4 As LakeUI.ModernPanel
-    Friend WithEvents HtmlColorLabel2 As LakeUI.HtmlColorLabel
     Friend WithEvents MCB_D2D每对象画刷缓存数量 As LakeUI.ModernComboBox
     Friend WithEvents ModernPanel2 As LakeUI.ModernPanel
     Friend WithEvents HtmlColorLabel1 As LakeUI.HtmlColorLabel
@@ -853,4 +892,17 @@ Partial Class Form_v6_设置_LakeUI性能选项
     Friend WithEvents JustEmptyControl2 As LakeUI.JustEmptyControl
     Friend WithEvents MCB_文字渲染模式 As LakeUI.ModernComboBox
     Friend WithEvents JustEmptyControl1 As LakeUI.JustEmptyControl
+    Friend WithEvents MCB_SSAA分桶粒度 As LakeUI.ModernComboBox
+    Friend WithEvents JustEmptyControl5 As LakeUI.JustEmptyControl
+    Friend WithEvents MCB_DW字体相关预算 As LakeUI.ModernComboBox
+    Friend WithEvents JustEmptyControl3 As LakeUI.JustEmptyControl
+    Friend WithEvents MCB_超容器背景映射源位图缓存 As LakeUI.ModernComboBox
+    Friend WithEvents JustEmptyControl4 As LakeUI.JustEmptyControl
+    Friend WithEvents ModernPanel3 As LakeUI.ModernPanel
+    Friend WithEvents MCB_渲染任务后台并发 As LakeUI.ModernComboBox
+    Friend WithEvents ModernPanel4 As LakeUI.ModernPanel
+    Friend WithEvents MCB_DX12Atlas并行命令录制 As LakeUI.ModernComboBox
+    Friend WithEvents HtmlColorLabel4 As LakeUI.HtmlColorLabel
+    Friend WithEvents HtmlColorLabel2 As LakeUI.HtmlColorLabel
+    Friend WithEvents HtmlColorLabel5 As LakeUI.HtmlColorLabel
 End Class

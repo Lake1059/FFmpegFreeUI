@@ -29,6 +29,7 @@ Public Class FormMain_v6
         AddHandler Form_v6_Agent.正在推理任务数量已变化, AddressOf 请求刷新任务数量选项卡
         刷新任务数量选项卡()
         应用窗口样式()
+        同步主页面内容区域()
 
         ' 先恢复旧任务，再允许插件和远程接口添加新任务。
         Try
@@ -44,10 +45,35 @@ Public Class FormMain_v6
         If 设置_v6.实例对象.是否监听端口 Then 端口监听_v6.启动客户端()
     End Sub
 
+    Private Sub FormMain_v6_ContentAreaChanged(sender As Object, e As EventArgs) Handles Me.Resize, Me.PaddingChanged
+        同步主页面内容区域()
+    End Sub
+
+    Private Sub 同步主页面内容区域()
+        If ModernTabListControl1 Is Nothing OrElse ModernTabListControl1.IsDisposed Then Return
+
+        Dim 圆角额外底部预留 = ThisIsYourWindow1.GetRoundedBottomExtraInset(Me)
+        ModernTabListControl1.Dock = DockStyle.None
+        ModernTabListControl1.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+
+        Dim 左侧 = Padding.Left
+        Dim 顶部 = Padding.Top
+        Dim 右侧 = Math.Max(左侧, ClientSize.Width - Padding.Right)
+        Dim 底部 = Math.Max(顶部, ClientSize.Height - Padding.Bottom + 圆角额外底部预留)
+        ModernTabListControl1.Bounds = Rectangle.FromLTRB(左侧, 顶部, 右侧, 底部)
+    End Sub
+
     Private Sub FormMain_v6_FormClosed(发送者 As Object, 事件参数 As FormClosedEventArgs) Handles Me.FormClosed
+        Form_v6_参数面板.私有界面_视频编码器.停止基准测试()
         RemoveHandler 编码队列_v6.队列已变化, AddressOf 请求刷新任务数量选项卡
         RemoveHandler 编码队列_v6.任务需立即刷新, AddressOf 请求刷新任务数量选项卡
         RemoveHandler Form_v6_Agent.正在推理任务数量已变化, AddressOf 请求刷新任务数量选项卡
+    End Sub
+
+    Private Async Sub 后台加载基准测试配置()
+        Dim 配置 = Await Task.Run(AddressOf 视频编码器基准测试_v6.获取当前配置显示)
+        If IsDisposed OrElse Disposing Then Return
+        Form_v6_参数面板.私有界面_视频编码器.HCL_当前配置显示.Text = 配置
     End Sub
 
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
@@ -56,6 +82,7 @@ Public Class FormMain_v6
         If IsDisposed OrElse Not Visible Then Return
         Form_v6_设置_LakeUI性能选项.同步DX版本()
         ModernTabListControl1.Focus()
+        后台加载基准测试配置()
         If 队列恢复错误 IsNot Nothing Then
             ExOverlayMsgBox(Me, "恢复编码队列失败：" & 队列恢复错误, MsgBoxStyle.Critical, "恢复失败")
         End If

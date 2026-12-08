@@ -18,9 +18,6 @@ Partial Class Form_v6_参数面板_画面区域选择窗口
         End Try
     End Sub
 
-    'Windows 窗体设计器所必需的
-    Private 组件容器 As System.ComponentModel.IContainer
-
     '注意: 以下过程是 Windows 窗体设计器所必需的
     '可以使用 Windows 窗体设计器修改它。
     '不要使用代码编辑器修改它。
@@ -324,4 +321,7 @@ Partial Class Form_v6_参数面板_画面区域选择窗口
     Friend WithEvents MB_打开 As LakeUI.ModernButton
     Friend WithEvents HCL_画面区域选择说明 As LakeUI.HtmlColorLabel
     Friend WithEvents MCB_预览时间戳 As LakeUI.ModernComboBox
+
+    'Windows 窗体设计器所必需的
+    Private 组件容器 As System.ComponentModel.IContainer
 End Class

@@ -1,0 +1,153 @@
+name: Windows release build and signing
+
+on:
+  workflow_dispatch:
+    inputs:
+      signing:
+        description: SignPath policy for the Windows release executables
+        type: choice
+        default: unsigned
+        options:
+          - unsigned
+          - test-signing
+          - release-signing
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      x64: ${{ steps.x64.outputs.artifact-id }}
+      arm64: ${{ steps.arm64.outputs.artifact-id }}
+      updater: ${{ steps.updater.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 11.0.100
+      - name: Build release executables
+        shell: pwsh
+        run: ./Tools/Publish-Release.ps1 -OutputDirectory ./artifacts/unsigned
+      - name: Upload unsigned x64 executable
+        id: x64
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: artifacts/unsigned/FFmpegFreeUI.x64.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload unsigned ARM64 executable
+        id: arm64
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: artifacts/unsigned/FFmpegFreeUI.arm64.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload unsigned updater
+        id: updater
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: artifacts/unsigned/Updater.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    if: >-
+      github.repository == 'Lake1059/FFmpegFreeUI' &&
+      (inputs.signing == 'test-signing' || inputs.signing == 'release-signing')
+    env:
+      SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 70
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: x64
+            file: FFmpegFreeUI.x64.exe
+          - id: arm64
+            file: FFmpegFreeUI.arm64.exe
+          - id: updater
+            file: Updater.exe
+    steps:
+      - name: Check signing configuration
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main' -and $env:SIGNING_POLICY -eq 'release-signing') {
+            throw 'Use the main branch for release signing.'
+          }
+          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) {
+            throw 'Configure the SIGNPATH_API_TOKEN Actions secret before requesting signing.'
+          }
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Sign executable with SignPath
+        uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: bccb9ad8-a1ed-409e-a970-197f98d05d00
+          project-slug: FFmpegFreeUI
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          github-artifact-id: ${{ needs.build.outputs[matrix.id] }}
+          output-artifact-directory: artifacts/signed
+          skip-decompress: true
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+      - name: Verify Authenticode
+        shell: pwsh
+        env:
+          SIGNED_FILENAME: ${{ matrix.file }}
+        run: ./Tools/Publish-Release.ps1 -VerifySignedPath (Join-Path ./artifacts/signed $env:SIGNED_FILENAME) -SigningPolicy $env:SIGNING_POLICY
+      - name: Upload verified executable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signed-executable-${{ matrix.id }}
+          path: artifacts/signed/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 1
+
+  collect:
+    needs: sign
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: signed-executable-*
+          merge-multiple: true
+          path: artifacts/verified
+      - name: Verify all three executables
+        shell: pwsh
+        env:
+          SIGNING_POLICY: ${{ inputs.signing || 'test-signing' }}
+        run: |
+          foreach ($name in @('FFmpegFreeUI.x64.exe', 'FFmpegFreeUI.arm64.exe', 'Updater.exe')) {
+            ./Tools/Publish-Release.ps1 -VerifySignedPath (Join-Path ./artifacts/verified $name) -SigningPolicy $env:SIGNING_POLICY
+          }
+      - name: Upload manual release handoff
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.signing == 'release-signing' && 'release-signed-windows' || 'test-signed-windows' }}
+          path: |
+            artifacts/verified/FFmpegFreeUI.x64.exe
+            artifacts/verified/FFmpegFreeUI.arm64.exe
+            artifacts/verified/Updater.exe
+          if-no-files-found: error
+          retention-days: 7

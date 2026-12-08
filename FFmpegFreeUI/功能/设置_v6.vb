@@ -16,6 +16,8 @@ Public Class 设置_v6
     Public Property 图形DW字体缓存条目上限 As Integer = 3
     Public Property 图形DX背景穿透脏区策略 As Integer = 4
     Public Property 图形DX_SSAA缓存分桶粒度 As Integer = 1
+    Public Property 图形DX渲染任务后台并发 As Integer = 3
+    Public Property 图形DX12Atlas并行命令录制 As Integer = 0
 
     Public Property 图形动画帧率 As Integer = 60
 
@@ -182,6 +184,8 @@ Public Class 设置_v6
         CPU缓存
         背景脏区
         超采样缓存
+        渲染任务后台并发
+        DX12Atlas并行命令录制
     End Enum
 
     Public Property 是否询问标记_下载服务器选择 As Boolean = False
@@ -240,6 +244,8 @@ Public Class 设置_v6
             Case 图形性能选项.CPU缓存 : 实例对象.图形DX_CPU位图缓存总预算 = index
             Case 图形性能选项.背景脏区 : 实例对象.图形DX背景穿透脏区策略 = index
             Case 图形性能选项.超采样缓存 : 实例对象.图形DX_SSAA缓存分桶粒度 = index
+            Case 图形性能选项.渲染任务后台并发 : 实例对象.图形DX渲染任务后台并发 = index
+            Case 图形性能选项.DX12Atlas并行命令录制 : 实例对象.图形DX12Atlas并行命令录制 = index
             Case Else : Return
         End Select
         应用图形性能设置()
@@ -270,6 +276,8 @@ Public Class 设置_v6
         LakeUI.GlobalOptions.BackgroundDirtyRectLimit = 背景穿透脏区数量选项(脏区索引)
         LakeUI.GlobalOptions.BackgroundFullDirtyRatio = 背景穿透完整重采阈值选项(脏区索引)
         LakeUI.GlobalOptions.SsaaBucketSize = SSAA缓存分桶粒度选项(Math.Clamp(实例对象.图形DX_SSAA缓存分桶粒度, 0, SSAA缓存分桶粒度选项.Length - 1))
+        LakeUI.GlobalOptions.RenderWorkerThreadBudget = Math.Clamp(实例对象.图形DX渲染任务后台并发 + 1, 1, 12)
+        LakeUI.GlobalOptions.Dx12ParallelAtlasRecordingEnabled = 实例对象.图形DX12Atlas并行命令录制 = 1
     End Sub
 
     Public Shared Sub 初始化界面外观()
@@ -465,7 +473,9 @@ Public Class 设置_v6
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_DW字体相关预算, 实例对象.图形DW字体缓存条目上限, 3)
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_超容器背景映射源位图缓存, 实例对象.图形DX_CPU位图缓存总预算, 3)
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_超容器背景映射脏区策略极限, 实例对象.图形DX背景穿透脏区策略, 4)
-        设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_超容器背景映射条目预算, 实例对象.图形DX_SSAA缓存分桶粒度, 1)
+        设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_SSAA分桶粒度, 实例对象.图形DX_SSAA缓存分桶粒度, 1)
+        设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_渲染任务后台并发, 实例对象.图形DX渲染任务后台并发, 3)
+        设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_DX12Atlas并行命令录制, 实例对象.图形DX12Atlas并行命令录制, 0)
         Form_v6_设置_LakeUI性能选项.MCB_动画帧率.Text = 实例对象.图形动画帧率
 
         设置组合框选中索引(Form_v6_设置_LakeUIHDR.MCB_HDR启用, 实例对象.图形DX_HDR启用, 0)

@@ -37,19 +37,15 @@ Partial Class Form_v6_参数面板_画面帧
         JustEmptyControl8 = New LakeUI.JustEmptyControl()
         MB_传统锐化 = New LakeUI.ModernButton()
         JustEmptyControl9 = New LakeUI.JustEmptyControl()
-        MB_传统降噪 = New LakeUI.ModernButton()
         Panel5 = New LakeUI.ModernPanel()
         MB_着色器超分 = New LakeUI.ModernButton()
         JustEmptyControl5 = New LakeUI.JustEmptyControl()
-        MB_动态模糊 = New LakeUI.ModernButton()
         HCL_画面增强标题 = New LakeUI.HtmlColorLabel()
         ModernPanel2 = New LakeUI.ModernPanel()
         MB_NV_FRUC_插帧 = New LakeUI.ModernButton()
         JustEmptyControl4 = New LakeUI.JustEmptyControl()
         MB_简易插帧 = New LakeUI.ModernButton()
         Panel3 = New LakeUI.ModernPanel()
-        MB_抽帧设置 = New LakeUI.ModernButton()
-        JustEmptyControl3 = New LakeUI.JustEmptyControl()
         MCB_强调帧率模式 = New LakeUI.ModernComboBox()
         JustEmptyControl13 = New LakeUI.JustEmptyControl()
         MCB_直接指定帧率 = New LakeUI.ModernComboBox()
@@ -76,6 +72,10 @@ Partial Class Form_v6_参数面板_画面帧
         HCL_直接指定分辨率说明 = New LakeUI.HtmlColorLabel()
         MCB_直接指定分辨率 = New LakeUI.ModernComboBox()
         HCL_分辨率设置标题 = New LakeUI.HtmlColorLabel()
+        MB_传统降噪 = New LakeUI.ModernButton()
+        MB_动态模糊 = New LakeUI.ModernButton()
+        MB_抽帧设置 = New LakeUI.ModernButton()
+        JustEmptyControl3 = New LakeUI.JustEmptyControl()
         ModernPanel1.SuspendLayout()
         Panel6.SuspendLayout()
         Panel8.SuspendLayout()
@@ -246,10 +246,10 @@ Partial Class Form_v6_参数面板_画面帧
         Panel7.BackColor1 = Color.Transparent
         Panel7.BorderSize = 0
         Panel7.Controls.Add(MB_胶片颗粒)
+        Panel7.Controls.Add(JustEmptyControl9)
+        Panel7.Controls.Add(MB_动态模糊)
         Panel7.Controls.Add(JustEmptyControl8)
         Panel7.Controls.Add(MB_传统锐化)
-        Panel7.Controls.Add(JustEmptyControl9)
-        Panel7.Controls.Add(MB_传统降噪)
         Panel7.Dock = DockStyle.Top
         Panel7.Location = New Point(20, 445)
         Panel7.Name = "Panel7"
@@ -275,7 +275,7 @@ Partial Class Form_v6_参数面板_画面帧
         ' JustEmptyControl8
         ' 
         JustEmptyControl8.Dock = DockStyle.Left
-        JustEmptyControl8.Location = New Point(310, 10)
+        JustEmptyControl8.Location = New Point(150, 10)
         JustEmptyControl8.Name = "JustEmptyControl8"
         JustEmptyControl8.Size = New Size(10, 32)
         JustEmptyControl8.TabIndex = 12
@@ -287,7 +287,7 @@ Partial Class Form_v6_参数面板_画面帧
         MB_传统锐化.BorderSize = 0
         MB_传统锐化.Dock = DockStyle.Left
         MB_传统锐化.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_传统锐化.Location = New Point(160, 10)
+        MB_传统锐化.Location = New Point(0, 10)
         MB_传统锐化.Margin = New Padding(2)
         MB_传统锐化.Name = "MB_传统锐化"
         MB_传统锐化.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -298,25 +298,10 @@ Partial Class Form_v6_参数面板_画面帧
         ' JustEmptyControl9
         ' 
         JustEmptyControl9.Dock = DockStyle.Left
-        JustEmptyControl9.Location = New Point(150, 10)
+        JustEmptyControl9.Location = New Point(310, 10)
         JustEmptyControl9.Name = "JustEmptyControl9"
         JustEmptyControl9.Size = New Size(10, 32)
         JustEmptyControl9.TabIndex = 9
-        ' 
-        ' MB_传统降噪
-        ' 
-        MB_传统降噪.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_传统降噪.BorderRadius = 10
-        MB_传统降噪.BorderSize = 0
-        MB_传统降噪.Dock = DockStyle.Left
-        MB_传统降噪.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_传统降噪.Location = New Point(0, 10)
-        MB_传统降噪.Margin = New Padding(2)
-        MB_传统降噪.Name = "MB_传统降噪"
-        MB_传统降噪.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_传统降噪.Size = New Size(150, 32)
-        MB_传统降噪.TabIndex = 10
-        MB_传统降噪.Text = "传统降噪"
         ' 
         ' Panel5
         ' 
@@ -325,7 +310,7 @@ Partial Class Form_v6_参数面板_画面帧
         Panel5.BorderSize = 0
         Panel5.Controls.Add(MB_着色器超分)
         Panel5.Controls.Add(JustEmptyControl5)
-        Panel5.Controls.Add(MB_动态模糊)
+        Panel5.Controls.Add(MB_传统降噪)
         Panel5.Dock = DockStyle.Top
         Panel5.Location = New Point(20, 403)
         Panel5.Name = "Panel5"
@@ -356,21 +341,6 @@ Partial Class Form_v6_参数面板_画面帧
         JustEmptyControl5.Size = New Size(10, 32)
         JustEmptyControl5.TabIndex = 12
         ' 
-        ' MB_动态模糊
-        ' 
-        MB_动态模糊.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_动态模糊.BorderRadius = 10
-        MB_动态模糊.BorderSize = 0
-        MB_动态模糊.Dock = DockStyle.Left
-        MB_动态模糊.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_动态模糊.Location = New Point(0, 10)
-        MB_动态模糊.Margin = New Padding(2)
-        MB_动态模糊.Name = "MB_动态模糊"
-        MB_动态模糊.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_动态模糊.Size = New Size(150, 32)
-        MB_动态模糊.TabIndex = 11
-        MB_动态模糊.Text = "动态模糊"
-        ' 
         ' HCL_画面增强标题
         ' 
         HCL_画面增强标题.AutoSize = True
@@ -390,6 +360,8 @@ Partial Class Form_v6_参数面板_画面帧
         ModernPanel2.BackColor = Color.Transparent
         ModernPanel2.BackColor1 = Color.Transparent
         ModernPanel2.BorderSize = 0
+        ModernPanel2.Controls.Add(MB_抽帧设置)
+        ModernPanel2.Controls.Add(JustEmptyControl3)
         ModernPanel2.Controls.Add(MB_NV_FRUC_插帧)
         ModernPanel2.Controls.Add(JustEmptyControl4)
         ModernPanel2.Controls.Add(MB_简易插帧)
@@ -443,8 +415,6 @@ Partial Class Form_v6_参数面板_画面帧
         Panel3.BackColor = Color.Transparent
         Panel3.BackColor1 = Color.Transparent
         Panel3.BorderSize = 0
-        Panel3.Controls.Add(MB_抽帧设置)
-        Panel3.Controls.Add(JustEmptyControl3)
         Panel3.Controls.Add(MCB_强调帧率模式)
         Panel3.Controls.Add(JustEmptyControl13)
         Panel3.Controls.Add(MCB_直接指定帧率)
@@ -454,29 +424,6 @@ Partial Class Form_v6_参数面板_画面帧
         Panel3.Padding = New Padding(0, 10, 0, 0)
         Panel3.Size = New Size(729, 42)
         Panel3.TabIndex = 10
-        ' 
-        ' MB_抽帧设置
-        ' 
-        MB_抽帧设置.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_抽帧设置.BorderRadius = 10
-        MB_抽帧设置.BorderSize = 0
-        MB_抽帧设置.Dock = DockStyle.Left
-        MB_抽帧设置.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_抽帧设置.Location = New Point(320, 10)
-        MB_抽帧设置.Margin = New Padding(2)
-        MB_抽帧设置.Name = "MB_抽帧设置"
-        MB_抽帧设置.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_抽帧设置.Size = New Size(150, 32)
-        MB_抽帧设置.TabIndex = 10
-        MB_抽帧设置.Text = "抽帧设置"
-        ' 
-        ' JustEmptyControl3
-        ' 
-        JustEmptyControl3.Dock = DockStyle.Left
-        JustEmptyControl3.Location = New Point(310, 10)
-        JustEmptyControl3.Name = "JustEmptyControl3"
-        JustEmptyControl3.Size = New Size(10, 32)
-        JustEmptyControl3.TabIndex = 13
         ' 
         ' MCB_强调帧率模式
         ' 
@@ -500,13 +447,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_强调帧率模式.Margin = New Padding(2, 2, 2, 2)
         MCB_强调帧率模式.Name = "MCB_强调帧率模式"
         MCB_强调帧率模式.Padding = New Padding(10, 0, 10, 0)
+        MCB_强调帧率模式.PrefixForeColor = Color.Orange
+        MCB_强调帧率模式.PrefixGap = 10
+        MCB_强调帧率模式.PrefixText = "强调帧率模式"
         MCB_强调帧率模式.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_强调帧率模式.Size = New Size(150, 32)
+        MCB_强调帧率模式.Size = New Size(310, 32)
         MCB_强调帧率模式.TabIndex = 11
         MCB_强调帧率模式.ToolTipGap = -1
         MCB_强调帧率模式.ToolTipMaxWidth = 350
         MCB_强调帧率模式.ToolTipPadding = New Padding(15)
-        MCB_强调帧率模式.WaterText = "强调帧率模式"
         MCB_强调帧率模式.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl13
@@ -548,13 +497,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_直接指定帧率.Margin = New Padding(2, 2, 2, 2)
         MCB_直接指定帧率.Name = "MCB_直接指定帧率"
         MCB_直接指定帧率.Padding = New Padding(10, 0, 10, 0)
+        MCB_直接指定帧率.PrefixForeColor = Color.Orange
+        MCB_直接指定帧率.PrefixGap = 10
+        MCB_直接指定帧率.PrefixText = "指定帧率"
         MCB_直接指定帧率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_直接指定帧率.Size = New Size(150, 32)
         MCB_直接指定帧率.TabIndex = 0
         MCB_直接指定帧率.ToolTipGap = -1
         MCB_直接指定帧率.ToolTipMaxWidth = 350
         MCB_直接指定帧率.ToolTipPadding = New Padding(15)
-        MCB_直接指定帧率.WaterText = "直接指定"
         MCB_直接指定帧率.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HCL_帧率设置标题
@@ -712,13 +663,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_指定缩放算法.Margin = New Padding(2, 2, 2, 2)
         MCB_指定缩放算法.Name = "MCB_指定缩放算法"
         MCB_指定缩放算法.Padding = New Padding(10, 0, 10, 0)
+        MCB_指定缩放算法.PrefixForeColor = Color.Orange
+        MCB_指定缩放算法.PrefixGap = 10
+        MCB_指定缩放算法.PrefixText = "算法"
         MCB_指定缩放算法.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_指定缩放算法.Size = New Size(150, 32)
         MCB_指定缩放算法.TabIndex = 16
         MCB_指定缩放算法.ToolTipGap = -1
         MCB_指定缩放算法.ToolTipMaxWidth = 350
         MCB_指定缩放算法.ToolTipPadding = New Padding(15)
-        MCB_指定缩放算法.WaterText = "指定缩放算法"
         MCB_指定缩放算法.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl6
@@ -753,13 +706,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_高度缩放.Margin = New Padding(2, 2, 2, 2)
         MCB_高度缩放.Name = "MCB_高度缩放"
         MCB_高度缩放.Padding = New Padding(10, 0, 10, 0)
+        MCB_高度缩放.PrefixForeColor = Color.Orange
+        MCB_高度缩放.PrefixGap = 10
+        MCB_高度缩放.PrefixText = "高度"
         MCB_高度缩放.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_高度缩放.Size = New Size(150, 32)
         MCB_高度缩放.TabIndex = 9
         MCB_高度缩放.ToolTipGap = -1
         MCB_高度缩放.ToolTipMaxWidth = 350
         MCB_高度缩放.ToolTipPadding = New Padding(15)
-        MCB_高度缩放.WaterText = "高度缩放"
         MCB_高度缩放.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' JustEmptyControl2
@@ -794,13 +749,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_宽度缩放.Margin = New Padding(2, 2, 2, 2)
         MCB_宽度缩放.Name = "MCB_宽度缩放"
         MCB_宽度缩放.Padding = New Padding(10, 0, 10, 0)
+        MCB_宽度缩放.PrefixForeColor = Color.Orange
+        MCB_宽度缩放.PrefixGap = 10
+        MCB_宽度缩放.PrefixText = "宽度"
         MCB_宽度缩放.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_宽度缩放.Size = New Size(150, 32)
         MCB_宽度缩放.TabIndex = 0
         MCB_宽度缩放.ToolTipGap = -1
         MCB_宽度缩放.ToolTipMaxWidth = 350
         MCB_宽度缩放.ToolTipPadding = New Padding(15)
-        MCB_宽度缩放.WaterText = "宽度缩放"
         MCB_宽度缩放.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' Panel9
@@ -854,13 +811,15 @@ Partial Class Form_v6_参数面板_画面帧
         MCB_指定缩放滤镜.Margin = New Padding(2, 2, 2, 2)
         MCB_指定缩放滤镜.Name = "MCB_指定缩放滤镜"
         MCB_指定缩放滤镜.Padding = New Padding(10, 0, 10, 0)
+        MCB_指定缩放滤镜.PrefixForeColor = Color.Orange
+        MCB_指定缩放滤镜.PrefixGap = 10
+        MCB_指定缩放滤镜.PrefixText = "缩放滤镜"
         MCB_指定缩放滤镜.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_指定缩放滤镜.Size = New Size(310, 32)
         MCB_指定缩放滤镜.TabIndex = 12
         MCB_指定缩放滤镜.ToolTipGap = -1
         MCB_指定缩放滤镜.ToolTipMaxWidth = 350
         MCB_指定缩放滤镜.ToolTipPadding = New Padding(15)
-        MCB_指定缩放滤镜.WaterText = "指定缩放滤镜"
         MCB_指定缩放滤镜.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' Panel10
@@ -963,6 +922,59 @@ Partial Class Form_v6_参数面板_画面帧
         HCL_分辨率设置标题.TabIndex = 4
         HCL_分辨率设置标题.Text = "<span style=""font-size:13; color:Silver"">分辨率</span>   推荐使用在滤镜中处理的单独缩放"
         ' 
+        ' MB_传统降噪
+        ' 
+        MB_传统降噪.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_传统降噪.BorderRadius = 10
+        MB_传统降噪.BorderSize = 0
+        MB_传统降噪.Dock = DockStyle.Left
+        MB_传统降噪.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_传统降噪.Location = New Point(0, 10)
+        MB_传统降噪.Margin = New Padding(2)
+        MB_传统降噪.Name = "MB_传统降噪"
+        MB_传统降噪.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_传统降噪.Size = New Size(150, 32)
+        MB_传统降噪.TabIndex = 14
+        MB_传统降噪.Text = "传统降噪"
+        ' 
+        ' MB_动态模糊
+        ' 
+        MB_动态模糊.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_动态模糊.BorderRadius = 10
+        MB_动态模糊.BorderSize = 0
+        MB_动态模糊.Dock = DockStyle.Left
+        MB_动态模糊.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_动态模糊.Location = New Point(160, 10)
+        MB_动态模糊.Margin = New Padding(2)
+        MB_动态模糊.Name = "MB_动态模糊"
+        MB_动态模糊.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_动态模糊.Size = New Size(150, 32)
+        MB_动态模糊.TabIndex = 14
+        MB_动态模糊.Text = "动态模糊"
+        ' 
+        ' MB_抽帧设置
+        ' 
+        MB_抽帧设置.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_抽帧设置.BorderRadius = 10
+        MB_抽帧设置.BorderSize = 0
+        MB_抽帧设置.Dock = DockStyle.Left
+        MB_抽帧设置.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_抽帧设置.Location = New Point(320, 10)
+        MB_抽帧设置.Margin = New Padding(2)
+        MB_抽帧设置.Name = "MB_抽帧设置"
+        MB_抽帧设置.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_抽帧设置.Size = New Size(150, 32)
+        MB_抽帧设置.TabIndex = 14
+        MB_抽帧设置.Text = "抽帧设置"
+        ' 
+        ' JustEmptyControl3
+        ' 
+        JustEmptyControl3.Dock = DockStyle.Left
+        JustEmptyControl3.Location = New Point(310, 10)
+        JustEmptyControl3.Name = "JustEmptyControl3"
+        JustEmptyControl3.Size = New Size(10, 32)
+        JustEmptyControl3.TabIndex = 15
+        ' 
         ' Form_v6_参数面板_画面帧
         ' 
         AutoScaleDimensions = New SizeF(96F, 96F)
@@ -1006,12 +1018,10 @@ Partial Class Form_v6_参数面板_画面帧
     Friend WithEvents HCL_帧率设置标题 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel3 As LakeUI.ModernPanel
     Friend WithEvents MCB_直接指定帧率 As LakeUI.ModernComboBox
-    Friend WithEvents MB_抽帧设置 As LakeUI.ModernButton
     Friend WithEvents HCL_画面增强标题 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel5 As LakeUI.ModernPanel
     Friend WithEvents MB_着色器超分 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl5 As LakeUI.JustEmptyControl
-    Friend WithEvents MB_动态模糊 As LakeUI.ModernButton
     Friend WithEvents MB_简易插帧 As LakeUI.ModernButton
     Friend WithEvents HCL_画面内容标题 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel6 As LakeUI.ModernPanel
@@ -1021,7 +1031,6 @@ Partial Class Form_v6_参数面板_画面帧
     Friend WithEvents JustEmptyControl8 As LakeUI.JustEmptyControl
     Friend WithEvents MB_传统锐化 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl9 As LakeUI.JustEmptyControl
-    Friend WithEvents MB_传统降噪 As LakeUI.ModernButton
     Friend WithEvents Panel8 As LakeUI.ModernPanel
     Friend WithEvents MB_平滑断层 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl10 As LakeUI.JustEmptyControl
@@ -1044,5 +1053,8 @@ Partial Class Form_v6_参数面板_画面帧
     Friend WithEvents ModernPanel2 As LakeUI.ModernPanel
     Friend WithEvents MB_NV_FRUC_插帧 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl4 As LakeUI.JustEmptyControl
+    Friend WithEvents MB_动态模糊 As LakeUI.ModernButton
+    Friend WithEvents MB_传统降噪 As LakeUI.ModernButton
+    Friend WithEvents MB_抽帧设置 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl3 As LakeUI.JustEmptyControl
 End Class

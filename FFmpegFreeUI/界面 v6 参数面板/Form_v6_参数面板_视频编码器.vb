@@ -3,9 +3,15 @@ Public Class Form_v6_参数面板_视频编码器
     Public 所属参数面板对象 As Form_v6_参数面板
     Private MCB_像素格式 As LakeUI.ModernComboBox
     Private 正在切换编码器分类 As Boolean
+    Private ReadOnly 基准测试 As 视频编码器基准测试_v6
 
-    Private Sub Form_v6_参数面板_视频编码器_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        MCB_像素格式 = 获取像素格式组合框()
+    Public Sub New()
+        InitializeComponent()
+        基准测试 = New 视频编码器基准测试_v6(Me)
+    End Sub
+
+    Friend Sub 停止基准测试()
+        基准测试?.停止()
     End Sub
 
     Private Function 获取像素格式组合框() As LakeUI.ModernComboBox
@@ -35,7 +41,7 @@ Public Class Form_v6_参数面板_视频编码器
 
     Private Sub MCB_视频编码器分类_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_视频编码器分类.SelectedIndexChanged
         Dim 编码器列表 = 视频编码器数据库_v6.获取编码器列表(MCB_视频编码器分类.Text)
-        Dim 保留图片质量面板 = 是否有可用图片质量设定(编码器列表.FirstOrDefault())
+        Dim 保留图片质量面板 = 是否有图片质量参数(编码器列表.FirstOrDefault())
 
         正在切换编码器分类 = True
         Try
@@ -93,14 +99,14 @@ Public Class Form_v6_参数面板_视频编码器
         Dim 像素格式下拉框 = 获取像素格式组合框()
         If 像素格式下拉框 IsNot Nothing Then 清空组合框(像素格式下拉框)
 
-        MCB_编码预设.WaterText = "-preset"
-        MCB_配置文件.WaterText = "-profile:v"
-        MCB_场景优化.WaterText = "-tune"
-        If 像素格式下拉框 IsNot Nothing Then 像素格式下拉框.WaterText = "-pix_fmt"
+        MCB_编码预设.PrefixText = "-preset"
+        MCB_配置文件.PrefixText = "-profile"
+        MCB_场景优化.PrefixText = "-tune"
+        If 像素格式下拉框 IsNot Nothing Then 像素格式下拉框.PrefixText = "-pix_fmt"
 
         MTB_图片编码器质量值.Text = ""
         MTB_图片编码器质量值.WaterText = ""
-        HCL_图片编码器质量值.Text = "图片编码器质量值 / 其他定制参数"
+        MTB_图片编码器主要质量参数简短说明.Text = ""
         If Not 保留图片质量面板 Then Panel7.Visible = False
     End Sub
 
@@ -113,7 +119,7 @@ Public Class Form_v6_参数面板_视频编码器
     Private Sub 填充参数列表(MCB As LakeUI.ModernComboBox, 参数数据 As 视频编码器数据库_v6.编码器参数列表数据)
         If 参数数据 Is Nothing Then Exit Sub
 
-        MCB.WaterText = If(参数数据.参数名 <> "", 参数数据.参数名, MCB.WaterText)
+        MCB.PrefixText = If(参数数据.参数名 <> "", 参数数据.参数名, MCB.PrefixText)
         If 参数数据.值列表.Count > 0 Then
             MCB.Items.Add("")
             MCB.Items.AddRange(参数数据.值列表.ToArray())
@@ -127,20 +133,24 @@ Public Class Form_v6_参数面板_视频编码器
     End Sub
 
     Private Sub 更新图片质量输入(编码器 As 视频编码器数据库_v6.视频编码器数据)
-        Dim 有可用质量设定 = 是否有可用图片质量设定(编码器)
-        Panel7.Visible = 有可用质量设定
-        If Not 有可用质量设定 Then Exit Sub
+        Dim 有质量参数 = 是否有图片质量参数(编码器)
+        Panel7.Visible = 有质量参数
+        MTB_图片编码器质量值.Visible = 有质量参数
+        If Not 有质量参数 Then
+            MTB_图片编码器主要质量参数简短说明.Text = ""
+            MTB_图片编码器质量值.WaterText = ""
+            Exit Sub
+        End If
 
         MTB_图片编码器质量值.WaterText = If(编码器.图片质量.默认值 <> "", 编码器.图片质量.默认值, 编码器.图片质量.参数名)
-        HCL_图片编码器质量值.Text = $"{编码器.图片质量.参数名}：{编码器.图片质量.值范围说明}"
-        If 编码器.必要参数列表.Count > 0 Then HCL_图片编码器质量值.Text &= "；必要参数见下拉提示"
+        MTB_图片编码器主要质量参数简短说明.Text = $"{编码器.图片质量.参数名}：{编码器.图片质量.值范围说明}"
     End Sub
 
-    Private Function 是否有可用图片质量设定(编码器 As 视频编码器数据库_v6.视频编码器数据) As Boolean
+    Private Function 是否有图片质量参数(编码器 As 视频编码器数据库_v6.视频编码器数据) As Boolean
         Return 编码器 IsNot Nothing AndAlso
                编码器.类型 = 预设数据_v6.视频编码器类型.图片 AndAlso
                编码器.图片质量 IsNot Nothing AndAlso
-               编码器.图片质量.参数名 <> ""
+               Not String.IsNullOrWhiteSpace(编码器.图片质量.参数名)
     End Function
 
     Private Function 合成编码器提示文本(编码器 As 视频编码器数据库_v6.视频编码器数据) As String

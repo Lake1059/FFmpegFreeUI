@@ -99,7 +99,7 @@ Public Class Form_v6_参数面板_质量
                 Case 2
                     MCB_质量参数名称.Text = "-cq"
                 Case 3
-                    MCB_质量参数名称.Text = If(当前视频编码器是AMF(), "", "-qp")
+                    MCB_质量参数名称.Text = If(当前视频编码器是AMF, "", "-qp")
                 Case 4, 5
                     MCB_质量参数名称.Text = ""
                     MTB_质量值.Text = ""
@@ -108,7 +108,7 @@ Public Class Form_v6_参数面板_质量
             正在同步质量控制方式 = False
         End Try
 
-        通知参数面板刷新()
+        通知参数面板刷新
     End Sub
 
     Public Sub 同步当前编码器质量参数名()

@@ -74,6 +74,7 @@ Partial Public Class 预设管理_v6
             SetTrackValue(.ETB_饱和度, a.视频参数_色彩管理_饱和度, 1)
             .MCK_启用伽马调整.Checked = a.视频参数_色彩管理_启用调整伽马
             SetTrackValue(.ETB_伽马, a.视频参数_色彩管理_伽马, 1)
+            .更新色彩空间参数可用状态()
         End With
     End Sub
 

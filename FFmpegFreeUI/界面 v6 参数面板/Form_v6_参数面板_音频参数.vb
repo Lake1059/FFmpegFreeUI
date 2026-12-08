@@ -1,5 +1,6 @@
 Public Class Form_v6_参数面板_音频参数
     Private 正在初始化音频参数 As Boolean
+    Private 正在同步音频质量与比特率 As Boolean
 
     Private Sub Form_v6_参数面板_音频参数_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         正在初始化音频参数 = True
@@ -23,6 +24,40 @@ Public Class Form_v6_参数面板_音频参数
         Next
 
         设置组合框文本并尝试选中(MCB_音频编码器, 当前文本)
+    End Sub
+
+    Private Sub MCB_比特率_TextChanged(sender As Object, e As EventArgs) Handles MCB_比特率.TextChanged
+        If 正在初始化音频参数 OrElse 正在同步音频质量与比特率 OrElse String.IsNullOrWhiteSpace(MCB_比特率.Text) Then Return
+        正在同步音频质量与比特率 = True
+        Try
+            清空两组音频质量参数()
+        Finally
+            正在同步音频质量与比特率 = False
+        End Try
+    End Sub
+
+    Private Sub 音频质量参数_TextChanged(sender As Object, e As EventArgs) Handles MCB_质量参数名.TextChanged, MTB_质量值.TextChanged, MCB_质量参数名2.TextChanged, MTB_质量值2.TextChanged
+        If 正在初始化音频参数 OrElse 正在同步音频质量与比特率 OrElse Not 已设置音频质量参数() Then Return
+        正在同步音频质量与比特率 = True
+        Try
+            MCB_比特率.Text = ""
+        Finally
+            正在同步音频质量与比特率 = False
+        End Try
+    End Sub
+
+    Private Function 已设置音频质量参数() As Boolean
+        Return Not String.IsNullOrWhiteSpace(MCB_质量参数名.Text) OrElse
+               Not String.IsNullOrWhiteSpace(MTB_质量值.Text) OrElse
+               Not String.IsNullOrWhiteSpace(MCB_质量参数名2.Text) OrElse
+               Not String.IsNullOrWhiteSpace(MTB_质量值2.Text)
+    End Function
+
+    Private Sub 清空两组音频质量参数()
+        MCB_质量参数名.Text = ""
+        MTB_质量值.Text = ""
+        MCB_质量参数名2.Text = ""
+        MTB_质量值2.Text = ""
     End Sub
 
     Private Sub MCB_音频编码器_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_音频编码器.SelectedIndexChanged

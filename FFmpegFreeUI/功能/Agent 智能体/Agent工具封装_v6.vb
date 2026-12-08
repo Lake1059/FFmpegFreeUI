@@ -461,7 +461,7 @@ Public NotInheritable Class Agent工具封装_v6
         Return result
     End Function
 
-    Private Shared Function 获取处理器名称() As String
+    Friend Shared Function 获取处理器名称() As String
         Try
             Using searcher As New ManagementObjectSearcher("SELECT Name FROM Win32_Processor")
                 For Each item As ManagementObject In searcher.Get()
@@ -475,6 +475,14 @@ Public NotInheritable Class Agent工具封装_v6
     End Function
 
     Private Shared Function 获取内存信息() As Dictionary(Of String, Object)
+        Dim total = 获取总物理内存字节数()
+        Return New Dictionary(Of String, Object) From {
+            {"total_bytes", total},
+            {"total_gb", Math.Round(total / 1024.0 / 1024.0 / 1024.0, 1)}
+        }
+    End Function
+
+    Friend Shared Function 获取总物理内存字节数() As ULong
         Dim total As ULong = 0
         Try
             Using searcher As New ManagementObjectSearcher("SELECT Capacity FROM Win32_PhysicalMemory")
@@ -485,11 +493,7 @@ Public NotInheritable Class Agent工具封装_v6
             End Using
         Catch
         End Try
-        If total = 0 Then total = CULng(My.Computer.Info.TotalPhysicalMemory)
-        Return New Dictionary(Of String, Object) From {
-            {"total_bytes", total},
-            {"total_gb", Math.Round(total / 1024.0 / 1024.0 / 1024.0, 1)}
-        }
+        Return If(total = 0, CULng(My.Computer.Info.TotalPhysicalMemory), total)
     End Function
 
     Private Shared Function 获取显卡名称列表() As List(Of String)

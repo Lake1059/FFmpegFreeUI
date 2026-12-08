@@ -2,6 +2,40 @@ Public Class Form_v6_参数面板_色彩管理
 
     Private Sub Form_v6_参数面板_色彩管理_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         初始化下拉框浮动提示()
+        更新色彩空间参数可用状态()
+    End Sub
+
+    Private Sub MCB_色彩管理_选择滤镜_TextChanged(sender As Object, e As EventArgs) Handles MCB_色彩管理_选择滤镜.TextChanged
+        更新色彩空间参数可用状态()
+    End Sub
+
+    Friend Sub 更新色彩空间参数可用状态()
+        Dim 已选择滤镜 = Not String.IsNullOrWhiteSpace(MCB_色彩管理_选择滤镜.Text)
+        Dim 是ZScale = String.Equals(MCB_色彩管理_选择滤镜.Text.Trim(), "zscale", StringComparison.OrdinalIgnoreCase)
+        Dim 参数下拉框 As LakeUI.ModernComboBox() = {
+            MCB_色彩管理_矩阵系数,
+            MCB_色彩管理_色域,
+            MCB_色彩管理_传输特性,
+            MCB_色彩管理_色彩范围,
+            MCB_色彩管理_色调映射算法,
+            MCB_色彩管理_色彩空间操作方式
+        }
+
+        If Not 已选择滤镜 Then
+            For Each 组合框 In 参数下拉框
+                组合框.Text = ""
+                组合框.Enabled = False
+            Next
+            Return
+        End If
+
+        For Each 组合框 In 参数下拉框
+            组合框.Enabled = True
+        Next
+        If 是ZScale Then
+            MCB_色彩管理_色调映射算法.Text = ""
+            MCB_色彩管理_色调映射算法.Enabled = False
+        End If
     End Sub
 
     Private Sub 初始化下拉框浮动提示()

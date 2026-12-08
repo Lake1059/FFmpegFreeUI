@@ -182,7 +182,7 @@ Public Class Form_v6_性能监控
         Return result
     End Function
 
-    Private Shared Function 格式化字节(bytes As ULong) As String
+    Friend Shared Function 格式化字节(bytes As ULong) As String
         If bytes >= 1073741824UL Then Return $"{bytes / 1073741824.0:F1} GB"
         If bytes >= 1048576UL Then Return $"{bytes / 1048576.0:F0} MB"
         If bytes >= 1024UL Then Return $"{bytes / 1024.0:F0} KB"
