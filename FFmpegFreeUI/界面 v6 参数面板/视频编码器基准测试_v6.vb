@@ -74,7 +74,7 @@ Friend NotInheritable Class 视频编码器基准测试_v6
                 If 下拉框.IsDisposed Then Return
 
                 评价.Text = $"{获取结果评价(结果.平均帧数)}"
-                详情.Text = $"总编码帧数 {结果.总帧数} | 最低帧数 {结果.最低帧数:F1} | 最高帧数 {结果.最高帧数:F1} | 平均帧数 {结果.平均帧数:F1}"
+                详情.Text = $"总编码帧数 {结果.总帧数} | 最低帧数 {结果.最低帧数:F1} | 最高帧数 {结果.最高帧数:F1} | 平均帧数 {结果.平均帧数:F1}<br>{格式化资源占用(结果.资源)}"
                 详情.Visible = True
             Catch ex As Exception
                 测试错误 = ex.Message
@@ -111,7 +111,10 @@ Friend NotInheritable Class 视频编码器基准测试_v6
         Using 进程 As New Process With {.StartInfo = 启动信息},
               结束信号 = CancellationTokenSource.CreateLinkedTokenSource(停止信号)
             进程.Start()
+            Dim 资源采样 = New 基准测试资源采样_v6
+            Dim 资源采样任务 As Task(Of 基准测试资源采样_v6) = Nothing
             Try
+                资源采样任务 = 资源采样.采样Async(进程, 结束信号.Token)
                 Using 结束时强制停止 = 结束信号.Token.Register(Sub() 强制停止进程(进程))
                     Dim 错误输出 = 进程.StandardError.ReadToEndAsync()
                     Dim 计时 As New Stopwatch
@@ -134,17 +137,21 @@ Friend NotInheritable Class 视频编码器基准测试_v6
                     End While
                     计时.Stop()
                     Dim 测试时长 = Math.Min(测试秒数, 计时.Elapsed.TotalSeconds)
+                    Dim 用户已取消 = 停止信号.IsCancellationRequested
+                    结束信号.Cancel()
                     If 结束信号.IsCancellationRequested OrElse 测试时长 >= 测试秒数 Then 强制停止进程(进程)
                     Await 进程.WaitForExitAsync().ConfigureAwait(False)
+                    Dim 资源结果 = Await 资源采样任务.ConfigureAwait(False)
                     Dim 错误日志 = Await 错误输出.ConfigureAwait(False)
-                    If Not 结束信号.IsCancellationRequested AndAlso 测试时长 < 测试秒数 AndAlso
+                    If Not 用户已取消 AndAlso 测试时长 < 测试秒数 AndAlso
                        (进程.ExitCode <> 0 OrElse 样本.Count = 0) Then
                         Throw New InvalidOperationException(If(String.IsNullOrWhiteSpace(错误日志),
                             $"FFmpeg 未返回可用的编码进度（退出代码 {进程.ExitCode}）。", 错误日志.Trim()))
                     End If
-                    Return 汇总帧数(样本, 测试时长)
+                    Return 汇总帧数(样本, 测试时长, 资源结果)
                 End Using
             Finally
+                结束信号.Cancel()
                 强制停止进程(进程)
             End Try
         End Using
@@ -159,8 +166,8 @@ Friend NotInheritable Class 视频编码器基准测试_v6
         End Try
     End Sub
 
-    Private Shared Function 汇总帧数(样本 As List(Of (秒数 As Double, 累计帧数 As Long)), 时长 As Double) As 测试结果
-        If 样本.Count = 0 OrElse 时长 <= 0 Then Return New 测试结果()
+    Private Shared Function 汇总帧数(样本 As List(Of (秒数 As Double, 累计帧数 As Long)), 时长 As Double, 资源 As 基准测试资源采样_v6) As 测试结果
+        If 样本.Count = 0 OrElse 时长 <= 0 Then Return New 测试结果 With {.资源 = 资源}
         Dim 总帧数 = 样本.Last().累计帧数
         Dim 每秒帧数 As New List(Of Double)
         Dim 上秒帧数 As Long = 0
@@ -177,20 +184,39 @@ Friend NotInheritable Class 视频编码器基准测试_v6
         Dim 平均帧数 = 总帧数 / 时长
         If 每秒帧数.Count = 0 Then 每秒帧数.Add(平均帧数)
         Return New 测试结果 With {
-            .总帧数 = 总帧数, .最低帧数 = 每秒帧数.Min(), .最高帧数 = 每秒帧数.Max(), .平均帧数 = 平均帧数, .时长秒数 = 时长
+            .总帧数 = 总帧数, .最低帧数 = 每秒帧数.Min(), .最高帧数 = 每秒帧数.Max(), .平均帧数 = 平均帧数, .时长秒数 = 时长, .资源 = 资源
         }
     End Function
 
+    Private Shared Function 格式化资源占用(资源 As 基准测试资源采样_v6) As String
+        Return String.Join("<br>",
+            格式化资源行("CPU", 资源.CPU, "{0:F1}%"),
+            格式化资源行("RAM", 资源.RAM),
+            格式化资源行("GPU", 资源.GPU, "{0:F1}%"))
+    End Function
+
+    Private Shared Function 格式化资源行(名称 As String, 统计 As 基准测试资源采样_v6.占用统计, 格式 As String) As String
+        Dim 综合 = 统计.综合占用
+        If Not 综合.HasValue Then Return $"{名称} 综合占用 N/A | 最低值 N/A | 最高值 N/A"
+        Dim 格式化 = Function(值 As Double) String.Format(Globalization.CultureInfo.InvariantCulture, 格式, 值)
+        Return $"{名称} 综合占用 {格式化(综合.Value)} | 最低值 {格式化(统计.最低值)} | 最高值 {格式化(统计.最高值)}"
+    End Function
+
+    Private Shared Function 格式化资源行(名称 As String, 统计 As 基准测试资源采样_v6.占用统计) As String
+        Dim 综合 = 统计.综合占用
+        If Not 综合.HasValue Then Return $"{名称} 综合占用 N/A | 最低值 N/A | 最高值 N/A"
+        Return $"{名称} 综合占用 {Form_v6_性能监控.格式化字节(CULng(综合.Value))} | 最低值 {Form_v6_性能监控.格式化字节(CULng(统计.最低值))} | 最高值 {Form_v6_性能监控.格式化字节(CULng(统计.最高值))}"
+    End Function
     Private Shared Function 获取结果评价(每秒编码帧数 As Double) As String
         Select Case 每秒编码帧数
-            Case < 1
+            Case <= 3
                 Return $"<span style=""color:IndianRed"">等到天荒地老，没有使用价值</span>"
             Case <= 10
                 Return $"<span style=""color:IndianRed"">很慢，考虑睡觉加速时间流逝</span>"
             Case <= 20
                 Return $"<span style=""color:Orange"">较慢，建议合理安排时间</span>"
             Case <= 40
-                Return $"<span style=""color:Sliver"">中等，适合日常规模的任务</span>"
+                Return $"<span style=""color:White"">中等，适合日常规模的任务</span>"
             Case <= 60
                 Return $"<span style=""color:CornflowerBlue"">较快，适合日常小规模的任务</span>"
             Case > 60
@@ -241,5 +267,6 @@ Friend NotInheritable Class 视频编码器基准测试_v6
         Public 最高帧数 As Double
         Public 平均帧数 As Double
         Public 时长秒数 As Double
+        Public 资源 As 基准测试资源采样_v6
     End Structure
 End Class
