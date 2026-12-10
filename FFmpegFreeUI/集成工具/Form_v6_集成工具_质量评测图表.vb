@@ -65,7 +65,7 @@ Public Class Form_v6_集成工具_质量评测图表
             Try
                 ModernPanel1.BackColor = Color.Transparent
                 ModernPanel1.BackColor1 = Color.Transparent
-                FormMain_v6.ThisIsYourWindow1.Attach(Me)
+                弹出窗口布局_v6.附加窗口样式(FormMain_v6.ThisIsYourWindow1, Me, ModernPanel1)
             Catch
             End Try
         End If

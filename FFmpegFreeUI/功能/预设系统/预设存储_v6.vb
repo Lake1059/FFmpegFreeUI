@@ -81,7 +81,8 @@ Partial Public Class 预设管理_v6
         Return Directory.Exists(输出位置文本)
     End Function
 
-    Public Shared Sub 写入预设文件(文件路径 As String, 数据 As 预设数据_v6, Optional 保存输出位置 As Boolean? = Nothing)
+    Public Shared Sub 写入预设文件(文件路径 As String, 数据 As 预设数据_v6, Optional 保存输出位置 As Boolean? = Nothing,
+                              Optional 允许覆盖 As Boolean = True)
         ArgumentNullException.ThrowIfNull(数据)
         Dim snapshot = 克隆预设数据(数据)
         Dim 应保存输出位置 = If(保存输出位置.HasValue, 保存输出位置.Value, 预设包含输出位置(数据))
@@ -90,7 +91,7 @@ Partial Public Class 预设管理_v6
             snapshot.输出位置 = ""
             snapshot.输出位置_保留子文件夹结构起始点 = ""
         End If
-        原子文件写入_v6.写入文本(文件路径, JsonSerializer.Serialize(snapshot, JsonSO))
+        原子文件写入_v6.写入文本(文件路径, JsonSerializer.Serialize(snapshot, JsonSO), 允许覆盖:=允许覆盖)
     End Sub
 
     Public Shared Sub 初始化空集合(a As 预设数据_v6)

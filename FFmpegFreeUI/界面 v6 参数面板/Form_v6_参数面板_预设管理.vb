@@ -1,4 +1,4 @@
-Imports System.IO
+﻿Imports System.IO
 Imports System.Text.Json
 Imports LakeUI
 
@@ -363,10 +363,11 @@ Public Class Form_v6_参数面板_预设管理
 
     Private Sub 更新操作可用状态()
         Dim isBuiltIn = 当前是内置来源()
-        MB_保存预设.Enabled = Not isBuiltIn
+        MB_保存新预设.Enabled = Not isBuiltIn
+        MB_覆盖保存当前.Enabled = Not isBuiltIn AndAlso 当前选中文件路径() <> ""
         MB_导出预设.Enabled = Not isBuiltIn
         MB_导入预设.Enabled = Not isBuiltIn
-        MB_变更预设名称.Enabled = Not isBuiltIn
+        MB_变更名称.Enabled = Not isBuiltIn
         MB_变更预设备注.Enabled = Not isBuiltIn
         MTB_预设名称.ReadOnly = isBuiltIn
         MTB_预设备注.ReadOnly = isBuiltIn
@@ -421,8 +422,8 @@ Public Class Form_v6_参数面板_预设管理
         Return Path.Combine(用户预设目录(), 预设管理_v6.安全文件名(name) & ".json")
     End Function
 
-    Private Function 新建用户预设文件路径() As String
-        Dim baseName = 预设管理_v6.新建预设名称()
+    Private Function 新建用户预设文件路径(Optional 预设名 As String = Nothing) As String
+        Dim baseName = If(String.IsNullOrWhiteSpace(预设名), 预设管理_v6.新建预设名称(), 预设名.Trim())
         Dim file = 用户预设文件路径(baseName)
         Dim index = 2
         While System.IO.File.Exists(file)
@@ -443,41 +444,61 @@ Public Class Form_v6_参数面板_预设管理
         If idx >= 0 Then MLB_预设列表.SelectedIndex = idx
     End Sub
 
-    Private Sub 保存到用户预设()
+    Private Sub 保存为新用户预设()
         If 所属参数面板对象 Is Nothing Then Exit Sub
         If 当前是内置来源() Then
             ExFloatingTip("内置预设只能读取", 1800)
             Exit Sub
         End If
-        Try
-            Dim selectedItem = 当前选中列表项()
-            Dim file As String
-            Dim isNewUserPreset As Boolean = False
 
-            If selectedItem Is Nothing Then
-                file = 新建用户预设文件路径()
-                isNewUserPreset = True
-            Else
-                Dim presetName = selectedItem.名称
-                file = 用户预设文件路径(presetName)
-                Dim 已存在 = System.IO.File.Exists(file)
-                isNewUserPreset = Not 已存在
-                Dim prompt = If(已存在,
-                                $"确认覆盖用户预设：{presetName}？",
-                                $"确认按当前选中项名称保存为用户预设：{presetName}？")
-                Dim buttons = If(已存在, {"覆盖", "取消"}, {"保存", "取消"})
-                Dim result = ExFloatingBox(MB_保存预设, prompt, buttons, If(已存在, "确认覆盖", "确认保存"), MsgBoxStyle.Question, 1)
-                If result <> 0 Then Exit Sub
+        Try
+            Dim file = 新建用户预设文件路径(MTB_预设名称.Text)
+            Dim result = ExFloatingBox(MB_保存新预设,
+                                       $"确认新建用户预设：{Path.GetFileNameWithoutExtension(file)}？",
+                                       {"保存", "取消"}, "确认保存", MsgBoxStyle.Question, 1)
+            If result <> 0 Then Exit Sub
+
+            Dim data = 从面板创建带元数据的预设()
+            预设管理_v6.写入预设文件(file, data, MCK_额外保存输出位置.Checked, 允许覆盖:=False)
+            添加用户预设到排序末尾(file)
+            选中用户预设文件(file)
+            ExFloatingTip("已新建预设：" & Path.GetFileNameWithoutExtension(file), 1800)
+        Catch ex As Exception
+            ExFloatingTip("新建预设失败：" & ex.Message, 2500)
+        End Try
+    End Sub
+
+    Private Sub 覆盖保存选中预设()
+        If 所属参数面板对象 Is Nothing Then Exit Sub
+        If 当前是内置来源() Then
+            ExFloatingTip("内置预设只能读取", 1800)
+            Exit Sub
+        End If
+
+        Dim selectedItem = 当前选中列表项()
+        If selectedItem Is Nothing OrElse selectedItem.是内置 Then
+            ExFloatingTip("请先选择一个可覆盖的预设", 1800)
+            Exit Sub
+        End If
+
+        Try
+            Dim file = selectedItem.文件路径
+            Dim result = ExFloatingBox(MB_覆盖保存当前,
+                                       $"确认覆盖当前预设：{selectedItem.名称}？",
+                                       {"覆盖", "取消"}, "确认覆盖", MsgBoxStyle.Question, 1)
+            If result <> 0 Then Exit Sub
+            If Not System.IO.File.Exists(file) Then
+                刷新预设列表()
+                ExFloatingTip("选中的预设文件已不存在", 1800)
+                Exit Sub
             End If
 
             Dim data = 从面板创建带元数据的预设()
             预设管理_v6.写入预设文件(file, data, MCK_额外保存输出位置.Checked)
-            If isNewUserPreset Then 添加用户预设到排序末尾(file)
-            选中用户预设文件(file)
-            MTB_预设名称.Text = Path.GetFileNameWithoutExtension(file)
-            ExFloatingTip("已保存预设：" & Path.GetFileNameWithoutExtension(file), 1800)
+            刷新预设列表()
+            ExFloatingTip("已覆盖保存预设：" & selectedItem.名称, 1800)
         Catch ex As Exception
-            ExFloatingTip("保存失败：" & ex.Message, 2500)
+            ExFloatingTip("覆盖保存失败：" & ex.Message, 2500)
         End Try
     End Sub
 
@@ -622,6 +643,7 @@ Public Class Form_v6_参数面板_预设管理
 
     Private Sub ModernListBox1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MLB_预设列表.SelectedIndexChanged
         预览选中预设()
+        更新操作可用状态()
     End Sub
 
     Private Sub ModernListBox1_ItemDoubleClick(sender As Object, e As LakeUI.ModernListBox.ItemEventArgs) Handles MLB_预设列表.ItemDoubleClick
@@ -639,12 +661,12 @@ Public Class Form_v6_参数面板_预设管理
         e.SuppressKeyPress = True
     End Sub
 
-    Private Sub ModernButton1_Click(sender As Object, e As EventArgs) Handles MB_保存预设.Click
-        保存到用户预设()
+    Private Sub MB_保存新预设_Click(sender As Object, e As EventArgs) Handles MB_保存新预设.Click
+        保存为新用户预设()
     End Sub
 
-    Private Sub ModernButton2_Click(sender As Object, e As EventArgs) Handles MB_读取预设.Click
-        加载选中预设()
+    Private Sub MB_覆盖保存当前_Click(sender As Object, e As EventArgs) Handles MB_覆盖保存当前.Click
+        覆盖保存选中预设()
     End Sub
 
     Private Sub ModernButton3_Click(sender As Object, e As EventArgs) Handles MB_导出预设.Click
@@ -661,7 +683,7 @@ Public Class Form_v6_参数面板_预设管理
         ExFloatingTip("已重置参数面板", 1800)
     End Sub
 
-    Private Sub ModernButton6_Click(sender As Object, e As EventArgs) Handles MB_变更预设名称.Click
+    Private Sub MB_变更名称_Click(sender As Object, e As EventArgs) Handles MB_变更名称.Click
         变更名称()
     End Sub
 

@@ -356,7 +356,7 @@ Public Class Form_v6_媒体流选择器
         设置选择器字体(Me, 设置_v6.实例对象.字体)
         If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
             窗口样式 = FormMain_v6.ThisIsYourWindow1
-            窗口样式.Attach(Me)
+            弹出窗口布局_v6.附加窗口样式(窗口样式, Me, ModernPanel1)
             ModernPanel1.BackColor = Color.Transparent
             ModernPanel1.BackColor1 = Color.Transparent
         End If

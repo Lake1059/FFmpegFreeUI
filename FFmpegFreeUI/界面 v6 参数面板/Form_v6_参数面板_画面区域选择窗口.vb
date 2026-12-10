@@ -20,7 +20,7 @@ Public Class Form_v6_参数面板_画面区域选择窗口
         SetControlFont(设置_v6.实例对象.字体, Me, , True)
         绑定文件拖放(Me)
         If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
-            FormMain_v6.ThisIsYourWindow1.Attach(Me)
+            弹出窗口布局_v6.附加窗口样式(FormMain_v6.ThisIsYourWindow1, Me, 面板_窗口内容)
         End If
     End Sub
 

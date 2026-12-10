@@ -31,22 +31,21 @@ Partial Class Form_v6_参数面板_预设管理
         MLB_预设列表 = New LakeUI.ModernListBox()
         Panel3 = New LakeUI.ModernPanel()
         MTB_预设名称 = New LakeUI.ModernTextBox()
-        JustEmptyControl9 = New LakeUI.JustEmptyControl()
-        MB_变更预设名称 = New LakeUI.ModernButton()
+        JustEmptyControl5 = New LakeUI.JustEmptyControl()
+        MB_变更名称 = New LakeUI.ModernButton()
+        JustEmptyControl11 = New LakeUI.JustEmptyControl()
+        MB_覆盖保存当前 = New LakeUI.ModernButton()
         Panel1 = New LakeUI.ModernPanel()
         MCK_额外保存输出位置 = New LakeUI.ModernCheckBox()
-        JustEmptyControl8 = New LakeUI.JustEmptyControl()
-        MB_重置所有预设参数 = New LakeUI.ModernButton()
-        JustEmptyControl7 = New LakeUI.JustEmptyControl()
         MB_导入预设 = New LakeUI.ModernButton()
         JustEmptyControl6 = New LakeUI.JustEmptyControl()
         MB_导出预设 = New LakeUI.ModernButton()
-        JustEmptyControl5 = New LakeUI.JustEmptyControl()
-        MB_读取预设 = New LakeUI.ModernButton()
         JustEmptyControl4 = New LakeUI.JustEmptyControl()
-        MB_保存预设 = New LakeUI.ModernButton()
+        MB_保存新预设 = New LakeUI.ModernButton()
         JustEmptyControl3 = New LakeUI.JustEmptyControl()
         MCB_预设来源 = New LakeUI.ModernComboBox()
+        JustEmptyControl7 = New LakeUI.JustEmptyControl()
+        MB_重置所有预设参数 = New LakeUI.ModernButton()
         HCL_预设管理说明 = New LakeUI.HtmlColorLabel()
         Panel4 = New LakeUI.ModernPanel()
         MTB_预设备注 = New LakeUI.ModernTextBox()
@@ -95,6 +94,7 @@ Partial Class Form_v6_参数面板_预设管理
         ' 
         ' MTB_预设命令行预览
         ' 
+        MTB_预设命令行预览.AllowSmoothScroll = True
         MTB_预设命令行预览.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设命令行预览.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设命令行预览.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -125,6 +125,7 @@ Partial Class Form_v6_参数面板_预设管理
         ' 
         ' MTB_预设参数总览
         ' 
+        MTB_预设参数总览.AllowSmoothScroll = True
         MTB_预设参数总览.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设参数总览.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设参数总览.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -156,12 +157,12 @@ Partial Class Form_v6_参数面板_预设管理
         ' MLB_预设列表
         ' 
         MLB_预设列表.AllowDragReorder = True
-        MLB_预设列表.DragSelectZoneRatio = 0.5F
         MLB_预设列表.AnimationDuration = 300
         MLB_预设列表.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MLB_预设列表.BorderRadius = 10
         MLB_预设列表.BorderSize = 0
         MLB_预设列表.Dock = DockStyle.Left
+        MLB_预设列表.DragSelectZoneRatio = 0.5F
         MLB_预设列表.ItemHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MLB_预设列表.ItemPaddingLeft = 10
         MLB_预设列表.ItemSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -184,8 +185,10 @@ Partial Class Form_v6_参数面板_预设管理
         Panel3.BackColor1 = Color.Transparent
         Panel3.BorderSize = 0
         Panel3.Controls.Add(MTB_预设名称)
-        Panel3.Controls.Add(JustEmptyControl9)
-        Panel3.Controls.Add(MB_变更预设名称)
+        Panel3.Controls.Add(JustEmptyControl5)
+        Panel3.Controls.Add(MB_变更名称)
+        Panel3.Controls.Add(JustEmptyControl11)
+        Panel3.Controls.Add(MB_覆盖保存当前)
         Panel3.Dock = DockStyle.Top
         Panel3.Location = New Point(20, 85)
         Panel3.Name = "Panel3"
@@ -201,38 +204,61 @@ Partial Class Form_v6_参数面板_预设管理
         MTB_预设名称.BorderRadius = 10
         MTB_预设名称.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
         MTB_预设名称.Dock = DockStyle.Fill
-        MTB_预设名称.Location = New Point(0, 10)
+        MTB_预设名称.Location = New Point(160, 10)
         MTB_预设名称.Margin = New Padding(2)
         MTB_预设名称.Name = "MTB_预设名称"
         MTB_预设名称.Padding = New Padding(10, 0, 10, 0)
         MTB_预设名称.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_预设名称.Size = New Size(666, 32)
+        MTB_预设名称.Size = New Size(506, 32)
         MTB_预设名称.TabIndex = 5
         MTB_预设名称.WaterText = "这里显示选中的预设项名称，主用于显示完整名称，也可在此直接重命名"
         MTB_预设名称.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
-        ' JustEmptyControl9
+        ' JustEmptyControl5
         ' 
-        JustEmptyControl9.Dock = DockStyle.Right
-        JustEmptyControl9.Location = New Point(666, 10)
-        JustEmptyControl9.Name = "JustEmptyControl9"
-        JustEmptyControl9.Size = New Size(10, 32)
-        JustEmptyControl9.TabIndex = 13
+        JustEmptyControl5.Dock = DockStyle.Right
+        JustEmptyControl5.Location = New Point(666, 10)
+        JustEmptyControl5.Name = "JustEmptyControl5"
+        JustEmptyControl5.Size = New Size(10, 32)
+        JustEmptyControl5.TabIndex = 16
         ' 
-        ' MB_变更预设名称
+        ' MB_变更名称
         ' 
-        MB_变更预设名称.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_变更预设名称.BorderRadius = 10
-        MB_变更预设名称.BorderSize = 0
-        MB_变更预设名称.Dock = DockStyle.Right
-        MB_变更预设名称.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_变更预设名称.Location = New Point(676, 10)
-        MB_变更预设名称.Margin = New Padding(2)
-        MB_变更预设名称.Name = "MB_变更预设名称"
-        MB_变更预设名称.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_变更预设名称.Size = New Size(100, 32)
-        MB_变更预设名称.TabIndex = 12
-        MB_变更预设名称.Text = "变更名称"
+        MB_变更名称.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_变更名称.BorderRadius = 10
+        MB_变更名称.BorderSize = 0
+        MB_变更名称.Dock = DockStyle.Right
+        MB_变更名称.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_变更名称.Location = New Point(676, 10)
+        MB_变更名称.Margin = New Padding(2)
+        MB_变更名称.Name = "MB_变更名称"
+        MB_变更名称.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_变更名称.Size = New Size(100, 32)
+        MB_变更名称.TabIndex = 17
+        MB_变更名称.Text = "变更名称"
+        ' 
+        ' JustEmptyControl11
+        ' 
+        JustEmptyControl11.Dock = DockStyle.Left
+        JustEmptyControl11.Location = New Point(150, 10)
+        JustEmptyControl11.Name = "JustEmptyControl11"
+        JustEmptyControl11.Size = New Size(10, 32)
+        JustEmptyControl11.TabIndex = 15
+        ' 
+        ' MB_覆盖保存当前
+        ' 
+        MB_覆盖保存当前.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_覆盖保存当前.BorderRadius = 10
+        MB_覆盖保存当前.BorderSize = 0
+        MB_覆盖保存当前.Dock = DockStyle.Left
+        MB_覆盖保存当前.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_覆盖保存当前.Location = New Point(0, 10)
+        MB_覆盖保存当前.Margin = New Padding(2)
+        MB_覆盖保存当前.Name = "MB_覆盖保存当前"
+        MB_覆盖保存当前.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_覆盖保存当前.Size = New Size(150, 32)
+        MB_覆盖保存当前.TabIndex = 14
+        MB_覆盖保存当前.Text = "覆盖保存当前"
         ' 
         ' Panel1
         ' 
@@ -240,18 +266,15 @@ Partial Class Form_v6_参数面板_预设管理
         Panel1.BackColor1 = Color.Transparent
         Panel1.BorderSize = 0
         Panel1.Controls.Add(MCK_额外保存输出位置)
-        Panel1.Controls.Add(JustEmptyControl8)
-        Panel1.Controls.Add(MB_重置所有预设参数)
-        Panel1.Controls.Add(JustEmptyControl7)
         Panel1.Controls.Add(MB_导入预设)
         Panel1.Controls.Add(JustEmptyControl6)
         Panel1.Controls.Add(MB_导出预设)
-        Panel1.Controls.Add(JustEmptyControl5)
-        Panel1.Controls.Add(MB_读取预设)
         Panel1.Controls.Add(JustEmptyControl4)
-        Panel1.Controls.Add(MB_保存预设)
+        Panel1.Controls.Add(MB_保存新预设)
         Panel1.Controls.Add(JustEmptyControl3)
         Panel1.Controls.Add(MCB_预设来源)
+        Panel1.Controls.Add(JustEmptyControl7)
+        Panel1.Controls.Add(MB_重置所有预设参数)
         Panel1.Dock = DockStyle.Top
         Panel1.Location = New Point(20, 43)
         Panel1.Name = "Panel1"
@@ -271,51 +294,20 @@ Partial Class Form_v6_参数面板_预设管理
         MCK_额外保存输出位置.BoxUncheckedBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCK_额外保存输出位置.ClickAnywhere = True
         MCK_额外保存输出位置.Dock = DockStyle.Left
-        MCK_额外保存输出位置.Location = New Point(570, 10)
+        MCK_额外保存输出位置.Location = New Point(290, 10)
         MCK_额外保存输出位置.Name = "MCK_额外保存输出位置"
         MCK_额外保存输出位置.Size = New Size(144, 32)
         MCK_额外保存输出位置.TabIndex = 14
         MCK_额外保存输出位置.Text = "额外保存输出位置"
-        ' 
-        ' JustEmptyControl8
-        ' 
-        JustEmptyControl8.Dock = DockStyle.Left
-        JustEmptyControl8.Location = New Point(560, 10)
-        JustEmptyControl8.Name = "JustEmptyControl8"
-        JustEmptyControl8.Size = New Size(10, 32)
-        JustEmptyControl8.TabIndex = 12
-        ' 
-        ' MB_重置所有预设参数
-        ' 
-        MB_重置所有预设参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_重置所有预设参数.BorderRadius = 10
-        MB_重置所有预设参数.BorderSize = 0
-        MB_重置所有预设参数.Dock = DockStyle.Left
-        MB_重置所有预设参数.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_重置所有预设参数.Location = New Point(460, 10)
-        MB_重置所有预设参数.Margin = New Padding(2)
-        MB_重置所有预设参数.Name = "MB_重置所有预设参数"
-        MB_重置所有预设参数.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_重置所有预设参数.Size = New Size(100, 32)
-        MB_重置所有预设参数.TabIndex = 11
-        MB_重置所有预设参数.Text = "重置所有"
-        ' 
-        ' JustEmptyControl7
-        ' 
-        JustEmptyControl7.Dock = DockStyle.Left
-        JustEmptyControl7.Location = New Point(450, 10)
-        JustEmptyControl7.Name = "JustEmptyControl7"
-        JustEmptyControl7.Size = New Size(10, 32)
-        JustEmptyControl7.TabIndex = 10
         ' 
         ' MB_导入预设
         ' 
         MB_导入预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MB_导入预设.BorderRadius = 10
         MB_导入预设.BorderSize = 0
-        MB_导入预设.Dock = DockStyle.Left
+        MB_导入预设.Dock = DockStyle.Right
         MB_导入预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_导入预设.Location = New Point(385, 10)
+        MB_导入预设.Location = New Point(506, 10)
         MB_导入预设.Margin = New Padding(2)
         MB_导入预设.Name = "MB_导入预设"
         MB_导入预设.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -325,8 +317,8 @@ Partial Class Form_v6_参数面板_预设管理
         ' 
         ' JustEmptyControl6
         ' 
-        JustEmptyControl6.Dock = DockStyle.Left
-        JustEmptyControl6.Location = New Point(375, 10)
+        JustEmptyControl6.Dock = DockStyle.Right
+        JustEmptyControl6.Location = New Point(571, 10)
         JustEmptyControl6.Name = "JustEmptyControl6"
         JustEmptyControl6.Size = New Size(10, 32)
         JustEmptyControl6.TabIndex = 8
@@ -336,9 +328,9 @@ Partial Class Form_v6_参数面板_预设管理
         MB_导出预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MB_导出预设.BorderRadius = 10
         MB_导出预设.BorderSize = 0
-        MB_导出预设.Dock = DockStyle.Left
+        MB_导出预设.Dock = DockStyle.Right
         MB_导出预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_导出预设.Location = New Point(310, 10)
+        MB_导出预设.Location = New Point(581, 10)
         MB_导出预设.Margin = New Padding(2)
         MB_导出预设.Name = "MB_导出预设"
         MB_导出预设.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -346,51 +338,28 @@ Partial Class Form_v6_参数面板_预设管理
         MB_导出预设.TabIndex = 7
         MB_导出预设.Text = "导出"
         ' 
-        ' JustEmptyControl5
-        ' 
-        JustEmptyControl5.Dock = DockStyle.Left
-        JustEmptyControl5.Location = New Point(300, 10)
-        JustEmptyControl5.Name = "JustEmptyControl5"
-        JustEmptyControl5.Size = New Size(10, 32)
-        JustEmptyControl5.TabIndex = 6
-        ' 
-        ' MB_读取预设
-        ' 
-        MB_读取预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_读取预设.BorderRadius = 10
-        MB_读取预设.BorderSize = 0
-        MB_读取预设.Dock = DockStyle.Left
-        MB_读取预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_读取预设.Location = New Point(235, 10)
-        MB_读取预设.Margin = New Padding(2)
-        MB_读取预设.Name = "MB_读取预设"
-        MB_读取预设.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_读取预设.Size = New Size(65, 32)
-        MB_读取预设.TabIndex = 5
-        MB_读取预设.Text = "读取"
-        ' 
         ' JustEmptyControl4
         ' 
         JustEmptyControl4.Dock = DockStyle.Left
-        JustEmptyControl4.Location = New Point(225, 10)
+        JustEmptyControl4.Location = New Point(280, 10)
         JustEmptyControl4.Name = "JustEmptyControl4"
         JustEmptyControl4.Size = New Size(10, 32)
         JustEmptyControl4.TabIndex = 4
         ' 
-        ' MB_保存预设
+        ' MB_保存新预设
         ' 
-        MB_保存预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MB_保存预设.BorderRadius = 10
-        MB_保存预设.BorderSize = 0
-        MB_保存预设.Dock = DockStyle.Left
-        MB_保存预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MB_保存预设.Location = New Point(160, 10)
-        MB_保存预设.Margin = New Padding(2)
-        MB_保存预设.Name = "MB_保存预设"
-        MB_保存预设.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MB_保存预设.Size = New Size(65, 32)
-        MB_保存预设.TabIndex = 3
-        MB_保存预设.Text = "保存"
+        MB_保存新预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_保存新预设.BorderRadius = 10
+        MB_保存新预设.BorderSize = 0
+        MB_保存新预设.Dock = DockStyle.Left
+        MB_保存新预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_保存新预设.Location = New Point(160, 10)
+        MB_保存新预设.Margin = New Padding(2)
+        MB_保存新预设.Name = "MB_保存新预设"
+        MB_保存新预设.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_保存新预设.Size = New Size(120, 32)
+        MB_保存新预设.TabIndex = 3
+        MB_保存新预设.Text = "保存新预设"
         ' 
         ' JustEmptyControl3
         ' 
@@ -428,8 +397,31 @@ Partial Class Form_v6_参数面板_预设管理
         MCB_预设来源.ToolTipGap = -1
         MCB_预设来源.ToolTipMaxWidth = 350
         MCB_预设来源.ToolTipPadding = New Padding(15)
-        MCB_预设来源.WaterText = "选择预设来源"
+        MCB_预设来源.WaterText = "预设来源"
         MCB_预设来源.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' JustEmptyControl7
+        ' 
+        JustEmptyControl7.Dock = DockStyle.Right
+        JustEmptyControl7.Location = New Point(646, 10)
+        JustEmptyControl7.Name = "JustEmptyControl7"
+        JustEmptyControl7.Size = New Size(10, 32)
+        JustEmptyControl7.TabIndex = 10
+        ' 
+        ' MB_重置所有预设参数
+        ' 
+        MB_重置所有预设参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MB_重置所有预设参数.BorderRadius = 10
+        MB_重置所有预设参数.BorderSize = 0
+        MB_重置所有预设参数.Dock = DockStyle.Right
+        MB_重置所有预设参数.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MB_重置所有预设参数.Location = New Point(656, 10)
+        MB_重置所有预设参数.Margin = New Padding(2)
+        MB_重置所有预设参数.Name = "MB_重置所有预设参数"
+        MB_重置所有预设参数.PressedBackColor1 = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MB_重置所有预设参数.Size = New Size(120, 32)
+        MB_重置所有预设参数.TabIndex = 11
+        MB_重置所有预设参数.Text = "重置整个面板"
         ' 
         ' HCL_预设管理说明
         ' 
@@ -442,7 +434,7 @@ Partial Class Form_v6_参数面板_预设管理
         HCL_预设管理说明.Name = "HCL_预设管理说明"
         HCL_预设管理说明.Size = New Size(776, 23)
         HCL_预设管理说明.TabIndex = 7
-        HCL_预设管理说明.Text = "<span style=""font-size:13; color:Silver"">预设管理</span>   先选择预设来源，双击或读取来加载，用户和社区预设选中后按 Delete 删除到回收站"
+        HCL_预设管理说明.Text = "<span style=""font-size:13; color:Silver"">预设管理</span>   先选择预设来源，双击来加载，拖拽可排序，用户和社区预设选中后按 Delete 删除到回收站"
         ' 
         ' Panel4
         ' 
@@ -536,19 +528,18 @@ Partial Class Form_v6_参数面板_预设管理
     Friend WithEvents MB_导入预设 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl6 As LakeUI.JustEmptyControl
     Friend WithEvents MB_导出预设 As LakeUI.ModernButton
-    Friend WithEvents JustEmptyControl5 As LakeUI.JustEmptyControl
-    Friend WithEvents MB_读取预设 As LakeUI.ModernButton
     Friend WithEvents JustEmptyControl4 As LakeUI.JustEmptyControl
-    Friend WithEvents MB_保存预设 As LakeUI.ModernButton
-    Friend WithEvents JustEmptyControl8 As LakeUI.JustEmptyControl
+    Friend WithEvents MB_保存新预设 As LakeUI.ModernButton
     Friend WithEvents MCK_额外保存输出位置 As LakeUI.ModernCheckBox
     Friend WithEvents MLB_预设列表 As LakeUI.ModernListBox
     Friend WithEvents Panel3 As LakeUI.ModernPanel
     Friend WithEvents MTB_预设名称 As LakeUI.ModernTextBox
-    Friend WithEvents JustEmptyControl9 As LakeUI.JustEmptyControl
-    Friend WithEvents MB_变更预设名称 As LakeUI.ModernButton
     Friend WithEvents Panel4 As LakeUI.ModernPanel
     Friend WithEvents MTB_预设备注 As LakeUI.ModernTextBox
     Friend WithEvents JustEmptyControl10 As LakeUI.JustEmptyControl
     Friend WithEvents MB_变更预设备注 As LakeUI.ModernButton
+    Friend WithEvents JustEmptyControl11 As LakeUI.JustEmptyControl
+    Friend WithEvents MB_覆盖保存当前 As LakeUI.ModernButton
+    Friend WithEvents JustEmptyControl5 As LakeUI.JustEmptyControl
+    Friend WithEvents MB_变更名称 As LakeUI.ModernButton
 End Class

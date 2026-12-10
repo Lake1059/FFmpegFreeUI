@@ -209,6 +209,10 @@ Friend NotInheritable Class 视频编码器基准测试_v6
     End Function
     Private Shared Function 获取结果评价(每秒编码帧数 As Double) As String
         Select Case 每秒编码帧数
+            Case <= 1
+                Return $"<span style=""color:IndianRed"">等到宇宙热寂，没有使用价值</span>"
+            Case <= 2
+                Return $"<span style=""color:IndianRed"">等到太阳熄灭，没有使用价值</span>"
             Case <= 3
                 Return $"<span style=""color:IndianRed"">等到天荒地老，没有使用价值</span>"
             Case <= 10

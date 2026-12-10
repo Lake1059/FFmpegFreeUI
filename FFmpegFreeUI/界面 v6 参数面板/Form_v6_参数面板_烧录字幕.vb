@@ -83,7 +83,7 @@ Public Class Form_v6_参数面板_烧录字幕
         绑定路径下拉框拖拽(MCB_字幕文件路径, 路径下拉框拖拽模式.文件夹路径)
         绑定路径下拉框拖拽(MCB_字体文件夹路径, 路径下拉框拖拽模式.文件夹路径)
         If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
-            FormMain_v6.ThisIsYourWindow1.Attach(Me)
+            弹出窗口布局_v6.附加窗口样式(FormMain_v6.ThisIsYourWindow1, Me, ModernPanel1)
             ModernPanel1.BackColor = Color.Transparent
             ModernPanel1.BackColor1 = Color.Transparent
         End If
