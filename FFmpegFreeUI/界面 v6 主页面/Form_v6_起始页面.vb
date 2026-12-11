@@ -3,11 +3,62 @@ Imports LakeUI
 Public Class Form_v6_起始页面
 
     Private Sub Form_v6_起始页面_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Me.MarkDownViewer1.Text =
+"> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型的回答一律视为全错，不容异议
+- [3FUI GitHub 仓库](https://github.com/Lake1059/FFmpegFreeUI)
+- 官网 [ffmpegfreeui.top](https://ffmpegfreeui.top)<br>此为长域名，短域名将于 2028 年废弃
+- [3FUI 开发者主页](https://space.bilibili.com/319785096) (哔哩哔哩)<br>唯一动态发布地，无其他流媒体账号
+- 爱发电 [ifdian.net](https://afdian.com/a/1059Studio)<br>购买 SP 支持者包请前往电铺页面
+- 加入 [Q主群](https://qm.qq.com/q/fiauAsddG8) 与开发者和核心成员探讨<br>群内有自编译完整版 FFmpeg 提供
 
+> 3FUI 的教程均由核心成员或热心用户编写，如果你也编写了自己的教程，欢迎向我们投稿
+- [知乎 终末诗的教程](https://zhuanlan.zhihu.com/p/2053530841180009271)
+- [ARXChem 的博客教程](https://www1.arxchem.top/docs/1)
+
+> 3FUI 由 [LakeUI](https://github.com/Lake1059/LakeUI) 提供现代化呈现<br>采用全量 DirectX 11 & 12 绘制让 WinForms 这个传统的框架再次伟大"
+
+        Me.MarkDownViewer2.Text =
+"#### [FFF.Player / 3FP](https://github.com/Lake1059/FFF_Project) 播放器
+超绝推荐，全球顶级 T0 色彩精准，全自研管线，全 GPU 渲染链路 + 真实高亮 HDR 支持，可独占直通，歌词字幕弹幕 + 全景
+
+#### [FFF.Recorder / 3FR](https://github.com/Lake1059/FFF_Project) 录制器
+日常高规格录制平替，将常规录屏软件的简单快速和近似 OBS 的专业控制进行了融合
+
+> 下列产品来自社区
+> 遇到问题请向对应的开发者反馈
+
+#### [3FCompare / 3FC](https://github.com/luoye-cpu/3FCompare) 盯帧对比工具
+**作者：luoye-cpu**   NVIDIA ICAT 的上位替代，全编码支持 + 更好的同步和色彩
+
+#### [VS Player / VSP](https://github.com/user-Wing/VS-Renderer-GUI) 3FP 社区版
+**作者：user-Wing**   3FP 主流技术栈版，另一种发展方向的 3FP，小功能更多"
+
+        Me.MarkDownViewer3.Text =
+"
+#### 2026-12-12
+发现了 [NagatoAsa/ffmpegfreeui-rs](https://github.com/NagatoAsa/ffmpegfreeui-rs) 使用 Rust 重写的 3FUI 跨平台独立项目
+> 那你能用 Rust 重写 Rust 嘛~
+-----
+#### 2026-12-12
+发现了 [nas200-timmy/linux-3fui-wedui](https://github.com/nas200-timmy/linux-3fui-wedui) 3FUI 的 Linux / 网页移植版
+> 别问了我真的买不起 NAS
+-----
+#### 2026-12-12
+发现了 [Cloud-FeiYang/Suzu](Cloud-FeiYang/Suzu) 让 Adobe Premiere Pro 使用 3FUI 导出
+> 不知道 Adobe 看了是什么心情
+-----
+#### 2026-12
+内部成员发布 [CialloKing/FFmpeg-Command-Forge](https://github.com/CialloKing/FFmpeg-Command-Forge) 3FUI 的 网页端离线命令行生成器
+> 要不你把任务管理也做了吧
+-----
+#### 2026-8
+内部成员发布 [maxzrb/VideoEnhancer](https://github.com/CialloKing/FFmpeg-Command-Forge) 作为 3FUI 插件的超分和补帧工具
+> 有一种我软件被强兼了的感觉
+"
     End Sub
 
     Private Sub Form_v6_起始页面_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Dim a = (Me.ModernPanel1.Width - Me.ModernPanel1.Padding.Left * 2 - Me.JustEmptyControl2.Width * 2) / 3
+        Dim a = (Me.MP_1.Width - Me.MP_1.Padding.Left * 2 - Me.ModernPanel7.Width - Me.ModernPanel8.Width) / 3
         Me.ModernPanel4.Width = a
         Me.MP_新闻列表.Width = a
     End Sub
@@ -18,76 +69,32 @@ Public Class Form_v6_起始页面
                 GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, True, True)
                 GC.WaitForPendingFinalizers()
             Case 1
-                Module1.EmptyWorkingSet(Process.GetCurrentProcess.Handle)
+                EmptyWorkingSet(Process.GetCurrentProcess.Handle)
             Case 2
-                D3D_PaintBridge.CleanupD2DResources(D3DCacheCleanupLevel.TrimToBudget, Me)
+                CleanupD2DResources(D3DCacheCleanupLevel.TrimToBudget, Me)
             Case 3
-                D3D_PaintBridge.CleanupD2DResources(D3DCacheCleanupLevel.ReleaseAllCaches, Me)
+                CleanupD2DResources(D3DCacheCleanupLevel.ReleaseAllCaches, Me)
             Case 4
-                D3D_PaintBridge.CleanupD2DResources(D3DCacheCleanupLevel.ReleaseEverything, Me)
+                CleanupD2DResources(D3DCacheCleanupLevel.ReleaseEverything, Me)
         End Select
         MCB_清理内存.SelectedIndex = -1
     End Sub
 
-    Private Sub MB_软件本体更新_Click(sender As Object, e As EventArgs) Handles MB_软件本体更新.Click
+    Private Sub MB_软件本体更新_Click(sender As Object, e As EventArgs)
         If ExOverlayMsgBox(FormMain_v6, $"强制检查本体更新？{If(网络功能.检查软件本体更新最后一次错误 <> "", vbCrLf & vbCrLf & "最后的错误信息：" & 网络功能.检查软件本体更新最后一次错误, "")}", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             网络功能.检查软件本体更新()
         End If
     End Sub
 
-    Private Sub MB_更新器更新_Click(sender As Object, e As EventArgs) Handles MB_更新器更新.Click
+    Private Sub MB_更新器更新_Click(sender As Object, e As EventArgs)
         If ExOverlayMsgBox(FormMain_v6, $"强制检查更新器更新？{If(网络功能.检查更新器更新最后一次错误 <> "", vbCrLf & vbCrLf & "最后的错误信息：" & 网络功能.检查更新器更新最后一次错误, "")}", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             网络功能.检查更新器更新(True)
         End If
     End Sub
 
-    Private Sub MB_AI提示_Click(sender As Object, e As EventArgs) Handles MB_AI提示.Click
-        ExOverlayMsgBox(FormMain_v6, $"{vbCrLf}能救多少是多少，不听的我们也没办法。{vbCrLf}{vbCrLf}不要拿着 AI 来质疑整个行业几十年的经验！不要信 AI 给你的建议！不要信 AI 给你的建议！不要信 AI 给你的建议！现在的 AI 叫做生成式 AI，底层逻辑是猜，没有自我意识，全信 AI 的人注定被自然选择淘汰。内置 Agent 有一定可信度是因为系统提示词已经包含部分答案和设计细节。{vbCrLf}{vbCrLf}不懂就去学，没见过就是去见，搞清楚自己需要的究竟是什么，每个人都有自己的需求，盲目复制他人参数不可取。{vbCrLf}{vbCrLf}3FUI 玩的是真理，是一个自由度极高的可扩展平台，不是小白的一键全自动，借用终末诗的一句话：看看自己是不是来错地方了。{vbCrLf}{vbCrLf}祝愿遇见 3FUI 的你能成为压片大师！！", MsgBoxStyle.OkOnly, "致所有新手")
-    End Sub
-
-    Private Sub MB_GitHub_Click(sender As Object, e As EventArgs) Handles MB_GitHub.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFmpegFreeUI", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_官网_Click(sender As Object, e As EventArgs) Handles MB_官网.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://ffmpegfreeui.top", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_哔哩哔哩_Click(sender As Object, e As EventArgs) Handles MB_哔哩哔哩.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://space.bilibili.com/319785096", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_爱发电_Click(sender As Object, e As EventArgs) Handles MB_爱发电.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://afdian.com/a/1059Studio", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_FFmpegFull_Click(sender As Object, e As EventArgs) Handles MB_FFmpegFull.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://qm.qq.com/q/fiauAsddG8", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_终末诗_Click(sender As Object, e As EventArgs) Handles MB_终末诗.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://zhuanlan.zhihu.com/p/2053530841180009271", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_ARXChem_Click(sender As Object, e As EventArgs) Handles MB_ARXChem.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://www1.arxchem.top/docs/1", .UseShellExecute = True})
-    End Sub
-
-    Private Sub MB_LakeUI_Click(sender As Object, e As EventArgs) Handles MB_LakeUI.Click
-        Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/LakeUI", .UseShellExecute = True})
-    End Sub
 
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
-    Private Sub MB_关于3F项目_Click(sender As Object, e As EventArgs) Handles MB_关于3F项目.Click
-        Select Case ExOverlayMsgBox(FormMain_v6, "
-FFF Project（简称 3F 项目）是以 FFmpeg 的 Shared 库制作的软件系列，这些软件需要直接处理高密度数据而必须采用直接调用的方式，命令行无法提供这些软件的需求。始祖项目是 FFmpegFreeUI（3FUI）但由于该产品直接使用 FFmpeg 的命令行而不包含在本项目内。FFF Project 最大的特色是允许用户自己更换核心，就像 3FUI 一样，这样无需对交互软件进行更改即可享受到最新 FFmpeg 的改进。", {"前往仓库查看", "现在不"}, "了解全新的 3F 项目")
-            Case 0
-                Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFF_Project", .UseShellExecute = True})
-        End Select
-    End Sub
-
-    <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
-    Private Sub MB_3FP极简本地播放器_Click(sender As Object, e As EventArgs) Handles MB_3FP极简本地播放器.Click
+    Private Sub MB_3FP极简本地播放器_Click(sender As Object, e As EventArgs)
         Select Case ExOverlayMsgBox(FormMain_v6, "
 3FP 不是市面上常见的套壳播放器，采用自主 D3D11 渲染引擎，由 avcodec 等 dll 解码后直接送到自己的渲染逻辑中，没有任何第三方插手，全 GPU 渲染链路 + 真实高亮 HDR 支持，占用极低，功能极简，可完全取代普通人的日常本地播放需求，也支持单独的音频和图片。同时色彩超级精准，达到全球T0梯队。
 
@@ -112,7 +119,7 @@ HDR 映射 SDR 可调整参考亮度以适配不同制作水平的片源", {"立
     End Sub
 
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
-    Private Sub MB_3FR单源录制器_Click(sender As Object, e As EventArgs) Handles MB_3FR单源录制器.Click
+    Private Sub MB_3FR单源录制器_Click(sender As Object, e As EventArgs)
         Select Case ExOverlayMsgBox(FormMain_v6, "
 3FR 是一款简单明确的单源录屏软件，它不对标市面上任何产品，而是一条全新的赛道：3FR 将常规录屏软件的简单快速和近似 OBS 的专业控制进行了融合，可谓是又简单又专业。
 

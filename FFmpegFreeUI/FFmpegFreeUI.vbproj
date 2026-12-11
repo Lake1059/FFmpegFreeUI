@@ -13,9 +13,9 @@
     <!--<EnableCompressionInSingleFile>True</EnableCompressionInSingleFile>-->
     <Authors>1059 Studio</Authors>
 	<Company>1059 Studio</Company>
-	<AssemblyVersion>6.6.8</AssemblyVersion>
-	<FileVersion>6.6.8</FileVersion>
-	<Version>6.6.8</Version>
+	<AssemblyVersion>6.6.9</AssemblyVersion>
+	<FileVersion>6.6.9</FileVersion>
+	<Version>6.6.9</Version>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <ApplicationIcon>ico.ico</ApplicationIcon>
     <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
@@ -56,9 +56,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft-WindowsAPICodePack-Shell" Version="1.1.5" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
-	<PackageReference Include="System.Management" Version="10.0.12" />
+	<PackageReference Include="System.Management" Version="11.0.1" />
     <PackageReference Include="Vortice.Direct2D1" Version="3.8.3" />
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" />
     <PackageReference Include="Vortice.DirectComposition" Version="3.8.3" />
   </ItemGroup>
 
@@ -66,8 +67,10 @@
     <Reference Include="LakeUI" Condition="Exists('$(LakeUIAssembly)')">
       <HintPath>$(LakeUIAssembly)</HintPath>
     </Reference>
+    <Reference Include="LakeUI">
+      <HintPath>..\..\LakeUI\LakeUI\bin\Debug\net11.0-windows10.0.17763.0\LakeUI.dll</HintPath>
+    </Reference>
     <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" Condition="Exists('$(LakeUIAssembly)')" />
-    <ProjectReference Include="$(LakeUIProject)" Condition="!Exists('$(LakeUIAssembly)') And Exists('$(LakeUIProject)')" />
     <PackageReference Include="LakeUI" Version="5.501" Condition="!Exists('$(LakeUIAssembly)') And !Exists('$(LakeUIProject)')" />
   </ItemGroup>
 

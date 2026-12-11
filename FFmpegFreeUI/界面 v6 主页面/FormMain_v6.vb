@@ -91,7 +91,6 @@ Public Class FormMain_v6
         询问国内更新服务器()
         网络功能.检查软件本体更新()
         网络功能.检查更新器更新()
-        网络功能.获取新闻列表()
 
         If 设置_v6.实例对象.启用性能计数器 = 0 Then
             MainAppUsageCounter.Start()

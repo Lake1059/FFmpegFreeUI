@@ -109,6 +109,7 @@ Partial Class Form_v6_参数面板_质量
         ' 
         ' MTB_进阶质量控制参数
         ' 
+        MTB_进阶质量控制参数.AllowSmoothScroll = True
         MTB_进阶质量控制参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_进阶质量控制参数.BorderColor = Color.Transparent
         MTB_进阶质量控制参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))

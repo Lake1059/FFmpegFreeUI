@@ -53,10 +53,10 @@ Friend NotInheritable Class 编码队列任务窗口组_v6(Of TWindow As Form)
         If Not occupied.Contains(center) Then Return center
 
         Dim spacing = Math.Max(1, CInt(28 * mainForm.DeviceDpi / 96.0))
-        Dim xDirection = If(right - center.X >= center.X - area.Left, 1, -1)
-        Dim yDirection = If(bottom - center.Y >= center.Y - area.Top, 1, -1)
-        Dim maxXSteps = Math.Max(right - center.X, center.X - area.Left) \ spacing
-        Dim maxYSteps = Math.Max(bottom - center.Y, center.Y - area.Top) \ spacing
+        Const xDirection = 1
+        Const yDirection = 1
+        Dim maxXSteps = (right - center.X) \ spacing
+        Dim maxYSteps = (bottom - center.Y) \ spacing
         For index = 1 To Math.Max(maxXSteps, maxYSteps)
             Dim position As New Point(center.X + xDirection * Math.Min(index, maxXSteps) * spacing,
                                       center.Y + yDirection * Math.Min(index, maxYSteps) * spacing)

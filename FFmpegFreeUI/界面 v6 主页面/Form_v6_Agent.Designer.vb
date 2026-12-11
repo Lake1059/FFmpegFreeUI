@@ -87,6 +87,7 @@ Partial Class Form_v6_Agent
         ' 
         ' AgentRoom1
         ' 
+        AgentRoom1.AllowSmoothScroll = True
         AgentRoom1.AssistantBubbleBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         AgentRoom1.AssistantBubbleForeColor = Color.Silver
         AgentRoom1.BackColor = Color.Transparent
@@ -398,11 +399,11 @@ Partial Class Form_v6_Agent
         ' ModernListBox1
         ' 
         ModernListBox1.AllowDragReorder = True
-        ModernListBox1.DragSelectZoneRatio = 0.5F
         ModernListBox1.BackColor = Color.Transparent
         ModernListBox1.BackColor1 = Color.Transparent
         ModernListBox1.BorderSize = 0
         ModernListBox1.Dock = DockStyle.Fill
+        ModernListBox1.DragSelectZoneRatio = 0.5F
         ModernListBox1.ItemHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         ModernListBox1.ItemPaddingLeft = 10
         ModernListBox1.ItemSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -455,11 +456,11 @@ Partial Class Form_v6_Agent
         ' ModernListBox2
         ' 
         ModernListBox2.AllowDragReorder = True
-        ModernListBox2.DragSelectZoneRatio = 0.5F
         ModernListBox2.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         ModernListBox2.BorderRadius = 10
         ModernListBox2.BorderSize = 0
         ModernListBox2.Dock = DockStyle.Bottom
+        ModernListBox2.DragSelectZoneRatio = 0.5F
         ModernListBox2.ItemHeight = 26
         ModernListBox2.ItemHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         ModernListBox2.ItemSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))

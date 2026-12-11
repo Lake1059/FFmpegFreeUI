@@ -809,6 +809,7 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' MCB_音频编码器
         ' 
+        MCB_音频编码器.AllowSmoothScroll = True
         MCB_音频编码器.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_音频编码器.BorderRadius = 10
         MCB_音频编码器.BorderSize = 0

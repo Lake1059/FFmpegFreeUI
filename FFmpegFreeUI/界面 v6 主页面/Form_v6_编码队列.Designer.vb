@@ -349,6 +349,7 @@ Partial Class Form_v6_编码队列
         ' 
         ' UltraDetailListView1
         ' 
+        UltraDetailListView1.AllowSmoothScroll = True
         UltraDetailListView1.BackgroundColor = Color.Transparent
         UltraDetailListView1.BorderSize = 0
         ListColumn1.AllowLabelEdit = True

@@ -160,6 +160,7 @@ Partial Class Form_v6_参数面板_章节
         ' 
         ' MDV_章节教程
         ' 
+        MDV_章节教程.AllowSmoothScroll = True
         MDV_章节教程.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MDV_章节教程.BasePath = Nothing
         MDV_章节教程.BorderRadius = 10
