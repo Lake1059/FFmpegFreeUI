@@ -226,7 +226,7 @@ Partial Class Form_v6_起始页面
         MarkDownViewer2.BlockQuoteForeColor = Color.DarkGoldenrod
         MarkDownViewer2.BoldColor = Color.MediumPurple
         MarkDownViewer2.Dock = DockStyle.Fill
-        MarkDownViewer2.Font = New Font("Microsoft YaHei UI", 10.0F)
+        MarkDownViewer2.Font = New Font("Microsoft YaHei UI", 10F)
         MarkDownViewer2.ForeColor = Color.Gray
         MarkDownViewer2.HeadingColor = Color.OliveDrab
         MarkDownViewer2.InlineLineSpacing = 1
@@ -247,7 +247,7 @@ Partial Class Form_v6_起始页面
         HCL_3F生态合集.AutoSize = True
         HCL_3F生态合集.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_3F生态合集.Dock = DockStyle.Top
-        HCL_3F生态合集.Font = New Font("Microsoft YaHei UI", 12.0F)
+        HCL_3F生态合集.Font = New Font("Microsoft YaHei UI", 12F)
         HCL_3F生态合集.Location = New Point(15, 146)
         HCL_3F生态合集.Margin = New Padding(2)
         HCL_3F生态合集.Name = "HCL_3F生态合集"
@@ -313,7 +313,7 @@ Partial Class Form_v6_起始页面
         HCL_软件更新.AutoSize = True
         HCL_软件更新.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_软件更新.Dock = DockStyle.Top
-        HCL_软件更新.Font = New Font("Microsoft YaHei UI", 12.0F)
+        HCL_软件更新.Font = New Font("Microsoft YaHei UI", 12F)
         HCL_软件更新.Location = New Point(0, 0)
         HCL_软件更新.Margin = New Padding(2)
         HCL_软件更新.Name = "HCL_软件更新"
@@ -389,7 +389,7 @@ Partial Class Form_v6_起始页面
         MarkDownViewer1.BlockQuoteBarColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         MarkDownViewer1.BlockQuoteForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         MarkDownViewer1.Dock = DockStyle.Fill
-        MarkDownViewer1.Font = New Font("Microsoft YaHei UI", 10.0F)
+        MarkDownViewer1.Font = New Font("Microsoft YaHei UI", 10F)
         MarkDownViewer1.ForeColor = Color.Silver
         MarkDownViewer1.LinkUnderlineOffset = 0
         MarkDownViewer1.LinkUnderlineThickness = 2
@@ -407,7 +407,7 @@ Partial Class Form_v6_起始页面
         HCL_链接和文档.AutoSize = True
         HCL_链接和文档.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_链接和文档.Dock = DockStyle.Top
-        HCL_链接和文档.Font = New Font("Microsoft YaHei UI", 12.0F)
+        HCL_链接和文档.Font = New Font("Microsoft YaHei UI", 12F)
         HCL_链接和文档.Location = New Point(15, 15)
         HCL_链接和文档.Margin = New Padding(2)
         HCL_链接和文档.Name = "HCL_链接和文档"
@@ -438,10 +438,10 @@ Partial Class Form_v6_起始页面
         MarkDownViewer3.BackColor1 = Color.Empty
         MarkDownViewer3.BasePath = Nothing
         MarkDownViewer3.BlockQuoteBarColor = Color.DarkOliveGreen
-        MarkDownViewer3.BlockQuoteForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        MarkDownViewer3.BlockQuoteForeColor = Color.DarkOliveGreen
         MarkDownViewer3.BlockSpacing = 5
         MarkDownViewer3.Dock = DockStyle.Fill
-        MarkDownViewer3.Font = New Font("Microsoft YaHei UI", 10.0F)
+        MarkDownViewer3.Font = New Font("Microsoft YaHei UI", 10F)
         MarkDownViewer3.ForeColor = Color.Gray
         MarkDownViewer3.HeadingColor = Color.Orchid
         MarkDownViewer3.HorizontalRuleColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -463,7 +463,7 @@ Partial Class Form_v6_起始页面
         HCL_动态剧场.AutoSize = True
         HCL_动态剧场.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_动态剧场.Dock = DockStyle.Top
-        HCL_动态剧场.Font = New Font("Microsoft YaHei UI", 12.0F)
+        HCL_动态剧场.Font = New Font("Microsoft YaHei UI", 12F)
         HCL_动态剧场.Location = New Point(15, 15)
         HCL_动态剧场.Margin = New Padding(2)
         HCL_动态剧场.Name = "HCL_动态剧场"
@@ -497,13 +497,13 @@ Partial Class Form_v6_起始页面
         ' 
         ' Form_v6_起始页面
         ' 
-        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        AutoScaleDimensions = New SizeF(96F, 96F)
         AutoScaleMode = AutoScaleMode.Dpi
         BackColor = Color.FromArgb(CByte(24), CByte(24), CByte(24))
         BackgroundImageLayout = ImageLayout.None
         ClientSize = New Size(964, 650)
         Controls.Add(ModernPanel1)
-        Font = New Font("Microsoft YaHei UI", 10.0F)
+        Font = New Font("Microsoft YaHei UI", 10F)
         ForeColor = Color.Silver
         Name = "Form_v6_起始页面"
         Text = "Form_v6_起始页面"

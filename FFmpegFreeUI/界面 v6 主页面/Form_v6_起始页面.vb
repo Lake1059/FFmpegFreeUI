@@ -7,22 +7,37 @@ Public Class Form_v6_起始页面
     End Sub
 
     Private Sub Form_v6_起始页面_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Me.MarkDownViewer1.Text =
-"> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型的回答一律视为全错，不容异议
+        Me.MarkDownViewer1.Text = "
+> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型的回答一律视为全错，不容异议
 - [3FUI GitHub 仓库](https://github.com/Lake1059/FFmpegFreeUI)
 - 官网 [ffmpegfreeui.top](https://ffmpegfreeui.top)<br>此为长域名，短域名将于 2028 年废弃
 - [3FUI 开发者主页](https://space.bilibili.com/319785096) (哔哩哔哩)<br>唯一动态发布地，无其他流媒体账号
 - 爱发电 [ifdian.net](https://afdian.com/a/1059Studio)<br>购买 SP 支持者包请前往电铺页面
-- 加入 [Q主群](https://qm.qq.com/q/fiauAsddG8) 与开发者和核心成员探讨<br>群内有自编译完整版 FFmpeg 提供
+- 加入 [Q主群](https://qm.qq.com/q/fiauAsddG8) 与开发者和核心成员探讨<br>另有 [Q分群](https://qm.qq.com/q/nKoapm6KyW) 可供长期潜水<br>群内有自编译完整版 FFmpeg 提供
 
-> 3FUI 的教程均由核心成员或热心用户编写，如果你也编写了自己的教程，欢迎向我们投稿
+> 3FUI 的教程均由核心成员或热心用户编写，如果你也编写了自己的教程，欢迎向我投稿
 - [知乎 终末诗的教程](https://zhuanlan.zhihu.com/p/2053530841180009271)
 - [ARXChem 的博客教程](https://www1.arxchem.top/docs/1)
 
-> 3FUI 由 [LakeUI](https://github.com/Lake1059/LakeUI) 提供现代化呈现<br>采用全量 DirectX 11 & 12 绘制让 WinForms 这个传统的框架再次伟大"
+> 3FUI 由 [LakeUI](https://github.com/Lake1059/LakeUI) 提供现代化呈现<br>采用全量 DirectX 11 & 12 绘制让 WinForms 这个传统的框架再次伟大
 
-        Me.MarkDownViewer2.Text =
-"#### [FFF.Player / 3FP](https://github.com/Lake1059/FFF_Project) 播放器
+### 新图标征集活动
+为了提高 3FUI 的辨识度，特此举办图标征集活动，即日起至二周年时刻，期限一年，最终结果由群内成员初审 + 开发者本人最终决定，**最终被采纳者** 和 **未采纳但优秀作品者** 可直接获得 SP 支持者包和金钱奖励（不确定有多少，取决于我富裕程度），参与既表示同意此条款：创作者继续拥有作品的版权但无权撤回给 3FUI 的使用授权，图标还将被用于 3FUI 商业宣传用途以及其他所有人的非商业用途。
+图标设计有以下两条赛道，虽然原则上只会采纳一个但如遇质量足够高会同时采纳：
+- 专业软件方向：像是 Adobe、各大 MC 启动器、WinUI 等风格
+- 二次元方向：像是各大二游的助手软件
+设计要求如下：
+- 必须带透明通道，必须是正方形
+- 最终交付分辨率至少 128 像素边长的 PNG 或 SVG 矢量图
+- 在 Windows 100% 缩放的桌面图标尺寸下必须细节清晰
+投稿方式：
+- 直接加主群发到群文件的【新图标征集】文件夹
+- 在B站发动态 @湖边的稻草
+
+"
+
+        Me.MarkDownViewer2.Text = "
+#### [FFF.Player / 3FP](https://github.com/Lake1059/FFF_Project) 播放器
 超绝推荐，全球顶级 T0 色彩精准，全自研管线，全 GPU 渲染链路 + 真实高亮 HDR 支持，可独占直通，歌词字幕弹幕 + 全景
 
 #### [FFF.Recorder / 3FR](https://github.com/Lake1059/FFF_Project) 录制器
@@ -35,10 +50,18 @@ Public Class Form_v6_起始页面
 **作者：luoye-cpu**   NVIDIA ICAT 的上位替代，全编码支持 + 更好的同步和色彩
 
 #### [VS Player / VSP](https://github.com/user-Wing/VS-Renderer-GUI) 3FP 社区版
-**作者：user-Wing**   3FP 主流技术栈版，另一种发展方向的 3FP，小功能更多"
+**作者：user-Wing**   3FP 主流技术栈版，另一种发展方向的 3FP，小功能更多
+
+#### [VideoEnhancer on 3FUI](https://github.com/user-Wing/VS-Renderer-GUI) AI 超分补帧
+**作者：user-Wing**   将市面主流的超分和补帧模型接入 3FUI
+"
 
         Me.MarkDownViewer3.Text =
 "
+#### 2026-12-14
+劳大，把起始页改成这么复古的风格真的好吗，怎么长得跟史前论坛一样
+> 那软件更新板块不还是原来的风格嘛，我故意保留了这一部分，这样你才知道是升级了而不是被夺舍了，并且以后每周我都可以用这个水更新了 (bushi)
+-----
 #### 2026-12-12
 发现了 [NagatoAsa/ffmpegfreeui-rs](https://github.com/NagatoAsa/ffmpegfreeui-rs) 使用 Rust 重写的 3FUI 跨平台独立项目
 > 那你能用 Rust 重写 Rust 嘛~
@@ -48,15 +71,19 @@ Public Class Form_v6_起始页面
 > 别问了我真的买不起 NAS
 -----
 #### 2026-12-12
-发现了 [Cloud-FeiYang/Suzu](Cloud-FeiYang/Suzu) 让 Adobe Premiere Pro 使用 3FUI 导出
+发现了 [Cloud-FeiYang/Suzu](https://github.com/Cloud-FeiYang/Suzu) 让 Adobe Premiere Pro 使用 3FUI 导出
 > 不知道 Adobe 看了是什么心情
+-----
+#### 2026-12
+内部成员发布 [luoye-cpu/ffmpegfreeui-vmafx](https://github.com/luoye-cpu/ffmpegfreeui-vmafx) 将 VMAFx 评测加入 3FUI
+> 戈门！
 -----
 #### 2026-12
 内部成员发布 [CialloKing/FFmpeg-Command-Forge](https://github.com/CialloKing/FFmpeg-Command-Forge) 3FUI 的 网页端离线命令行生成器
 > 要不你把任务管理也做了吧
 -----
 #### 2026-8
-内部成员发布 [maxzrb/VideoEnhancer](https://github.com/CialloKing/FFmpeg-Command-Forge) 作为 3FUI 插件的超分和补帧工具
+内部成员发布 [maxzrb/VideoEnhancer](https://github.com/maxzrb/VideoEnhancer) 作为 3FUI 插件的超分和补帧工具
 > 有一种我软件被强兼了的感觉
 "
     End Sub
