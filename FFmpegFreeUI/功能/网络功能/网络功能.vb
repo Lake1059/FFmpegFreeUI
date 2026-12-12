@@ -32,27 +32,6 @@ Partial Public Class 网络功能
         Return 网络功能_v6_SPAgent端点.创建Agent端点客户端()
     End Function
 
-    Public Shared Property 当前是否正在进行获取新闻列表 As Boolean
-        Get
-            Return 网络功能_v6_新闻列表.当前是否正在进行获取新闻列表
-        End Get
-        Set(value As Boolean)
-            网络功能_v6_新闻列表.当前是否正在进行获取新闻列表 = value
-        End Set
-    End Property
-
-    Public Shared Sub 获取新闻列表()
-        网络功能_v6_新闻列表.获取新闻列表()
-    End Sub
-
-    Public Shared Sub 创建一个新闻内容(标题 As String, 标题颜色 As String, 副标题 As String, 行为 As String, 内容 As String)
-        网络功能_v6_新闻列表.创建一个新闻内容(标题, 标题颜色, 副标题, 行为, 内容)
-    End Sub
-
-    Public Shared Sub 设置新闻列表获取失败(原因 As String)
-        网络功能_v6_新闻列表.设置新闻列表获取失败(原因)
-    End Sub
-
     Public Shared Property 当前是否正在进行本体更新 As Boolean
         Get
             Return 网络功能_v6_软件本体更新.当前是否正在进行本体更新

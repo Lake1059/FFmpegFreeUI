@@ -29,14 +29,6 @@ Public Partial Class 网络功能
         End Function
     End Class
 
-    Public Class 新闻单片数据类
-        Public Property Title As String
-        Public Property TitleColor As String
-        Public Property SubTitle As String
-        Public Property Type As String
-        Public Property Body As String
-    End Class
-
     Public Class 国内镜像源数据结构
         <JsonPropertyName("status")>
         Public Property Status As String

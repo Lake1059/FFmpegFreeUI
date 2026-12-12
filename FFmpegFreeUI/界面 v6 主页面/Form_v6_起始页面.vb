@@ -2,6 +2,10 @@ Imports LakeUI
 
 Public Class Form_v6_起始页面
 
+    Private Sub MarkDownViewer_LinkClicked(sender As Object, e As LakeUI.LinkClickedEventArgs) Handles MarkDownViewer1.LinkClicked, MarkDownViewer2.LinkClicked, MarkDownViewer3.LinkClicked
+        Process.Start(New ProcessStartInfo With {.FileName = e.LinkText, .UseShellExecute = True})
+    End Sub
+
     Private Sub Form_v6_起始页面_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.MarkDownViewer1.Text =
 "> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型的回答一律视为全错，不容异议
@@ -60,7 +64,7 @@ Public Class Form_v6_起始页面
     Private Sub Form_v6_起始页面_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
         Dim a = (Me.MP_1.Width - Me.MP_1.Padding.Left * 2 - Me.ModernPanel7.Width - Me.ModernPanel8.Width) / 3
         Me.ModernPanel4.Width = a
-        Me.MP_新闻列表.Width = a
+        Me.MP_动态栏.Width = a
     End Sub
 
     Private Sub MCB_清理内存_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_清理内存.SelectedIndexChanged

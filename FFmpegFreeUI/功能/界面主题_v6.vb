@@ -470,7 +470,7 @@ Public Module 界面主题_v6
         If name = "OverlayColor" AndAlso TypeOf target Is ModernPanel Then
             Dim panel = DirectCast(target, ModernPanel)
             If TypeOf panel.FindForm() Is Form_v6_起始页面 AndAlso
-               (panel.Name = "ModernPanel4" OrElse panel.Name = "ModernPanel5" OrElse panel.Name = "MP_新闻列表") Then
+               (panel.Name = "ModernPanel4" OrElse panel.Name = "ModernPanel5") Then
                 Return Color.FromArgb(original.A, 236, 243, 250)
             End If
         End If

@@ -544,14 +544,14 @@ Public Class 设置_v6
         Dim 起始页面顶栏默认标题 = $"<span style=""font-size:15pt"">FFmpegFreeUI {版本号.获取自身版本号} & LakeUI 5th Render Engine</span>"
         Dim 起始页面顶栏副标题 = "<span style=""font-size:10pt; color:CornflowerBlue"">将 ffmpeg、ffplay、ffprobe 加入环境变量或放置于当前目录即可调用</span>"
         If 实例对象.SP_起始页面顶栏标题 <> "" AndAlso SP_UnLock Then
-            Form_v6_起始页面.HtmlColorLabel1.Text = 实例对象.SP_起始页面顶栏标题
+            Form_v6_起始页面.HCL_主标题和副标题.Text = 实例对象.SP_起始页面顶栏标题
         Else
-            Form_v6_起始页面.HtmlColorLabel1.Text = 起始页面顶栏默认标题
+            Form_v6_起始页面.HCL_主标题和副标题.Text = 起始页面顶栏默认标题
         End If
         If 实例对象.SP_起始页面顶栏副标题 <> "" AndAlso SP_UnLock Then
-            Form_v6_起始页面.HtmlColorLabel1.Text &= "<br>" & 实例对象.SP_起始页面顶栏副标题
+            Form_v6_起始页面.HCL_主标题和副标题.Text &= "<br>" & 实例对象.SP_起始页面顶栏副标题
         Else
-            Form_v6_起始页面.HtmlColorLabel1.Text &= "<br>" & 起始页面顶栏副标题
+            Form_v6_起始页面.HCL_主标题和副标题.Text &= "<br>" & 起始页面顶栏副标题
         End If
 
         If Not SP_UnLock Then
@@ -690,7 +690,7 @@ Public Class 设置_v6
         If Not SP_UnLock Then Exit Sub
         If FileIO.FileSystem.FileExists(自定义图标路径) Then
             Dim image = LoadImageFromFile(自定义图标路径, preserveAnimation:=True)
-            设置自有面板图片(Form_v6_起始页面.ModernPanel3, image, _当前自有图标)
+            设置自有面板图片(Form_v6_起始页面.MP_图标展示, image, _当前自有图标)
             设置主窗体图标(CreateIconFromImage(image))
         Else
             设置主窗体图标(CreateIconFromImage(My.Resources.Resource1.AppIcon))
@@ -699,7 +699,7 @@ Public Class 设置_v6
     Public Shared Sub 加载SP自定义起始页顶栏背景图()
         If Not SP_UnLock Then Exit Sub
         If FileIO.FileSystem.FileExists(自定义起始页顶栏背景图路径) Then
-            设置自有面板图片(Form_v6_起始页面.ModernPanel2,
+            设置自有面板图片(Form_v6_起始页面.MP_横向置顶标题容器,
                          LoadImageFromFile(自定义起始页顶栏背景图路径),
                          _当前自有起始页顶栏背景图)
         End If
