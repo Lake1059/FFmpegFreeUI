@@ -52,7 +52,7 @@ Public Class Form_v6_起始页面
 #### [VS Player / VSP](https://github.com/user-Wing/VS-Renderer-GUI) 3FP 社区版
 **作者：user-Wing**   3FP 主流技术栈版，另一种发展方向的 3FP，小功能更多
 
-#### [VideoEnhancer on 3FUI](https://github.com/maxzrb/VideoEnhancer AI 超分补帧
+#### [VideoEnhancer on 3FUI](https://github.com/maxzrb/VideoEnhancer) AI 超分补帧
 **作者：user-Wing**   将市面主流的超分和补帧模型接入 3FUI
 "
 
@@ -114,13 +114,13 @@ Public Class Form_v6_起始页面
         MCB_清理内存.SelectedIndex = -1
     End Sub
 
-    Private Sub MB_软件本体更新_Click(sender As Object, e As EventArgs)
+    Private Sub MB_软件本体更新_Click(sender As Object, e As EventArgs) Handles MB_软件本体更新.Click
         If ExOverlayMsgBox(FormMain_v6, $"强制检查本体更新？{If(网络功能.检查软件本体更新最后一次错误 <> "", vbCrLf & vbCrLf & "最后的错误信息：" & 网络功能.检查软件本体更新最后一次错误, "")}", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             网络功能.检查软件本体更新()
         End If
     End Sub
 
-    Private Sub MB_更新器更新_Click(sender As Object, e As EventArgs)
+    Private Sub MB_更新器更新_Click(sender As Object, e As EventArgs) Handles MB_更新器更新.Click
         If ExOverlayMsgBox(FormMain_v6, $"强制检查更新器更新？{If(网络功能.检查更新器更新最后一次错误 <> "", vbCrLf & vbCrLf & "最后的错误信息：" & 网络功能.检查更新器更新最后一次错误, "")}", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             网络功能.检查更新器更新(True)
         End If
