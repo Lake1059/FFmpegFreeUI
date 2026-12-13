@@ -15,6 +15,15 @@ Public Class 编码进度_v6
         Return DirectCast(MemberwiseClone(), 编码进度_v6)
     End Function
 
+    Friend ReadOnly Property 没有可恢复进度 As Boolean
+        Get
+            Return 当前阶段 = "" AndAlso 总时长 = TimeSpan.Zero AndAlso 当前时间 = TimeSpan.Zero AndAlso
+                   百分比 = 0 AndAlso 进度文本 = "" AndAlso 效率文本 = "" AndAlso
+                   输出大小文本 = "" AndAlso 输出大小KB = 0 AndAlso 质量文本 = "" AndAlso
+                   比特率文本 = "" AndAlso 时间文本 = ""
+        End Get
+    End Property
+
     Public Property 当前阶段 As String = ""
     Public Property 总时长 As TimeSpan = TimeSpan.Zero
     Public Property 当前时间 As TimeSpan = TimeSpan.Zero

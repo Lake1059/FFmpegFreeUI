@@ -52,7 +52,7 @@ Public Class Form_v6_媒体信息
     End Sub
     Public Shared Function 识别FF单行输出并调整文字颜色(单行输出 As String, 默认颜色 As Color) As Color
         If String.IsNullOrEmpty(单行输出) Then Return 默认颜色
-        If 编码队列_v6.错误输出匹配字符串列表.Any(Function(keyword) 单行输出.Contains(keyword, StringComparison.OrdinalIgnoreCase)) Then
+        If 编码队列_v6.是否错误输出(单行输出) Then
             Return Color.IndianRed
         End If
         Select Case True

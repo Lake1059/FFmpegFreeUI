@@ -199,26 +199,31 @@ Public Class 编码任务_v6
 
     Friend Function 创建持久化快照() As 编码队列_v6.编码任务快照_v6
         SyncLock 状态锁
-            Dim progressCopy As 编码进度_v6
-            SyncLock 进度锁
-                progressCopy = 进度?.创建持久化副本()
-            End SyncLock
-            ' 队列中的预设归对应任务所有，编辑时替换整个实例。
+            Dim progressCopy As 编码进度_v6 = Nothing
+            Dim needsProgress = 状态 = 编码任务状态_v6.正在处理 OrElse 状态 = 编码任务状态_v6.已暂停
+            If needsProgress Then
+                SyncLock 进度锁
+                    progressCopy = 进度?.创建持久化副本()
+                End SyncLock
+            End If
+            ' 同批任务可以共享只读预设；编辑任务时替换实例，避免修改共享数据。
             Return New 编码队列_v6.编码任务快照_v6 With {
-                .ID = ID, .任务名称 = 任务名称, .输入文件 = 输入文件, .输出文件 = 输出文件,
+                .ID = ID, .任务名称 = If(任务名称, Nothing), .输入文件 = If(输入文件, Nothing), .输出文件 = If(输出文件, Nothing),
                 .输出文件由自动命名生成 = 输出文件由自动命名生成, .预设数据 = 预设数据,
-                .命令行 = 命令行, .状态 = 状态, .完成后自动调度队列 = 完成后自动调度队列,
-                .步骤 = 步骤.Select(Function(item) New 编码队列_v6.编码步骤快照_v6 With {
+                .命令行 = If(String.IsNullOrEmpty(命令行), Nothing, 命令行), .状态 = 状态, .完成后自动调度队列 = 完成后自动调度队列,
+                .步骤 = If(步骤 Is Nothing OrElse 步骤.Count = 0, Nothing, 步骤.Select(Function(item) New 编码队列_v6.编码步骤快照_v6 With {
                     .阶段 = item.阶段, .显示名称 = item.显示名称, .命令行 = item.命令行,
                     .实际执行文件名 = item.实际执行文件名, .实际执行参数 = item.实际执行参数,
                     .滤镜图 = item.滤镜图, .映射参数 = item.映射参数, .输出滤镜参数 = item.输出滤镜参数,
                     .需要媒体总时长 = item.需要媒体总时长, .说明 = item.说明, .状态 = item.状态
-                }).ToList(),
+                }).ToList()),
                 .当前步骤索引 = 当前步骤索引, .允许自动启动 = 允许自动启动, .手动停止 = 手动停止,
-                .进度 = progressCopy, .输入文件大小 = 输入文件大小, .媒体总时长 = 媒体总时长,
-                .AviSynthCachePath = AviSynthCachePath, .VapourSynthCachePath = VapourSynthCachePath,
+                .进度 = If(Not needsProgress OrElse progressCopy Is Nothing OrElse progressCopy.没有可恢复进度, Nothing, progressCopy),
+                .输入文件大小 = 输入文件大小, .媒体总时长 = If(String.IsNullOrEmpty(媒体总时长), Nothing, 媒体总时长),
+                .AviSynthCachePath = If(String.IsNullOrEmpty(AviSynthCachePath), Nothing, AviSynthCachePath),
+                .VapourSynthCachePath = If(String.IsNullOrEmpty(VapourSynthCachePath), Nothing, VapourSynthCachePath),
                 .恢复进程ID = 恢复进程ID, .进程启动时间Utc = 进程启动时间Utc, .已保存耗时 = 总耗时,
-                .恢复输出大小KB = If(progressCopy?.输出大小KB, 恢复输出大小KB)
+                .恢复输出大小KB = If(needsProgress, If(progressCopy?.输出大小KB, 恢复输出大小KB), 0L)
             }
         End SyncLock
     End Function
@@ -416,7 +421,7 @@ Public Class 编码任务_v6
 
     Private Sub 记录输出(文本 As String, 类别 As 编码任务日志类别_v6, Optional 步骤项 As 编码步骤_v6 = Nothing)
         If 文本 Is Nothing Then Return
-        Dim isError = 类别 = 编码任务日志类别_v6.错误 OrElse 编码队列_v6.是否错误输出(文本)
+        Dim isError = 类别 = 编码任务日志类别_v6.错误
         Dim isProgress = 类别 = 编码任务日志类别_v6.进度 AndAlso Not isError
         Dim stageName = If(步骤项?.显示名称, If(当前步骤?.显示名称, ""))
         保留任务日志(文本, stageName, isError, isProgress)
@@ -475,7 +480,8 @@ Public Class 编码任务_v6
                 进度.当前阶段 = stepItem.显示名称
                 记录输出($"[3FUI] 开始阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 编码队列_v6.通知任务更新(Me)
-                Dim exitCode = Await 运行步骤Async(stepItem)
+                Dim 诊断 As New FFmpeg错误诊断_v6()
+                Dim exitCode = Await 运行步骤Async(stepItem, 诊断)
                 If Not 是当前执行(执行标识) Then Exit While
                 If 手动停止 Then
                     stepItem.状态 = 编码步骤状态_v6.已停止
@@ -491,8 +497,10 @@ Public Class 编码任务_v6
                     记录输出(message, 编码任务日志类别_v6.错误, stepItem)
                     编码队列_v6.标记任务出错()
                     失败后清理输出()
+                    If 诊断.原文 IsNot Nothing Then 记录输出("[3FUI] 关键日志：" & 限制日志长度(诊断.原文, 512), 编码任务日志类别_v6.错误, stepItem)
+                    记录输出("[3FUI] 处理建议：" & 诊断.建议, 编码任务日志类别_v6.错误, stepItem)
                     If stepItem.阶段 <> 预设数据_v6.命令行阶段.FFprobe获取时长 Then
-                        编码队列新手提示_v6.提示FFmpeg错误退出(exitCode)
+                        编码队列新手提示_v6.提示FFmpeg错误退出(exitCode, 诊断.建议)
                     End If
                     Exit While
                 End If
@@ -501,7 +509,7 @@ Public Class 编码任务_v6
                 If stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then
                     媒体总时长 = stepItem.FFprobe时长
                     If String.IsNullOrWhiteSpace(媒体总时长) Then
-                        Const message As String = "[3FUI] ffprobe 未能获取媒体总时长"
+                        Const message As String = "[3FUI] ffprobe 未能获取媒体总时长。请检查文件是否完整。若是直播或时长未知的素材，请改用不依赖总时长的预设。"
                         状态 = 编码任务状态_v6.错误
                         记录输出(message, 编码任务日志类别_v6.错误, stepItem)
                         编码队列_v6.标记任务出错()
@@ -609,7 +617,7 @@ Public Class 编码任务_v6
         }
     End Function
 
-    Private Async Function 运行步骤Async(stepItem As 编码步骤_v6) As Task(Of Integer)
+    Private Async Function 运行步骤Async(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6) As Task(Of Integer)
         Const ERROR_FILE_NOT_FOUND As Integer = 2
         Const ERROR_PATH_NOT_FOUND As Integer = 3
         Dim 是FFprobe = stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长
@@ -617,8 +625,8 @@ Public Class 编码任务_v6
         Dim process As New Process With {.StartInfo = 创建媒体进程启动信息(参数, 是FFprobe)}
         stepItem.实际执行文件名 = process.StartInfo.FileName
         stepItem.实际执行参数 = process.StartInfo.Arguments
-        Dim outputHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, e.Data)
-        Dim errorHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, e.Data, False)
+        Dim outputHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, 诊断, e.Data)
+        Dim errorHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, 诊断, e.Data, False)
         AddHandler process.OutputDataReceived, outputHandler
         AddHandler process.ErrorDataReceived, errorHandler
         Dim processId As Integer = 0
@@ -673,14 +681,14 @@ Public Class 编码任务_v6
         End Try
     End Function
 
-    Private Sub 处理输出(stepItem As 编码步骤_v6, line As String, Optional 是标准输出 As Boolean = True)
+    Private Sub 处理输出(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6, line As String, Optional 是标准输出 As Boolean = True)
         If line Is Nothing Then Exit Sub
         SyncLock 输出锁
-            处理输出核心(stepItem, line, 是标准输出)
+            处理输出核心(stepItem, 诊断, line, 是标准输出)
         End SyncLock
     End Sub
 
-    Private Sub 处理输出核心(stepItem As 编码步骤_v6, line As String, 是标准输出 As Boolean)
+    Private Sub 处理输出核心(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6, line As String, 是标准输出 As Boolean)
         If 是标准输出 AndAlso stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 AndAlso stepItem.FFprobe时长 = "" Then
             Dim duration As Double
             If Double.TryParse(line.AsSpan().Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, duration) AndAlso
@@ -706,7 +714,9 @@ Public Class 编码任务_v6
                 编码队列_v6.请求保存任务(Me)
             End If
         End If
-        记录输出(line, If(isProgressLine, 编码任务日志类别_v6.进度, 编码任务日志类别_v6.输出), stepItem)
+        Dim 类别 = If(isProgressLine, 编码任务日志类别_v6.进度, 编码任务日志类别_v6.输出)
+        If Not isProgressLine AndAlso 诊断.接收(line) Then 类别 = 编码任务日志类别_v6.错误
+        记录输出(line, 类别, stepItem)
         If isProgressLine Then
             编码队列_v6.通知任务更新(Me, 立即刷新:=False)
         End If

@@ -1,3 +1,4 @@
+Imports System.Threading.Tasks
 Imports System.Globalization
 Imports System.IO
 Imports System.Text
@@ -58,13 +59,12 @@ Partial Public Class 编码队列_v6
     Friend Shared Event 任务需立即刷新()
     Friend Shared Event 插件事件已触发(事件名称 As String, 任务 As 编码任务_v6, 日志 As 编码任务日志条目_v6)
 
-    Public Shared Property 错误输出匹配字符串列表 As New List(Of String) From {"Error", "Invalid", "cannot", "failed", "not supported", "require", "must be", "Could not", "is experimental", "if you want to use it", "Nothing was written", "Unable to choose"}
     Public Shared ReadOnly Property 华强买瓜宇宙任务名称列表 As New List(Of String) From {"有一个人前来买瓜", "哥们，这瓜多少钱一斤啊", "两块钱一斤", "这瓜皮子是金子做的还是瓜粒子是金子做的", "你瞧瞧现在这哪有瓜啊", "这都是大棚的瓜", "你嫌贵我还嫌贵呢", "你这瓜保熟嘛", "我开水果摊的能卖你生瓜蛋子", "我问你这瓜保熟嘛", "你是故意找茬是不是", "你要不要吧", "这瓜要熟我肯定要啊", "那它要是不熟怎么办啊", "要是不熟，我自己吃了它，满意了吧", "十五斤三十块", "你这哪够十五斤呐，你这秤有问题啊", "你TM故意找茬是不是，你到底要不要", "吸铁石", "这瓜要生的你自己吞进去啊", "你TM劈我瓜是吧", "萨日朗~"
     }
 
     Public Shared Function 是否错误输出(line As String) As Boolean
         If String.IsNullOrEmpty(line) Then Return False
-        Return 错误输出匹配字符串列表.Any(Function(keyword) line.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+        Return FFmpeg错误诊断_v6.是否错误输出(line)
     End Function
 
     Public Shared Function 是否进度输出(line As String) As Boolean
@@ -268,20 +268,37 @@ Partial Public Class 编码队列_v6
         Return 添加预设任务批量(specs, 预设数据)
     End Function
 
-    Private Shared Function 添加预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), 预设数据 As 预设数据_v6) As List(Of 编码任务_v6)
+    Public Shared Async Function 批量添加预设任务Async(输入文件列表 As IEnumerable(Of String), 预设数据 As 预设数据_v6) As Task(Of Integer)
+        If 输入文件列表 Is Nothing OrElse 预设数据 Is Nothing Then Return 0
+        Dim paths = 输入文件列表.Where(Function(pathValue) Not String.IsNullOrWhiteSpace(pathValue)).ToArray()
+        If paths.Length = 0 Then Return 0
+        Dim specs = Await Task.Run(Function() paths.Select(Function(inputPath) New 批量预设任务输入_v6 With {
+            .输入文件 = inputPath, .任务名称 = Path.GetFileName(inputPath)
+        }).ToList())
+        Dim added = Await Task.Run(Function() 准备预设任务批量(specs, 预设数据))
+        发布预设任务批量(added)
+        Return added.Count
+    End Function
+
+    Private Shared Function 准备预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), 预设数据 As 预设数据_v6) As List(Of 编码任务_v6)
         Dim added As New List(Of 编码任务_v6)
         If 预设数据 Is Nothing Then Return added
-        Dim clonePreset = 预设管理_v6.创建预设克隆工厂(预设数据)
+        ' 每批只创建一份独立快照；同批任务共享只读预设，编辑任务时通过替换实例隔离修改。
+        Dim presetSnapshot = 预设管理_v6.克隆预设数据(预设数据)
         For Each spec In If(specs, Array.Empty(Of 批量预设任务输入_v6)())
             If spec Is Nothing OrElse String.IsNullOrWhiteSpace(spec.输入文件) Then Continue For
             added.Add(New 编码任务_v6 With {
                 .输入文件 = spec.输入文件,
                 .输出文件 = If(spec.输出文件, ""),
                 .任务名称 = 应用任务名称混淆(If(String.IsNullOrWhiteSpace(spec.任务名称), Path.GetFileName(spec.输入文件), spec.任务名称)),
-                .预设数据 = clonePreset()
+                .预设数据 = presetSnapshot
             })
         Next
-        If added.Count = 0 Then Return added
+        Return added
+    End Function
+
+    Private Shared Sub 发布预设任务批量(added As List(Of 编码任务_v6))
+        If added Is Nothing OrElse added.Count = 0 Then Return
         Dim 应启动空闲队列 As Boolean
         Dim 新任务起始索引 As Integer
         SyncLock 队列锁
@@ -299,6 +316,11 @@ Partial Public Class 编码队列_v6
         Next
         RaiseEvent 队列已变化()
         If 应启动空闲队列 Then 请求自动调度(新任务起始索引)
+    End Sub
+
+    Private Shared Function 添加预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), 预设数据 As 预设数据_v6) As List(Of 编码任务_v6)
+        Dim added = 准备预设任务批量(specs, 预设数据)
+        发布预设任务批量(added)
         Return added
     End Function
 
@@ -330,8 +352,25 @@ Partial Public Class 编码队列_v6
     Public Shared Function 添加来自参数面板的文件(files As IEnumerable(Of String), 参数面板 As Form_v6_参数面板) As Integer
         If files Is Nothing OrElse 参数面板 Is Nothing Then Return 0
         Dim preset = 预设管理_v6.从面板创建预设(参数面板)
+        If Not 预设管理_v6.验证可添加任务(preset) Then Return 0
+        Dim expanded = 展开待添加文件(files)
+        Return 批量添加预设任务(expanded, preset).Count
+    End Function
+
+    Public Shared Async Function 添加来自参数面板的文件Async(files As IEnumerable(Of String), 参数面板 As Form_v6_参数面板) As Task(Of Integer)
+        If files Is Nothing OrElse 参数面板 Is Nothing Then Return 0
+        Dim paths = files.Where(Function(file) Not String.IsNullOrWhiteSpace(file)).ToArray()
+        If paths.Length = 0 Then Return 0
+        Dim preset = 预设管理_v6.从面板创建预设(参数面板)
+        If Not 预设管理_v6.验证可添加任务(preset) Then Return 0
+        Dim expanded = Await Task.Run(Function() 展开待添加文件(paths))
+        If expanded.Count = 0 Then Return 0
+        Return Await 批量添加预设任务Async(expanded, preset)
+    End Function
+
+    Private Shared Function 展开待添加文件(files As IEnumerable(Of String)) As List(Of String)
         Dim expanded As New List(Of String)
-        For Each file In files
+        For Each file In If(files, Array.Empty(Of String)())
             If String.IsNullOrWhiteSpace(file) Then Continue For
             If Directory.Exists(file) Then
                 For Each child In Directory.GetFiles(file, "*", SearchOption.AllDirectories)
@@ -341,9 +380,7 @@ Partial Public Class 编码队列_v6
                 expanded.Add(If(设置_v6.实例对象.转译模式, 转译模式处理路径(file), file))
             End If
         Next
-        If expanded.Count = 0 Then Return 0
-        If Not 预设管理_v6.验证可添加任务(preset) Then Return 0
-        Return 批量添加预设任务(expanded, preset).Count
+        Return expanded
     End Function
 
     Public Shared Function 同步未处理预设任务(预设数据 As 预设数据_v6) As 预设同步结果

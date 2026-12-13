@@ -300,7 +300,7 @@ Partial Public Class AgentLocalTools
                     Return Agent工具封装_v6.设置准备文件(Agent通用工具_v6.GetJsonStringArray(args, "paths"), Agent通用工具_v6.GetJsonString(args, "mode"))
                 Case "submit_prepare_files_to_queue"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
-                    Return Agent工具封装_v6.提交准备文件到队列()
+                    Return Await Agent工具封装_v6.提交准备文件到队列Async(cancellationToken)
                 Case "get_integrated_tool_state"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
                     Return Agent工具封装_v6.获取集成工具状态(Agent通用工具_v6.GetJsonString(args, "tool"))

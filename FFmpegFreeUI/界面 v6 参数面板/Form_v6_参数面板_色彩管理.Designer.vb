@@ -928,11 +928,11 @@ Partial Class Form_v6_参数面板_色彩管理
         ' 
         HCL_预先转换.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_预先转换.Dock = DockStyle.Fill
-        HCL_预先转换.Location = New Point(510, 10)
+        HCL_预先转换.Location = New Point(585, 10)
         HCL_预先转换.Margin = New Padding(2)
         HCL_预先转换.Name = "HCL_预先转换"
         HCL_预先转换.Padding = New Padding(10, 0, 0, 0)
-        HCL_预先转换.Size = New Size(292, 32)
+        HCL_预先转换.Size = New Size(217, 32)
         HCL_预先转换.TabIndex = 3
         HCL_预先转换.Text = "预先转换"
         HCL_预先转换.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
@@ -962,7 +962,7 @@ Partial Class Form_v6_参数面板_色彩管理
         MCB_像素格式预先转换.Items.Add("yuv444p")
         MCB_像素格式预先转换.Items.Add("yuv444p10le")
         MCB_像素格式预先转换.Items.Add("p010le")
-        MCB_像素格式预先转换.Location = New Point(335, 10)
+        MCB_像素格式预先转换.Location = New Point(410, 10)
         MCB_像素格式预先转换.Margin = New Padding(2, 2, 2, 2)
         MCB_像素格式预先转换.Name = "MCB_像素格式预先转换"
         MCB_像素格式预先转换.Padding = New Padding(10, 0, 10, 0)
@@ -979,7 +979,7 @@ Partial Class Form_v6_参数面板_色彩管理
         ' 
         HCL_最终输出.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_最终输出.Dock = DockStyle.Left
-        HCL_最终输出.Location = New Point(175, 10)
+        HCL_最终输出.Location = New Point(250, 10)
         HCL_最终输出.Margin = New Padding(2)
         HCL_最终输出.Name = "HCL_最终输出"
         HCL_最终输出.Padding = New Padding(10, 0, 0, 0)
@@ -1012,7 +1012,7 @@ Partial Class Form_v6_参数面板_色彩管理
         MCB_像素格式.PrefixForeColor = Color.Orange
         MCB_像素格式.PrefixGap = 10
         MCB_像素格式.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_像素格式.Size = New Size(175, 32)
+        MCB_像素格式.Size = New Size(250, 32)
         MCB_像素格式.TabIndex = 0
         MCB_像素格式.ToolTipGap = -1
         MCB_像素格式.ToolTipMaxWidth = 350

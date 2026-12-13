@@ -1,3 +1,4 @@
+Imports System.Threading.Tasks
 Imports System.IO
 Imports LakeUI
 
@@ -125,27 +126,53 @@ Public Class Form_v6_编码队列
         更新标题(编码队列_v6.获取队列快照())
     End Sub
 
-    Private Sub 刷新整表()
-        If 正在刷新列表 Then Exit Sub
+    Private Async Sub 刷新整表()
+        If 正在刷新列表 Then
+            SyncLock 刷新锁
+                待刷新整表 = True
+            End SyncLock
+            Return
+        End If
         正在刷新列表 = True
-        UltraDetailListView1.BeginUpdate()
+        Dim updating As Boolean
         Try
             Dim snapshot = 编码队列_v6.获取队列快照()
             Dim oldRows = New Dictionary(Of String, UltraDetailListView.ListItem)(任务行)
+            UltraDetailListView1.BeginUpdate()
+            updating = True
             UltraDetailListView1.Items.Clear()
             任务行.Clear()
-            For Each task In snapshot
+            For index = 0 To snapshot.Count - 1
+                If IsDisposed OrElse Disposing Then Return
+                Dim task = snapshot(index)
                 Dim item As UltraDetailListView.ListItem = Nothing
-                If Not oldRows.TryGetValue(task.ID, item) Then item = 创建任务行(task)
+                If Not oldRows.TryGetValue(task.ID, item) Then
+                    item = 创建任务行(task)
+                    ' Populate detached cells first; attached text changes invalidate every row's height cache.
+                    展示策略.应用(task, item)
+                End If
                 UltraDetailListView1.Items.Add(item)
                 任务行(task.ID) = item
-                刷新任务行(task)
+                If oldRows.ContainsKey(task.ID) Then 刷新任务行(task)
+                If (index + 1) Mod 200 = 0 AndAlso index + 1 < snapshot.Count Then
+                    ' Keep the control update suspended across yields so each batch does not rebuild every row.
+                    Await System.Threading.Tasks.Task.Yield()
+                    If IsDisposed OrElse Disposing Then Return
+                End If
             Next
             更新标题(snapshot)
+        Catch ex As Exception
+            Trace.TraceWarning("刷新编码队列列表失败：" & ex.Message)
         Finally
-            UltraDetailListView1.EndUpdate()
+            If updating AndAlso Not IsDisposed AndAlso Not Disposing Then UltraDetailListView1.EndUpdate()
             正在刷新列表 = False
         End Try
+        Dim refreshAgain As Boolean
+        SyncLock 刷新锁
+            refreshAgain = 待刷新整表
+            待刷新整表 = False
+        End SyncLock
+        If refreshAgain AndAlso Not IsDisposed AndAlso Not Disposing Then 刷新整表()
     End Sub
 
     Private Function 创建任务行(task As 编码任务_v6) As UltraDetailListView.ListItem
@@ -226,12 +253,21 @@ Public Class Form_v6_编码队列
         AddHandler 右键菜单.Items(3).Click, AddressOf 查看任务参数
     End Sub
 
-    Private Sub 添加文件到队列()
+    Private Async Sub 添加文件到队列()
+        Dim files As String()
         Using d As New OpenFileDialog With {.Multiselect = True, .Filter = "所有文件|*.*"}
             If d.ShowDialog(Me) <> DialogResult.OK Then Exit Sub
-            Dim count = 编码队列_v6.添加来自参数面板的文件(d.FileNames, Form_v6_参数面板)
-            If count > 0 Then ExFloatingTip(ModernButton8, $"已添加 {count} 个任务", 1200)
+            files = d.FileNames
         End Using
+        ModernButton8.Enabled = False
+        Try
+            Dim count = Await 编码队列_v6.添加来自参数面板的文件Async(files, Form_v6_参数面板)
+            If count > 0 Then ExFloatingTip(ModernButton8, $"已添加 {count} 个任务", 1200)
+        Catch ex As Exception
+            ExFloatingTip(ModernButton8, $"添加任务失败：{ex.Message}", 3000)
+        Finally
+            If Not IsDisposed AndAlso Not Disposing Then ModernButton8.Enabled = True
+        End Try
     End Sub
 
     Private Sub 复制选中任务命令行()
@@ -450,11 +486,15 @@ Public Class Form_v6_编码队列
         e.Effect = If(e.Data.GetDataPresent(DataFormats.FileDrop), DragDropEffects.Copy, DragDropEffects.None)
     End Sub
 
-    Private Sub UltraDetailListView1_DragDrop(sender As Object, e As DragEventArgs) Handles UltraDetailListView1.DragDrop
+    Private Async Sub UltraDetailListView1_DragDrop(sender As Object, e As DragEventArgs) Handles UltraDetailListView1.DragDrop
         Dim files = TryCast(e.Data.GetData(DataFormats.FileDrop), String())
         If files Is Nothing OrElse files.Length = 0 Then Exit Sub
-        Dim count = 编码队列_v6.添加来自参数面板的文件(files, Form_v6_参数面板)
-        If count > 0 Then ExFloatingTip(UltraDetailListView1, $"已添加 {count} 个任务", 1200)
+        Try
+            Dim count = Await 编码队列_v6.添加来自参数面板的文件Async(files, Form_v6_参数面板)
+            If count > 0 Then ExFloatingTip(UltraDetailListView1, $"已添加 {count} 个任务", 1200)
+        Catch ex As Exception
+            ExFloatingTip(UltraDetailListView1, $"添加任务失败：{ex.Message}", 3000)
+        End Try
     End Sub
 
     Private Sub UltraDetailListView1_MouseUp(sender As Object, e As MouseEventArgs) Handles UltraDetailListView1.MouseUp

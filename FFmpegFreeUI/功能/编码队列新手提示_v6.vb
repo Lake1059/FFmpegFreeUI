@@ -15,8 +15,8 @@ Friend NotInheritable Class 编码队列新手提示_v6
         请求提示(提示类型.找不到程序, Sub(主窗体) 显示找不到程序提示(主窗体, 程序名称))
     End Sub
 
-    Friend Shared Sub 提示FFmpeg错误退出(退出码 As Integer)
-        请求提示(提示类型.FFmpeg错误退出, Sub(主窗体) 显示FFmpeg错误退出提示(主窗体, 退出码))
+    Friend Shared Sub 提示FFmpeg错误退出(退出码 As Integer, 建议 As String)
+        请求提示(提示类型.FFmpeg错误退出, Sub(主窗体) 显示FFmpeg错误退出提示(主窗体, 退出码, 建议))
     End Sub
 
     Private Shared Sub 请求提示(类型 As 提示类型, 显示 As Action(Of FormMain_v6))
@@ -56,14 +56,14 @@ Friend NotInheritable Class 编码队列新手提示_v6
         End Try
     End Sub
 
-    Private Shared Sub 显示FFmpeg错误退出提示(主窗体 As FormMain_v6, 退出码 As Integer)
+    Private Shared Sub 显示FFmpeg错误退出提示(主窗体 As FormMain_v6, 退出码 As Integer, 建议 As String)
         Dim 设置 = 设置_v6.实例对象
         If 设置.不再提示列表.Contains(FFmpeg错误退出提示标识) Then Return
         Dim 暂停至 = 设置.FFmpeg错误退出提示暂停至
         If 暂停至.HasValue AndAlso DateOnly.FromDateTime(Date.Today) < 暂停至.Value Then Return
 
-        Const 标题 As String = "任务报错正确处理流程"
-        Dim 正文 = $"{vbCrLf}经典咏流传：请提供详细日志的截图或文本，而不是这个对话框的截图！{vbCrLf}遇到错误第一反应是调查和问，而不是原地抱怨！{vbCrLf}{vbCrLf}3FUI 是有任务的完整日志的，双击错误任务打开日志窗口，或者使用右键菜单，或者在左上角管理菜单里。{vbCrLf}{vbCrLf}提供日志请提供完整，不要就视野里那一点，很多神人提供个日志堪比抄他家好像多看一点就会爆炸，日志窗口的默认视野很可能没显示到关键问题，动动鼠标滚轮往上翻一翻，滚轮坏了或者史前鼠标没滚轮就去拉滚动条。{vbCrLf}{vbCrLf}Agent 不是摆设，都会配置端点了那这点思维意识要有，不好意思加群还不好意思问 AI 吗。MAN, WHAT CAN I SAY!"
+        Dim 标题 = $"编码失败（退出码 {退出码}）"
+        Dim 正文 = $"{vbCrLf}{建议}{vbCrLf}{vbCrLf}双击队列中出错的任务，查看日志末尾的原始报错和建议。若需帮助，请复制完整日志并隐去私人路径和网址中的密钥。"
         Dim 按钮文字 As String() = {"知道了", "今日不再提醒", "本月不再提醒", "我是大佬，永远不要提醒"}
         If 主窗体.WindowState = FormWindowState.Minimized Then 主窗体.WindowState = FormWindowState.Normal
         Dim 选择 = ExOverlayMsgBox(主窗体, 正文, 按钮文字, 标题,, 0)

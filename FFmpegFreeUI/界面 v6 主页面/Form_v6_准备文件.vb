@@ -1,3 +1,4 @@
+Imports System.Threading.Tasks
 Imports System.Globalization
 Imports System.IO
 Imports LakeUI
@@ -175,10 +176,14 @@ Public Class Form_v6_准备文件
         Return $"准备文件列表：{UltraDetailListView1.Items.Count} 个文件"
     End Function
 
-    Public Function Agent加入编码队列() As String
-        Dim beforeCount = UltraDetailListView1.Items.Count
-        MB_加入编码队列_Click(MB_加入编码队列, EventArgs.Empty)
-        Return $"已请求将准备文件加入编码队列，原列表 {beforeCount} 个文件，当前剩余 {UltraDetailListView1.Items.Count} 个文件"
+    Public Async Function Agent加入编码队列Async() As Task(Of String)
+        Dim files = UltraDetailListView1.Items.Select(Function(item) 获取项路径(item)).ToArray()
+        If files.Length = 0 Then Return "准备文件列表为空"
+        Dim missing = Await Task.Run(Function() files.FirstOrDefault(Function(pathValue) Not File.Exists(pathValue)))
+        If Not String.IsNullOrEmpty(missing) Then Return $"文件不存在：{missing}"
+        Dim count = Await 编码队列_v6.添加来自参数面板的文件Async(files, Form_v6_参数面板)
+        If count > 0 Then UltraDetailListView1.Items.Clear()
+        Return $"已将 {count} 个准备文件加入编码队列"
     End Function
 
     Private Function 创建文件项(file As String) As UltraDetailListView.ListItem
@@ -326,35 +331,34 @@ Public Class Form_v6_准备文件
         调整列宽()
     End Sub
 
-    Private Sub MB_加入编码队列_Click(sender As Object, e As EventArgs) Handles MB_加入编码队列.Click
+    Private Async Sub MB_加入编码队列_Click(sender As Object, e As EventArgs) Handles MB_加入编码队列.Click
         If UltraDetailListView1.Items.Count = 0 Then
             ExFloatingTip(UltraDetailListView1, "请先添加文件", 1800)
             Exit Sub
         End If
 
-        Dim missing = 查找缺失文件()
-        If missing <> "" Then
-            ExFloatingTip(UltraDetailListView1, $"文件不存在：{missing}", 2600)
-            Exit Sub
-        End If
+        Dim files = UltraDetailListView1.Items.Select(Function(item) 获取项路径(item)).ToArray()
+        MB_加入编码队列.Enabled = False
+        Try
+            Dim missing = Await Task.Run(Function() files.FirstOrDefault(Function(pathValue) Not File.Exists(pathValue)))
+            If Not String.IsNullOrEmpty(missing) Then
+                ExFloatingTip(UltraDetailListView1, $"文件不存在：{missing}", 2600)
+                Exit Sub
+            End If
 
-        Dim files = UltraDetailListView1.Items.Select(Function(item) 获取项路径(item)).ToList()
-        Dim count = 编码队列_v6.添加来自参数面板的文件(files, Form_v6_参数面板)
-        If count <= 0 Then Exit Sub
+            Dim count = Await 编码队列_v6.添加来自参数面板的文件Async(files, Form_v6_参数面板)
+            If count <= 0 Then Exit Sub
 
-        UltraDetailListView1.Items.Clear()
-        调整列宽()
-        FormMain_v6.ModernTabListControl1.SelectedIndex = 2
-        ExFloatingTip(Form_v6_编码队列.UltraDetailListView1, $"已添加 {count} 个任务", 1200)
+            UltraDetailListView1.Items.Clear()
+            调整列宽()
+            FormMain_v6.ModernTabListControl1.SelectedIndex = 2
+            ExFloatingTip(Form_v6_编码队列.UltraDetailListView1, $"已添加 {count} 个任务", 1200)
+        Catch ex As Exception
+            ExFloatingTip(UltraDetailListView1, $"添加任务失败：{ex.Message}", 3000)
+        Finally
+            If Not IsDisposed AndAlso Not Disposing Then MB_加入编码队列.Enabled = True
+        End Try
     End Sub
-
-    Private Function 查找缺失文件() As String
-        For Each item In UltraDetailListView1.Items
-            Dim pathValue = 获取项路径(item)
-            If Not File.Exists(pathValue) Then Return pathValue
-        Next
-        Return ""
-    End Function
 
     Private Sub MCB_排序_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_排序.SelectedIndexChanged
         If 正在重置排序选择 OrElse MCB_排序.SelectedIndex < 0 Then Exit Sub

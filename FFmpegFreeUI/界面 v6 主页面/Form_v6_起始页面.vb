@@ -8,7 +8,7 @@ Public Class Form_v6_起始页面
 
     Private Sub Form_v6_起始页面_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.MarkDownViewer1.Text = "
-> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型的回答一律视为全错，不容异议
+> 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型回答一律视为全错，不容异议
 - [3FUI GitHub 仓库](https://github.com/Lake1059/FFmpegFreeUI)
 - 官网 [ffmpegfreeui.top](https://ffmpegfreeui.top)<br>此为长域名，短域名将于 2028 年废弃
 - [3FUI 开发者主页](https://space.bilibili.com/319785096) (哔哩哔哩)<br>唯一动态发布地，无其他流媒体账号
@@ -52,15 +52,18 @@ Public Class Form_v6_起始页面
 #### [VS Player / VSP](https://github.com/user-Wing/VS-Renderer-GUI) 3FP 社区版
 **作者：user-Wing**   3FP 主流技术栈版，另一种发展方向的 3FP，小功能更多
 
-#### [VideoEnhancer on 3FUI](https://github.com/user-Wing/VS-Renderer-GUI) AI 超分补帧
+#### [VideoEnhancer on 3FUI](https://github.com/maxzrb/VideoEnhancer AI 超分补帧
 **作者：user-Wing**   将市面主流的超分和补帧模型接入 3FUI
 "
 
         Me.MarkDownViewer3.Text =
 "
-#### 2026-12-14
+#### v6.6.9
+6.3 Astra 的实力你是知道的，一上任就为我们带来综合性能提升超百倍的全新队列自恢复机制，整理了 ffmpeg 上千条错误对应的解决办法来方便新手，还有帧率更高的平滑滚动能更好地利用 GPU 性能，并且让新的渲染后端在设计器中的性能又恢复到了原生水平；其实一开始我的钱包是拒绝的，但是我试了一下之后，哇~，爆率真的很高，还送意外惊喜
+-----
+#### 2026-12-13
 劳大，把起始页改成这么复古的风格真的好吗，怎么长得跟史前论坛一样
-> 那软件更新板块不还是原来的风格嘛，我故意保留了这一部分，这样你才知道是升级了而不是被夺舍了，并且以后每周我都可以用这个水更新了 (bushi)
+> MAN~，那软件更新板块不还是原来的风格嘛，我故意保留了这一部分，这样你才知道是升级了而不是被夺舍了，并且以后每周我都可以用这个水更新了 (bushi)
 -----
 #### 2026-12-12
 发现了 [NagatoAsa/ffmpegfreeui-rs](https://github.com/NagatoAsa/ffmpegfreeui-rs) 使用 Rust 重写的 3FUI 跨平台独立项目
@@ -75,8 +78,8 @@ Public Class Form_v6_起始页面
 > 不知道 Adobe 看了是什么心情
 -----
 #### 2026-12
-内部成员发布 [luoye-cpu/ffmpegfreeui-vmafx](https://github.com/luoye-cpu/ffmpegfreeui-vmafx) 将 VMAFx 评测加入 3FUI
-> 戈门！
+内部成员发布 [luoye-cpu/ffmpegfreeui-vmafx](https://github.com/luoye-cpu/ffmpegfreeui-vmafx) 将 VMAFx GPU 评测加入 3FUI
+> 戈门的冲浪速度总是那么超前
 -----
 #### 2026-12
 内部成员发布 [CialloKing/FFmpeg-Command-Forge](https://github.com/CialloKing/FFmpeg-Command-Forge) 3FUI 的 网页端离线命令行生成器
@@ -121,53 +124,6 @@ Public Class Form_v6_起始页面
         If ExOverlayMsgBox(FormMain_v6, $"强制检查更新器更新？{If(网络功能.检查更新器更新最后一次错误 <> "", vbCrLf & vbCrLf & "最后的错误信息：" & 网络功能.检查更新器更新最后一次错误, "")}", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
             网络功能.检查更新器更新(True)
         End If
-    End Sub
-
-
-    <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
-    Private Sub MB_3FP极简本地播放器_Click(sender As Object, e As EventArgs)
-        Select Case ExOverlayMsgBox(FormMain_v6, "
-3FP 不是市面上常见的套壳播放器，采用自主 D3D11 渲染引擎，由 avcodec 等 dll 解码后直接送到自己的渲染逻辑中，没有任何第三方插手，全 GPU 渲染链路 + 真实高亮 HDR 支持，占用极低，功能极简，可完全取代普通人的日常本地播放需求，也支持单独的音频和图片。同时色彩超级精准，达到全球T0梯队。
-
-私有协议：3FP 作为 3FUI 的全新可视化剪辑区间交互软件，当 3FP 切换至剪辑区间模式时键盘方向键变为帧级精确操作以及提供帧级时间戳显示，可一键送入 3FUI 的参数面板。
-
-过老的 Win10 版本不兼容，强烈推荐 Windows 10 22H2+
-界面仿 PotPlayer 设计，更易于上手，但功能有较大差别
-理论上支持 ffmpeg 的全部编码，工程上需要逐步适配
-使用 WASAPI 音频输出，支持独占模式以提供最佳音质
-支持播放列表，可用于大屏幕的音乐播放，支持 LRC 滚动歌词
-支持 SRT / ASS / SSA / SUP / MKS 字幕
-支持 MKA 外挂音轨
-支持哔哩哔哩规范的弹幕
-支持 360° 全景视频，自由控制镜头角度和视野角度
-自由切换 HDR\原始SDR\映射SDR，适配不同观看需求
-HDR 映射 SDR 可调整参考亮度以适配不同制作水平的片源", {"立即下载", "前往仓库查看", "现在不"}, "获取 FFF.Player / 3FP")
-            Case 0
-                Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFF_Project/releases", .UseShellExecute = True})
-            Case 1
-                Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFF_Project", .UseShellExecute = True})
-        End Select
-    End Sub
-
-    <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
-    Private Sub MB_3FR单源录制器_Click(sender As Object, e As EventArgs)
-        Select Case ExOverlayMsgBox(FormMain_v6, "
-3FR 是一款简单明确的单源录屏软件，它不对标市面上任何产品，而是一条全新的赛道：3FR 将常规录屏软件的简单快速和近似 OBS 的专业控制进行了融合，可谓是又简单又专业。
-
-最低系统要求 Windows 10 1803，推荐 Windows 10 2004+
-只使用 WGC 进行窗口捕获 + 显示器捕获，反作弊安全
-收录 AV1/HEVC/AVC 的软件编码器和红绿蓝三家硬件编码器
-自由使用 CRF/CQ/QP/自定义参数 来进行质量控制
-支持 CFR/VFR 自由切换
-支持 420/422/444 采样，支持 8bit/10bit
-支持 HDR PQ，可调节 SDR 亮度和 HDR 最大亮度
-音频收录 AAC/NMR/FDK，无损支持 WAV 24bit/32bit 和 FLAC
-MKV 直出，无混流合成步骤，被中断仍可正常播放", {"立即下载", "前往仓库查看", "现在不"}, "获取 FFF.Recorder / 3FR")
-            Case 0
-                Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFF_Project/releases", .UseShellExecute = True})
-            Case 1
-                Process.Start(New ProcessStartInfo With {.FileName = "https://github.com/Lake1059/FFF_Project", .UseShellExecute = True})
-        End Select
     End Sub
 
 End Class

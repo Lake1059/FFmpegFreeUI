@@ -35,8 +35,8 @@ Public NotInheritable Class Agent工具封装_v6
         Return UI(Function() Form_v6_准备文件.Agent设置文件列表(paths, mode))
     End Function
 
-    Public Shared Function 提交准备文件到队列() As String
-        Return UI(Function() Form_v6_准备文件.Agent加入编码队列())
+    Public Shared Async Function 提交准备文件到队列Async(Optional cancellationToken As Threading.CancellationToken = Nothing) As Task(Of String)
+        Return Await UIAsync(Function() Form_v6_准备文件.Agent加入编码队列Async(), cancellationToken)
     End Function
 
     Public Shared Function 获取集成工具状态(tool As String) As String
