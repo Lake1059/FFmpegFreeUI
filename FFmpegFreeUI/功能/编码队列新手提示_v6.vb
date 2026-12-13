@@ -20,23 +20,33 @@ Friend NotInheritable Class 编码队列新手提示_v6
     End Sub
 
     Private Shared Sub 请求提示(类型 As 提示类型, 显示 As Action(Of FormMain_v6))
-        UI同步上下文?.Post(
-            Sub(状态)
-                If 待显示提示.Any(Function(提示) 提示.类型 = 类型) Then Return
-                待显示提示.Enqueue((类型, 显示))
-                If 待显示提示.Count = 1 Then 显示下一条提示()
-            End Sub, Nothing)
+        ' 队列关闭期间 UI 消息循环可能已退出，保留任务日志即可。
+        Dim context = TryCast(UI同步上下文, WindowsFormsSynchronizationContext)
+        If context Is Nothing Then Return
+        Try
+            context.Post(
+                Sub(状态)
+                    If 待显示提示.Any(Function(提示) 提示.类型 = 类型) Then Return
+                    待显示提示.Enqueue((类型, 显示))
+                    If 待显示提示.Count = 1 Then 显示下一条提示()
+                End Sub, Nothing)
+        Catch ex As InvalidOperationException
+            Diagnostics.Trace.TraceWarning(ex.Message)
+        End Try
     End Sub
 
     Private Shared Sub 显示下一条提示()
-        Try
-            Dim 主窗体 = FormMain_v6
-            If 主窗体.IsDisposed OrElse 主窗体.Disposing OrElse Not 主窗体.IsHandleCreated Then Return
-            待显示提示.Peek().显示(主窗体)
-        Finally
-            待显示提示.Dequeue()
-            If 待显示提示.Count > 0 Then UI同步上下文.Post(Sub(状态) 显示下一条提示(), Nothing)
-        End Try
+        While 待显示提示.Count > 0
+            Try
+                Dim 主窗体 = Application.OpenForms.OfType(Of FormMain_v6)().FirstOrDefault()
+                If 主窗体 IsNot Nothing AndAlso 主窗体.IsHandleCreated AndAlso Not 主窗体.Disposing Then 待显示提示.Peek().显示(主窗体)
+            Catch ex As Exception
+                ' 可选的新手提示不应阻断后续任务或引发第二个异常弹窗。
+                Diagnostics.Trace.TraceError(ex.ToString())
+            Finally
+                待显示提示.Dequeue()
+            End Try
+        End While
     End Sub
 
     Private Shared Sub 显示找不到程序提示(主窗体 As FormMain_v6, 程序名称 As String)
@@ -63,7 +73,7 @@ Friend NotInheritable Class 编码队列新手提示_v6
         If 暂停至.HasValue AndAlso DateOnly.FromDateTime(Date.Today) < 暂停至.Value Then Return
 
         Dim 标题 = $"编码失败（退出码 {退出码}）"
-        Dim 正文 = $"{vbCrLf}{建议}{vbCrLf}{vbCrLf}双击队列中出错的任务，查看日志末尾的原始报错和建议。若需帮助，请复制完整日志并隐去私人路径和网址中的密钥。"
+        Dim 正文 = $"{vbCrLf}{建议}{vbCrLf}{vbCrLf}双击队列中出错的任务或使用右键菜单打开任务日志窗口"
         Dim 按钮文字 As String() = {"知道了", "今日不再提醒", "本月不再提醒", "我是大佬，永远不要提醒"}
         If 主窗体.WindowState = FormWindowState.Minimized Then 主窗体.WindowState = FormWindowState.Normal
         Dim 选择 = ExOverlayMsgBox(主窗体, 正文, 按钮文字, 标题,, 0)

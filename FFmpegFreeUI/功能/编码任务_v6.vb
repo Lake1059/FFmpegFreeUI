@@ -318,6 +318,7 @@ Public Class 编码任务_v6
                               模式 = 编码任务日志显示模式_v6.当前阶段输出 OrElse
                               模式 = 编码任务日志显示模式_v6.进度日志
         Dim entries As List(Of 日志行) = Nothing
+        Dim progressStart As Integer
         SyncLock 进度锁
             需要重载 = 位置.日志代数 <> 日志代数 OrElse (includeProgress AndAlso 位置.进度日志代数 <> 进度日志代数)
             If 需要重载 Then 位置 = New 编码任务日志读取位置_v6 With {.日志代数 = 日志代数, .进度日志代数 = 进度日志代数}
@@ -332,6 +333,7 @@ Public Class 编码任务_v6
                 Next
                 位置.非进度行数 = 非进度日志.Count
             End If
+            progressStart = entries.Count
             If includeProgress AndAlso 进度日志 IsNot Nothing Then
                 For Each entry In 进度日志
                     If entry.序号 > 位置.最后序号 AndAlso 日志行符合筛选(entry, 模式, 阶段名) Then entries.Add(entry)
@@ -340,9 +342,20 @@ Public Class 编码任务_v6
             位置.最后序号 = 窗口日志序号
         End SyncLock
 
-        ' 两个缓存内部各自有序，仅在混合输出时按序号合并。
-        If includeProgress AndAlso 模式 <> 编码任务日志显示模式_v6.进度日志 Then entries.Sort(Function(left, right) left.序号.CompareTo(right.序号))
-        Return entries.Select(Function(entry) entry.文本).ToArray()
+        ' 两段分别有序，在锁外线性归并。进度环形队列滚动时不必反复排序完整日志。
+        If entries.Count = 0 Then Return Array.Empty(Of String)()
+        Dim result(entries.Count - 1) As String
+        Dim normal = 0, progress = progressStart
+        For i = 0 To result.Length - 1
+            If progress = entries.Count OrElse (normal < progressStart AndAlso entries(normal).序号 < entries(progress).序号) Then
+                result(i) = entries(normal).文本
+                normal += 1
+            Else
+                result(i) = entries(progress).文本
+                progress += 1
+            End If
+        Next
+        Return result
     End Function
 
     Private Shared Function 日志行符合筛选(entry As 日志行, 模式 As 编码任务日志显示模式_v6, 阶段名 As String) As Boolean
@@ -407,6 +420,11 @@ Public Class 编码任务_v6
                 进度日志.Enqueue(entry)
             Else
                 If 非进度日志 Is Nothing Then 非进度日志 = New List(Of 日志行)()
+                ' 连续重复的解码报错复用文本，仍保留每一行和原始序号。
+                If 非进度日志.Count > 0 Then
+                    Dim previous = 非进度日志(非进度日志.Count - 1).文本
+                    If String.Equals(entry.文本, previous, StringComparison.Ordinal) Then entry.文本 = previous
+                End If
                 非进度日志.Add(entry)
             End If
         End SyncLock
@@ -422,7 +440,7 @@ Public Class 编码任务_v6
     Private Sub 记录输出(文本 As String, 类别 As 编码任务日志类别_v6, Optional 步骤项 As 编码步骤_v6 = Nothing)
         If 文本 Is Nothing Then Return
         Dim isError = 类别 = 编码任务日志类别_v6.错误
-        Dim isProgress = 类别 = 编码任务日志类别_v6.进度 AndAlso Not isError
+        Dim isProgress = 类别 = 编码任务日志类别_v6.进度
         Dim stageName = If(步骤项?.显示名称, If(当前步骤?.显示名称, ""))
         保留任务日志(文本, stageName, isError, isProgress)
         If Not isProgress Then 编码队列_v6.通知任务更新(Me, 立即刷新:=False)
@@ -481,13 +499,14 @@ Public Class 编码任务_v6
                 记录输出($"[3FUI] 开始阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 编码队列_v6.通知任务更新(Me)
                 Dim 诊断 As New FFmpeg错误诊断_v6()
+                Dim 清理候选 = 获取本阶段清理候选(stepItem)
                 Dim exitCode = Await 运行步骤Async(stepItem, 诊断)
                 If Not 是当前执行(执行标识) Then Exit While
                 If 手动停止 Then
                     stepItem.状态 = 编码步骤状态_v6.已停止
                     状态 = 编码任务状态_v6.已停止
                     记录输出("[3FUI] 任务已手动停止", 编码任务日志类别_v6.系统, stepItem)
-                    手动停止后清理输出()
+                    清理已报废MP4输出("手动停止", 清理候选)
                     Exit While
                 End If
                 If exitCode <> 0 Then
@@ -496,25 +515,29 @@ Public Class 编码任务_v6
                     状态 = 编码任务状态_v6.错误
                     记录输出(message, 编码任务日志类别_v6.错误, stepItem)
                     编码队列_v6.标记任务出错()
-                    失败后清理输出()
+                    清理已报废MP4输出("失败", 清理候选)
+                    Dim 建议 = 诊断.建议
                     If 诊断.原文 IsNot Nothing Then 记录输出("[3FUI] 关键日志：" & 限制日志长度(诊断.原文, 512), 编码任务日志类别_v6.错误, stepItem)
-                    记录输出("[3FUI] 处理建议：" & 诊断.建议, 编码任务日志类别_v6.错误, stepItem)
+                    记录输出("[3FUI] 处理建议：" & 建议, 编码任务日志类别_v6.错误, stepItem)
                     If stepItem.阶段 <> 预设数据_v6.命令行阶段.FFprobe获取时长 Then
-                        编码队列新手提示_v6.提示FFmpeg错误退出(exitCode, 诊断.建议)
+                        编码队列新手提示_v6.提示FFmpeg错误退出(exitCode, 建议)
                     End If
                     Exit While
                 End If
-                stepItem.状态 = 编码步骤状态_v6.已完成
-                记录输出($"[3FUI] 完成阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 If stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then
                     媒体总时长 = stepItem.FFprobe时长
                     If String.IsNullOrWhiteSpace(媒体总时长) Then
                         Const message As String = "[3FUI] ffprobe 未能获取媒体总时长。请检查文件是否完整。若是直播或时长未知的素材，请改用不依赖总时长的预设。"
+                        stepItem.状态 = 编码步骤状态_v6.错误
                         状态 = 编码任务状态_v6.错误
                         记录输出(message, 编码任务日志类别_v6.错误, stepItem)
                         编码队列_v6.标记任务出错()
                         Exit While
                     End If
+                End If
+                stepItem.状态 = 编码步骤状态_v6.已完成
+                记录输出($"[3FUI] 完成阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
+                If stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then
                     记录输出($"[3FUI] 已获取媒体总时长：{媒体总时长}s", 编码任务日志类别_v6.系统, stepItem)
                     重建编码步骤()
                     当前步骤索引 = 0
@@ -536,7 +559,8 @@ Public Class 编码任务_v6
             End If
         Catch ex As Exception
             If Not 是当前执行(执行标识) Then Exit Try
-            Dim message = "[3FUI] " & ex.Message
+            Dim message = "[3FUI] " & ex.GetBaseException().Message
+            If 当前步骤?.状态 = 编码步骤状态_v6.正在处理 Then 当前步骤.状态 = If(手动停止, 编码步骤状态_v6.已停止, 编码步骤状态_v6.错误)
             Dim finalStatus = If(手动停止, 编码任务状态_v6.已停止, 编码任务状态_v6.错误)
             状态 = finalStatus
             Dim logCategory = If(finalStatus = 编码任务状态_v6.已停止, 编码任务日志类别_v6.系统, 编码任务日志类别_v6.错误)
@@ -950,25 +974,34 @@ Public Class 编码任务_v6
         End Try
     End Sub
 
-    Private Sub 失败后清理输出()
-        清理已报废MP4输出("失败")
-    End Sub
+    ' 探测、第一遍和自定义输出并不一定写入目标文件。禁止在失败时删除已有文件。
+    Private Function 获取本阶段清理候选(stepItem As 编码步骤_v6) As String
+        If 设置_v6.实例对象.任务失败自动删除输出文件 > 1 Then Return Nothing
+        If 预设数据 Is Nothing OrElse 预设数据.输出_输出文件参数使用方法 <> 预设数据_v6.输出文件参数使用方法.正常使用 OrElse
+           Not String.IsNullOrWhiteSpace(预设数据.自定义参数_完全自己写) OrElse
+           Not String.IsNullOrWhiteSpace(设置_v6.实例对象.覆盖参数传递) Then Return Nothing
+        If stepItem.阶段 <> 预设数据_v6.命令行阶段.普通单次 AndAlso stepItem.阶段 <> 预设数据_v6.命令行阶段.二次编码第二遍 Then Return Nothing
+        If String.IsNullOrEmpty(输出文件) OrElse Not 输出文件.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) OrElse
+           Not Path.IsPathFullyQualified(输出文件) OrElse 输出文件是否等于输入文件() Then Return Nothing
+        Try
+            ' FileInfo.Attributes 仅在路径不存在时返回 -1。
+            If New FileInfo(输出文件).Attributes = CType(-1, FileAttributes) Then Return 输出文件
+        Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is ArgumentException
+            ' 无法确认文件不存在时，放弃清理。
+        End Try
+        Return Nothing
+    End Function
 
-    Private Sub 手动停止后清理输出()
-        清理已报废MP4输出("手动停止")
-    End Sub
-
-    Private Sub 清理已报废MP4输出(触发原因 As String)
-        If String.IsNullOrWhiteSpace(输出文件) OrElse Not File.Exists(输出文件) Then Exit Sub
-        If Not Path.GetExtension(输出文件).Equals(".mp4", StringComparison.OrdinalIgnoreCase) Then Exit Sub
-        If 输出文件是否等于输入文件() Then Exit Sub
+    Private Sub 清理已报废MP4输出(触发原因 As String, 候选路径 As String)
+        If 候选路径 Is Nothing OrElse Not File.Exists(候选路径) Then Return
+        If 编码队列_v6.有其他任务使用输出(Me, 候选路径) Then Return
         Try
             Select Case 设置_v6.实例对象.任务失败自动删除输出文件
                 Case 0
-                    FileIO.FileSystem.DeleteFile(输出文件, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.SendToRecycleBin)
+                    FileIO.FileSystem.DeleteFile(候选路径, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.SendToRecycleBin)
                     记录输出($"[3FUI] {触发原因}后已将报废 MP4 输出文件删除到回收站", 编码任务日志类别_v6.系统, 当前步骤)
                 Case 1
-                    FileIO.FileSystem.DeleteFile(输出文件, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.DeletePermanently)
+                    FileIO.FileSystem.DeleteFile(候选路径, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.DeletePermanently)
                     记录输出($"[3FUI] {触发原因}后已永久删除报废 MP4 输出文件", 编码任务日志类别_v6.系统, 当前步骤)
             End Select
         Catch ex As Exception

@@ -27,6 +27,24 @@ Module 测试
     End Sub
 
     Sub Main(args As String())
+        If args.Contains("--bad-index") Then
+            ' 单独进程注入坏规则，验证首次初始化失败后高亮和诊断仍可使用。
+            FFmpeg错误字典_v6.条目(0) = (5, "", "bad rule")
+            验证("索引初始化失败", "[fatal] Unknown failure")
+            If Not FFmpeg错误诊断_v6.是否错误输出("[error] Unknown failure") Then Throw New Exception("级别回退失败")
+            Console.WriteLine("索引异常降级通过")
+            Return
+        End If
+        If args.Contains("--bench") Then
+            运行基准()
+            Return
+        End If
+        ' 同一首字母必须保留多条规则，后台任务和日志高亮可能同时首次使用索引。
+        Threading.Tasks.Parallel.For(0, 16,
+            Sub(i)
+                If Not FFmpeg错误诊断_v6.是否错误输出("Disk quota exceeded") Then Throw New Exception("索引缺少磁盘错误")
+                验证("NVIDIA 驱动版本过低", "Driver does not support the required nvenc API version.")
+            End Sub)
         Dim patterns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
         For Each item In FFmpeg错误字典_v6.条目
             If String.IsNullOrWhiteSpace(item.建议) Then Throw New Exception(item.句式)
@@ -94,11 +112,37 @@ Module 测试
         验证("采样率", "Specified sample rate 30000 is not supported by the aac encoder")
         验证("输出容器", "Could not find tag for codec subrip in stream #2, codec not currently supported in container", "Could not write header: Invalid argument")
         验证("硬件解码", "Impossible to convert between the formats supported by the filter 'x' and the filter 'y'")
+        Const conversion As String = "Impossible to convert between the formats supported by the filter 'graph -1 input from stream 0:0' and the filter 'auto_scale_0'"
+        Const cudaLink As String = "Link 'auto_scale_0.default' -> 'Parsed_scale_cuda_0.default':"
+        验证("默认 CPU scale", conversion, "Link 'graph -1 input from stream 0:0.default' -> 'auto_scale_0.default':",
+           "  Pixel formats:", "    src: yuv420p", "    dst: yuv420p", cudaLink, "  Pixel formats:", "    dst: cuda",
+           "Error reinitializing filters!", "Task finished with error: Function not implemented", "Could not open encoder before EOF")
+        验证("保留 NVENC", conversion.Replace("graph -1 input from stream 0:0", "Parsed_scale_cuda_1"))
+        验证("硬件解码", conversion, "Error reinitializing filters!", cudaLink)
+        验证("", cudaLink, "  Pixel formats:", "    dst: cuda")
         验证("服务器拒绝访问", "[https @ 0x1] HTTP ERROR 403 Forbidden")
         验证("找不到指定滤镜", "[AVFilterGraph @ 0] No such filter: 'xxx'", "Error opening output files: Invalid argument")
+        验证("默认 CPU scale", "[error] " & conversion, "[error]   Pixel formats:", "[error]     src: yuv420p",
+           "[error]     dst: yuv420p", "[error] " & cudaLink, "[vf#0:0 @ 1] [error] Error reinitializing filters!")
+        验证("文件访问被拒绝", "Error opening output C:\No space left on device.mp4: Permission denied")
+        验证("找不到文件", "Error opening input file D:\Unknown encoder.mkv.", "Error opening input files: No such file or directory")
+        验证("找不到文件", "D:\No space left on device.mp4: No such file or directory")
+        验证("", "C:\Invalid argument.mp4", "  title : Unknown encoder", "[info] [h264_nvenc @ 1] No capable devices found",
+           "[h264_nvenc @ 1] RC lookahead not supported", "[hevc_nvenc @ 1] Nvenc initialized successfully")
+        验证("磁盘空间不足", "[h264_nvenc @ 1] RC lookahead not supported", "Error writing trailer: No space left on device")
+        验证("前瞻设置", "[h264_nvenc @ 1] RC lookahead not supported", "[h264_nvenc @ 1] No capable devices found")
+        验证("没有可用的 NVENC", "[h264_nvenc @ 1] [warning] RC lookahead not supported", "[hevc_nvenc @ 2] No capable devices found")
+        验证("没有可用的 NVENC", "[h264_nvenc @ 1] [warning] RC lookahead not supported", "[h264_nvenc @ 1] [info] Nvenc initialized successfully", "[h264_nvenc @ 1] No capable devices found")
+        验证("适用于该显卡的新版驱动", api, minimum.Replace("0x123", "0x234"))
+        验证("显卡不支持所选编码格式", "[hevc_nvenc @ 1] [warning] Codec not supported", "[hevc_nvenc @ 1] [fatal] No capable devices found")
+        验证("磁盘空间不足", "[error] unrelated", "[fatal] No space left on device")
+        验证("磁盘空间不足", String.Concat(Enumerable.Repeat("Option abc ", 8000)) & "No space left on device")
+        验证("", String.Concat(Enumerable.Repeat("Option abc ", 8000)), New String(" "c, 64000) & "metadata:")
         If args.Contains("--nvenc") Then
             ' 本机 NVENC 的最小画面尺寸高于 16x16，独立于无显卡环境下也能运行的测试。
             实测("低于 NVENC", "-c:v", "h264_nvenc")
+            实测("默认 CPU scale", "-filter:v", "scale_cuda=w=iw/2:h=-2", "-c:v", "hevc_nvenc", "-preset", "p7",
+               "-tune", "uhq", "-pix_fmt", "p010le", "-rc", "vbr", "-cq", "28")
         End If
         If args.Contains("--ffmpeg") Then
             实测("")

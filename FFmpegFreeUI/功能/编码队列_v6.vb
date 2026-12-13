@@ -50,7 +50,7 @@ Partial Public Class 编码队列_v6
     Private Shared 完成提示待调度结束检查 As Boolean = False
     Private Shared 全部任务已完成是否有错误 As Boolean = False
     Private Const 未处理任务缓存文件名 As String = "QueuePendingTasks_v6.json"
-    Private Shared ReadOnly FFmpeg状态进度输出正则 As New Regex("^\s*(?:frame|size)\s*=\s*\S+.*\b(?:time|bitrate|speed)\s*=", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
+    Private Shared ReadOnly FFmpeg状态进度输出正则 As New Regex("^\s*size\s*=.*\b(?:time|bitrate|speed)\s*=", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly FFmpegProgress键值输出正则 As New Regex("^\s*(?:frame|fps|stream_\d+_\d+_q|bitrate|total_size|out_time(?:_ms|_us)?|dup_frames|drop_frames|speed|progress)\s*=", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly 自动命名时间戳结尾正则 As New Regex("_[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]{2}\.[0-9]{2}\.[0-9]{2}$", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
 
@@ -69,7 +69,7 @@ Partial Public Class 编码队列_v6
 
     Public Shared Function 是否进度输出(line As String) As Boolean
         If String.IsNullOrWhiteSpace(line) Then Return False
-        Return FFmpeg状态进度输出正则.IsMatch(line) OrElse FFmpegProgress键值输出正则.IsMatch(line)
+        Return FFmpegProgress键值输出正则.IsMatch(line) OrElse FFmpeg状态进度输出正则.IsMatch(line)
     End Function
 
     Public Shared Function 应用任务名称混淆(原始任务名称 As String) As String
@@ -1131,6 +1131,16 @@ Partial Public Class 编码队列_v6
 
     Private Shared Function 输出路径可用(输出路径 As String, 已保留输出路径 As ISet(Of String)) As Boolean
         Return Not File.Exists(输出路径) AndAlso (已保留输出路径 Is Nothing OrElse Not 已保留输出路径.Contains(输出路径))
+    End Function
+
+    Friend Shared Function 有其他任务使用输出(task As 编码任务_v6, path As String) As Boolean
+        SyncLock 队列锁
+            For Each other In 队列项目
+                If other IsNot task AndAlso String.Equals(other.输出文件, path, StringComparison.OrdinalIgnoreCase) AndAlso
+                   (other.正在执行 OrElse other.恢复进程仍在运行 OrElse other.状态 = 编码任务状态_v6.已完成) Then Return True
+            Next
+        End SyncLock
+        Return False
     End Function
 
     Friend Shared Sub 为任务保留输出文件(task As 编码任务_v6)

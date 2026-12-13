@@ -25,7 +25,7 @@ Public Class FFmpeg输出语法高亮器_v6
     Private Shared ReadOnly 流编号正则 As New Regex("\bStream\s+#\d+:\d+(?:\[[^\]]+\])?(?:\([^)]+\))?", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly 流类型正则 As New Regex("\b(Video|Audio|Subtitle|Data|Attachment):", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly 章节正则 As New Regex("\b(Chapter|Program)\s+#\d+(?::\d+)?", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
-    Private Shared ReadOnly 键名正则 As New Regex("^\s{2,}([A-Za-z0-9_. -]+?)\s*:", RegexOptions.Compiled)
+    Private Shared ReadOnly 键名正则 As New Regex("^\s{2,}([A-Za-z0-9_.-][A-Za-z0-9_. -]*):", RegexOptions.Compiled)
     Private Shared ReadOnly 引号内容正则 As New Regex("'[^']*'|""[^""]*""", RegexOptions.Compiled)
     Private Shared ReadOnly 命令选项正则 As New Regex("(?<!\S)-{1,2}[A-Za-z0-9][A-Za-z0-9_.:-]*", RegexOptions.Compiled)
     Private Shared ReadOnly 分辨率正则 As New Regex("\b\d{2,5}x\d{2,5}\b(?:\s*\[[^\]]+\])?", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
@@ -42,6 +42,8 @@ Public Class FFmpeg输出语法高亮器_v6
             Return New ModernTextBox.SyntaxHighlightResult(tokens, 0)
         End If
 
+        ' 超长命令行和调试转储保留完整原文，避免创建海量高亮片段。
+        If text.Length > 16 * 1024 Then Return New ModernTextBox.SyntaxHighlightResult(tokens, 0)
         If text.Contains("warning", StringComparison.OrdinalIgnoreCase) OrElse text.Contains("deprecated", StringComparison.OrdinalIgnoreCase) Then
             添加片段(tokens, 0, text.Length, 颜色_警告)
             Return New ModernTextBox.SyntaxHighlightResult(tokens, 0)

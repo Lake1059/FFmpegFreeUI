@@ -181,6 +181,8 @@ Friend Module FFmpeg错误字典_v6
             "Tried to connect|Error linking filters|Error connecting filters|Cannot find a matching stream|" &
             "Media type mismatch between",
             "滤镜输入输出没有正确连接。请核对方括号标签、轨道类型和输入数量，确保每个输出只使用一次，复用时先用 split 或 asplit。"),
+        (6, "Impossible to convert between the formats*scale_cuda|scale_cuda*The input must have a hardware frame reference",
+            "scale_cuda 与相邻滤镜的帧格式不兼容。请把缩放滤镜改为「默认 CPU scale」，可以保留 NVENC 硬件编码。若要用 GPU 缩放，请确保输入为 CUDA 帧，后续软件滤镜前需用 hwdownload 转回内存。"),
         (5, "Impossible to convert between the formats|A hardware device reference is required|" &
             "The input must have a hardware frame reference|Invalid output format*hwframe|hardware frames context is required|" &
             "hw_frames_ctx must|Mismatching AVCodecContext|Failed to transfer data to output frame|Failed to upload frame|" &
