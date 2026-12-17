@@ -491,6 +491,10 @@ Public Module 界面主题_v6
             End Select
         End If
         If TypeOf target Is Ultra2DChart AndAlso 图表浅色属性.TryGetValue(name, fixedColor) Then Return fixedColor
+        ' LakeUI 对 ARGB 逐通道插值。让空背景沿用悬停色的 RGB，避免移入移出时混入黑色。
+        If original.IsEmpty AndAlso TypeOf target Is ModernButton AndAlso name = NameOf(ModernButton.BackColor1) Then
+            Return Color.FromArgb(0, 浅色悬停背景)
+        End If
         If original.IsEmpty OrElse original.A = 0 Then Return original
         ' 红色关闭按钮悬停/按下状态需要保留亮色图标，不能按普通前景色反转。
         If name.Contains("HoverGlyphColor", StringComparison.OrdinalIgnoreCase) OrElse
