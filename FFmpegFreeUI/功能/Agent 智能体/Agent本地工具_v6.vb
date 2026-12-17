@@ -10,13 +10,13 @@ Partial Public Class AgentLocalTools
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
     Public Shared Function BuildToolDefinitions(permissionLevel As Integer, networkMode As Integer) As List(Of Dictionary(Of String, Object))
         Dim tools As New List(Of Dictionary(Of String, Object)) From {
-            FunctionTool("list_agent_skills", "列出内置资料库与 Agent/Skills 中的用户技能（含名称、说明和入口），任务可能有对应技能时先查看索引。has_more=true 时用 next_offset 继续。", New Dictionary(Of String, Object) From {
+            FunctionTool("list_agent_skills", "列出 3FUI 内置章节及用户技能。has_more=true 时用 next_offset 继续。", New Dictionary(Of String, Object) From {
             {"offset", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "分页偏移，默认 0"}}},
             {"limit", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "每页数量，1-10，默认 10"}}}
         }),
-            FunctionTool("read_agent_skill_reference", "读取内置或用户 skill 的指定 Markdown reference。使用 list_agent_skills 返回的 skill 名称；按需读取。返回未完时按提示继续分页。", New Dictionary(Of String, Object) From {
+            FunctionTool("read_agent_skill_reference", "按需读取内置资料或用户技能，未完按提示续读。起始页、队列自恢复、内置编码器均可离线查询。", New Dictionary(Of String, Object) From {
             {"skill", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "skill 名称，默认 ffmpegfreeui"}}},
-            {"reference", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "入口为 SKILL.md；目录技能可用 references/example.md 等相对路径"}}},
+            {"reference", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "SKILL.md 或索引路径。内置可直接传 home-links、home-ecosystem、home-news、queue-recovery、encoders 或 encoders/av1_nvenc 等。"}}},
             {"start_line", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "起始行，1-based，默认 1"}}},
             {"line_count", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "最多行数，1-500，默认 100"}}},
             {"start_column", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "起始行内的字符位置，1-based，长行分页时使用，默认 1"}}}
@@ -35,15 +35,15 @@ Partial Public Class AgentLocalTools
         }
 
         If permissionLevel >= PermissionEnvironment Then
-            tools.Add(FunctionTool("get_queue_summary", "读取 3FUI 编码队列任务信息及活动任务的性能占用。可用 id/ids 或 1-based index/indexes 查询指定任务，detail=true 返回完整任务信息，target=all 返回全部。include_commands=true 会同时返回参数预览命令行和实际执行命令行。", New Dictionary(Of String, Object) From {
+            tools.Add(FunctionTool("get_queue_summary", "无参返回队列摘要数组。recovered_process_running=true 表示重启后仍在监视旧进程。", New Dictionary(Of String, Object) From {
                 {"id", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "单个任务 ID"}}},
                 {"ids", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "string"}}}, {"description", "任务 ID 列表"}}},
                 {"index", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "队列中的 1-based 序号"}}},
                 {"indexes", New Dictionary(Of String, Object) From {{"type", "array"}, {"items", New Dictionary(Of String, Object) From {{"type", "integer"}}}, {"description", "队列中的 1-based 序号列表"}}},
-                {"target", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "all/全部 表示读取全部任务；不传目标时默认读取全部摘要"}}},
+                {"target", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "recovery 仅查自恢复开关 auto_recovery_enabled。all 读取全部任务，不能与 ID 或序号混用。"}}},
                 {"detail", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否返回完整任务信息；查询指定任务时默认 true"}}},
                 {"include_performance", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否返回活动进程的 CPU、内存和 GPU 占用，默认 true；无需打开任务状态窗口"}}},
-                {"include_commands", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否附带可执行命令行，默认 false"}}},
+                {"include_commands", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "返回预览和执行命令，缺少实际记录时按当前设置推算，默认 false"}}},
                 {"include_preset_json", New Dictionary(Of String, Object) From {{"type", "boolean"}, {"description", "是否附带任务预设 JSON，可能很大，默认 false"}}},
                 {"offset", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "target=all 时跳过的任务数，默认 0"}}},
                 {"limit", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "target=all 时最多返回的任务数；0 表示不限制"}}}
@@ -224,7 +224,7 @@ Partial Public Class AgentLocalTools
 
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
     Private Shared Sub AddConsoleToolDefinitions(tools As List(Of Dictionary(Of String, Object)))
-        tools.Add(FunctionTool("run_powershell", "运行 PowerShell 命令。仅系统访问权限可用；优先使用 PATH 中的 PowerShell 7 (pwsh.exe)，启动失败时自动回退 Windows PowerShell 5 (powershell.exe)。同一次用户消息触发的 Agent 运行会复用同一个 PowerShell 进程，变量、当前位置和模块导入可在本轮多次调用之间保留；会话启动时强制标准输入、标准输出、标准错误、$OutputEncoding 和带 Encoding 参数的文本 cmdlet 使用 UTF-8；本轮响应结束、超时或任务终止时会关闭进程。若本轮首次使用，先验证 $PSVersionTable.PSVersion 和 $PSVersionTable.PSEdition，再选择兼容语法；脚本读写文本仍需显式使用 -Encoding UTF8 或 .NET UTF8Encoding。", New Dictionary(Of String, Object) From {
+        tools.Add(FunctionTool("run_powershell", "本轮复用 PowerShell 会话，优先 pwsh，失败回退 powershell。首次先查 $PSVersionTable.PSVersion.ToString() 和 $PSVersionTable.PSEdition。控制台、$OutputEncoding 和文件读写显式用 UTF-8。结束、超时或终止时关闭。", New Dictionary(Of String, Object) From {
             {"command", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "要执行的 PowerShell 命令"}}},
             {"working_directory", New Dictionary(Of String, Object) From {{"type", "string"}, {"description", "可选工作目录。首次调用默认使用程序目录；后续调用默认沿用当前 PowerShell 位置。"}}},
             {"timeout_seconds", New Dictionary(Of String, Object) From {{"type", "integer"}, {"description", "可选超时时间，1-300 秒，默认 60 秒"}}},
@@ -276,7 +276,7 @@ Partial Public Class AgentLocalTools
                     Return GetQueueSummary(args)
                 Case "get_queue_task_logs"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
-                    Return "编码队列已停用日志历史。可用 get_queue_summary 查询任务状态、进度和实际命令行。"
+                    Return "Agent 不提供任务日志读取工具。可用 get_queue_summary 查询状态、进度和命令行。"
                 Case "control_queue_tasks"
                     If permissionLevel < PermissionEnvironment Then Return "权限不足：需要环境控制"
                     Return ControlQueueTasks(args)

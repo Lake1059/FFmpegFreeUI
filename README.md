@@ -446,7 +446,8 @@ description: 用户要求压制动画视频时使用，按约定选择编码参�
 
 - `list_agent_skills` 同时列出内置 `ffmpegfreeui` 与用户技能，只提供索引，不把所有正文塞进系统提示词。用户技能使用独立名称（例如 `custom/视频压制.md`、`custom/批量整理/SKILL.md`），不会覆盖同名内置技能；`name` 元数据仅作为显示标题。
 - AI 使用索引返回的 `skill` 名称，并以 `reference=SKILL.md` 读取入口。目录技能可以继续读取本技能目录内的相对 Markdown 路径，例如 `references/命名规则.md`；在入口正文中写明这些参考路径即可。
-- 技能接口在所有权限级别下可读，但仅限技能 Markdown 文件，不接受路径穿越、绝对路径、符号链接或目录联接；单个文件上限为 8 MiB。技能中的步骤仍受实际工具权限和联网设置约束。
+- 所有权限级别均可读取技能。用户技能仅限技能目录内的 Markdown 文件，每个文件最大 8 MiB。禁止路径穿越、绝对路径、符号链接和目录联接。技能中的步骤仍受工具权限和联网设置约束。
+- 内置技能 `ffmpegfreeui` 可按需读取起始页原文（`home-links`、`home-ecosystem`、`home-news`）、队列自恢复说明（`queue-recovery`）和编码器索引（`encoders`）。用 `encoders/av1_nvenc`、`encoders/png` 或 `encoders/aac.fdk.he` 等短名查询单项参数。查询实际的自恢复开关需要环境访问权限。
 - 新增、修改、删除技能后，下次列举或读取立即生效，无需重启。索引通过 `offset`、`limit` 分页；长文通过 `start_line`、`line_count` 分页，超长行还可用 `start_column` 继续，AI 应按返回的未完提示读取后续内容。
 
 ### 自定义模型、推理级别、上下文总量

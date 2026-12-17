@@ -7,7 +7,13 @@ Public Class Form_v6_起始页面
     End Sub
 
     Private Sub Form_v6_起始页面_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Me.MarkDownViewer1.Text = "
+        MarkDownViewer1.Text = 链接和文档Markdown
+        MarkDownViewer2.Text = 生态合集Markdown
+        MarkDownViewer3.Text = 动态剧场Markdown
+    End Sub
+
+    ' 起始页与 Agent 共用原文，读取资料不依赖控件是否已加载。
+    Friend Const 链接和文档Markdown As String = "
 > 不要相信 AI 的建议！编码是纯主观的，业务能力差的模型回答一律视为全错，不容异议
 - [3FUI GitHub 仓库](https://github.com/Lake1059/FFmpegFreeUI)
 - 官网 [ffmpegfreeui.top](https://ffmpegfreeui.top)<br>此为长域名，短域名将于 2028 年废弃
@@ -36,7 +42,7 @@ Public Class Form_v6_起始页面
 
 "
 
-        Me.MarkDownViewer2.Text = "
+    Friend Const 生态合集Markdown As String = "
 #### [FFF.Player / 3FP](https://github.com/Lake1059/FFF_Project) 播放器
 超绝推荐，全球顶级 T0 色彩精准，全自研管线，全 GPU 渲染链路 + 真实高亮 HDR 支持，可独占直通，歌词字幕弹幕 + 全景
 
@@ -56,10 +62,9 @@ Public Class Form_v6_起始页面
 **作者：user-Wing**   将市面主流的超分和补帧模型接入 3FUI
 "
 
-        Me.MarkDownViewer3.Text =
-"
+    Friend Const 动态剧场Markdown As String = "
 #### 2026/12/17   v6.6.11
-LakeUI 现在拥有全局倍率缩放功能，可以像主流游戏引擎和 Web 那样随时放大界面，更加适合超高分屏，厉不厉害你A哥。Amazing~，3FUI 现在提供 FFmpeg 版本管理功能以便你可以随时切换 ffmpeg，还可以给每个编码功能选择不一样的版本，Only 3FUI can do！现在你终于可以选择关闭编码队列自恢复机制，但是我非常不建议这么做，你不是赌神
+LakeUI 现在拥有全局界面缩放功能，可以像主流游戏引擎和 Web 那样随时放大界面，更加适合超高分屏，厉不厉害你A哥。Amazing~，3FUI 现在提供 FFmpeg 版本管理功能以便你可以随时切换 ffmpeg，还可以给每个编码功能选择不一样的版本，Only 3FUI can do！现在你终于可以选择关闭编码队列自恢复机制，但是我非常不建议这么做，你不是赌神
 -----
 #### 2026/12/13   v6.6.9
 6.3 Astra 的实力你是知道的，一上任就为我们带来综合性能提升超百倍的全新队列自恢复机制，整理了 ffmpeg 上千条错误对应的解决办法来方便新手，还有帧率更高的平滑滚动能更好地利用 GPU 性能，并且让新的渲染后端在设计器中的性能又恢复到了原生水平；其实一开始我的钱包是拒绝的，但是我试了一下之后，哇~，爆率真的很高，还送意外惊喜
@@ -92,7 +97,6 @@ LakeUI 现在拥有全局倍率缩放功能，可以像主流游戏引擎和 Web
 内部成员发布 [maxzrb/VideoEnhancer](https://github.com/maxzrb/VideoEnhancer) 作为 3FUI 插件的超分和补帧工具
 > 有一种我软件被强兼了的感觉
 "
-    End Sub
 
     Private Sub 起始页布局(sender As Object, e As LayoutEventArgs) Handles MP_1.Layout
         Dim 可用宽度 = MP_1.DisplayRectangle.Width - ModernPanel7.DeviceLayout.Width - ModernPanel8.DeviceLayout.Width

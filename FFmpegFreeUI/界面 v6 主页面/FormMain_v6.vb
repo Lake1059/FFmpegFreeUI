@@ -102,7 +102,7 @@ Public Class FormMain_v6
         用户使用统计_v6.启动时后台检查(Me)
 
         If Not 设置_v6.实例对象.启用编码队列自恢复 OrElse 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制说明") Then Return
-        If ExOverlayMsgBox(Me, $"{vbCrLf}3FUI 会将任务状态写入硬盘以对抗断电、进程强杀等{vbCrLf}请确保将 3FUI 放置于足够快且稳定的固态硬盘中以最大程度发挥该功能的可靠性{vbCrLf}该机制已经优化，正常使用不会影响硬盘的健康度{vbCrLf}{vbCrLf}注意重启后无法重连正在运行的任务，因为 Windows 不允许这样做{vbCrLf}所有任务的所有日志也不会记录", {"稍后再说", "不再提示"}, "编码队列自恢复机制说明",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制说明")
+        If ExOverlayMsgBox(Me, $"{vbCrLf}3FUI 会将任务状态写入硬盘以对抗断电、进程强杀等{vbCrLf}请确保将 3FUI 放置于足够快且稳定的固态硬盘中以最大程度发挥该功能的可靠性{vbCrLf}该机制已经优化，正常使用不会影响硬盘的健康度{vbCrLf}{vbCrLf}重启后可监视仍在运行的旧进程，但无法重连其输入输出{vbCrLf}任务日志不会随队列保存，中断的编码无法从断点续跑", {"稍后再说", "不再提示"}, "编码队列自恢复机制说明",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制说明")
     End Sub
 
     Private Sub ModernTabListControl1_SelectedIndexChanged(发送者 As Object, 事件参数 As EventArgs) Handles ModernTabListControl1.SelectedIndexChanged

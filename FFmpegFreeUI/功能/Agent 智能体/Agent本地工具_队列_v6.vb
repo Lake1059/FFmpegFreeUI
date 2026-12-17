@@ -19,6 +19,10 @@ Partial Public Class AgentLocalTools
     End Sub
 
     Private Shared Function GetQueueSummary(args As JsonElement) As String
+        ' 单独查询开关时不枚举队列，也不返回任务路径。
+        If String.Equals(Agent通用工具_v6.GetJsonString(args, "target").Trim(), "recovery", StringComparison.OrdinalIgnoreCase) Then
+            Return JsonSerializer.Serialize(New With {.auto_recovery_enabled = 设置_v6.实例对象.启用编码队列自恢复}, ToolJsonOptions)
+        End If
         Dim snapshot = 编码队列_v6.获取队列快照()
         Dim resolution = ResolveQueueTarget(args, snapshot, True)
         Dim includeCommands = Agent通用工具_v6.GetJsonBoolean(args, "include_commands", False)
@@ -41,6 +45,7 @@ Partial Public Class AgentLocalTools
 
         Dim payload As New Dictionary(Of String, Object) From {
             {"queue_count", snapshot.Count},
+            {"auto_recovery_enabled", 设置_v6.实例对象.启用编码队列自恢复},
             {"returned_count", items.Count},
             {"offset", offset},
             {"limit", limit},
@@ -206,6 +211,7 @@ Partial Public Class AgentLocalTools
                                                   includePerformance As Boolean) As Dictionary(Of String, Object)
         Dim item = BuildQueueTaskSummary(task, index)
         If task Is Nothing Then Return item
+        If task.恢复进程仍在运行 OrElse detail Then item("recovered_process_running") = task.恢复进程仍在运行
         If includePerformance Then item("performance") = 任务性能统计_v6.获取快照(task)
         If Not detail AndAlso Not includeCommands AndAlso Not includePresetJson Then Return item
 
@@ -214,14 +220,15 @@ Partial Public Class AgentLocalTools
         item("command_line_task") = task.预设数据 Is Nothing
         item("allow_auto_start") = task.允许自动启动
         item("can_start") = task.状态 = 编码任务状态_v6.未处理
-        item("can_pause") = task.状态 = 编码任务状态_v6.正在处理
+        item("can_pause") = IsQueueActionAvailable(task, "pause")
         item("can_resume") = task.状态 = 编码任务状态_v6.已暂停
         item("can_stop") = task.可停止 OrElse task.可自动开始
         item("can_remove") = task.可移除
         item("can_reset") = task.可重置
         item("can_sort") = task.可排序
-        item("elapsed_seconds") = Math.Round(task.任务耗时计时器.Elapsed.TotalSeconds, 3)
-        item("elapsed_text") = 编码进度_v6.格式化秒(task.任务耗时计时器.Elapsed.TotalSeconds)
+        Dim elapsed = task.总耗时.TotalSeconds
+        item("elapsed_seconds") = Math.Round(elapsed, 3)
+        item("elapsed_text") = 编码进度_v6.格式化秒(elapsed)
         item("input_size_bytes") = task.输入文件大小
         item("media_duration_seconds") = task.媒体总时长
         item("current_step_index") = task.当前步骤索引 + 1

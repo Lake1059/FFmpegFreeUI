@@ -79,7 +79,7 @@ Partial Class Form_v6_设置_编码队列自恢复
         HtmlColorLabel3.Padding = New Padding(0, 10, 0, 0)
         HtmlColorLabel3.Size = New Size(684, 47)
         HtmlColorLabel3.TabIndex = 16
-        HtmlColorLabel3.Text = "重新启动后还在执行的任务不会触发下一个自动开始<br>由于无法得知任务有没有成功，对于这种任务最终都会显示已停止"
+        HtmlColorLabel3.Text = "重启后仍存活的旧进程退出时，队列会重新检查可自动开始的任务<br>旧任务显示为已停止，无法判断是否成功，请检查输出文件"
         ' 
         ' HtmlColorLabel2
         ' 
