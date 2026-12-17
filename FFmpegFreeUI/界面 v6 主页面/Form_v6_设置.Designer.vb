@@ -39,6 +39,8 @@ Partial Class Form_v6_设置
         Dim ModernTabPage15 As LakeUI.ModernTabListControl.ModernTabPage = New LakeUI.ModernTabListControl.ModernTabPage()
         Dim ModernTabPage16 As LakeUI.ModernTabListControl.ModernTabPage = New LakeUI.ModernTabListControl.ModernTabPage()
         Dim ModernTabPage17 As LakeUI.ModernTabListControl.ModernTabPage = New LakeUI.ModernTabListControl.ModernTabPage()
+        Dim ModernTabPage18 As LakeUI.ModernTabListControl.ModernTabPage = New LakeUI.ModernTabListControl.ModernTabPage()
+        Dim ModernTabPage19 As LakeUI.ModernTabListControl.ModernTabPage = New LakeUI.ModernTabListControl.ModernTabPage()
         ModernTabListControl1 = New LakeUI.ModernTabListControl()
         ModernPanel1 = New LakeUI.ModernPanel()
         ModernPanel1.SuspendLayout()
@@ -56,17 +58,19 @@ Partial Class Form_v6_设置
         ModernTabPage6.IsSeparator = True
         ModernTabPage7.IsDescription = True
         ModernTabPage7.Text = "3FUI 配置选项"
-        ModernTabPage8.Text = "界面显示"
-        ModernTabPage9.Text = "性能调度"
-        ModernTabPage10.Text = "功能设定"
-        ModernTabPage11.Text = "转译辅助"
-        ModernTabPage12.Text = "更新选项"
-        ModernTabPage13.Text = "远程调用"
-        ModernTabPage14.Text = "Agent 设置"
-        ModernTabPage15.IsSeparator = True
-        ModernTabPage16.IsDescription = True
-        ModernTabPage16.Text = "支持者内容包"
-        ModernTabPage17.Text = "个性化"
+        ModernTabPage8.Text = "FFmpeg 版本管理"
+        ModernTabPage9.Text = "编码队列自恢复"
+        ModernTabPage10.Text = "界面显示"
+        ModernTabPage11.Text = "性能调度"
+        ModernTabPage12.Text = "功能设定"
+        ModernTabPage13.Text = "转译辅助"
+        ModernTabPage14.Text = "更新选项"
+        ModernTabPage15.Text = "远程调用"
+        ModernTabPage16.Text = "Agent 设置"
+        ModernTabPage17.IsSeparator = True
+        ModernTabPage18.IsDescription = True
+        ModernTabPage18.Text = "支持者内容包"
+        ModernTabPage19.Text = "个性化"
         ModernTabListControl1.Items.Add(ModernTabPage1)
         ModernTabListControl1.Items.Add(ModernTabPage2)
         ModernTabListControl1.Items.Add(ModernTabPage3)
@@ -84,6 +88,8 @@ Partial Class Form_v6_设置
         ModernTabListControl1.Items.Add(ModernTabPage15)
         ModernTabListControl1.Items.Add(ModernTabPage16)
         ModernTabListControl1.Items.Add(ModernTabPage17)
+        ModernTabListControl1.Items.Add(ModernTabPage18)
+        ModernTabListControl1.Items.Add(ModernTabPage19)
         ModernTabListControl1.Location = New Point(0, 0)
         ModernTabListControl1.Name = "ModernTabListControl1"
         ModernTabListControl1.ScrollBarThumbColor = Color.FromArgb(CByte(40), CByte(200), CByte(200), CByte(200))

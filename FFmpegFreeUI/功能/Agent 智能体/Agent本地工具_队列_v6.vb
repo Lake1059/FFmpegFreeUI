@@ -226,8 +226,8 @@ Partial Public Class AgentLocalTools
         item("media_duration_seconds") = task.媒体总时长
         item("current_step_index") = task.当前步骤索引 + 1
         item("step_count") = task.步骤.Count
-        item("current_step") = If(task.当前步骤 Is Nothing, Nothing, BuildQueueStepPayload(task.当前步骤, task.当前步骤索引 + 1, False))
-        item("steps") = task.步骤.Select(Function(s, i) BuildQueueStepPayload(s, i + 1, includeCommands)).ToList()
+        item("current_step") = If(task.当前步骤 Is Nothing, Nothing, BuildQueueStepPayload(task.当前步骤, task.当前步骤索引 + 1, False, task.FFmpeg功能))
+        item("steps") = task.步骤.Select(Function(s, i) BuildQueueStepPayload(s, i + 1, includeCommands, task.FFmpeg功能)).ToList()
         item("progress_detail") = BuildQueueProgressPayload(task.进度)
         item("process") = New Dictionary(Of String, Object) From {
             {"id", task.当前进程ID},
@@ -272,7 +272,7 @@ Partial Public Class AgentLocalTools
         }
     End Function
 
-    Private Shared Function BuildQueueStepPayload(stepItem As 编码步骤_v6, index As Integer, includeCommand As Boolean) As Dictionary(Of String, Object)
+    Private Shared Function BuildQueueStepPayload(stepItem As 编码步骤_v6, index As Integer, includeCommand As Boolean, feature As FFmpeg功能_v6) As Dictionary(Of String, Object)
         If stepItem Is Nothing Then Return New Dictionary(Of String, Object)
         Dim item As New Dictionary(Of String, Object) From {
             {"index", index},
@@ -284,9 +284,9 @@ Partial Public Class AgentLocalTools
             {"requires_media_duration", stepItem.需要媒体总时长}
         }
         If includeCommand Then
-            item("process") = 预设管理_v6.获取命令行进程名(stepItem.阶段)
+            item("process") = 预设管理_v6.获取命令行进程名(stepItem.阶段, feature)
             item("arguments") = stepItem.命令行
-            item("command_line") = 预设管理_v6.获取命令行进程名(stepItem.阶段) & " " & stepItem.命令行
+            item("command_line") = 预设管理_v6.获取命令行进程名(stepItem.阶段, feature) & " " & stepItem.命令行
             If Not String.IsNullOrWhiteSpace(stepItem.实际执行文件名) Then
                 item("actual_process") = stepItem.实际执行文件名
                 item("actual_arguments") = stepItem.实际执行参数
@@ -302,17 +302,17 @@ Partial Public Class AgentLocalTools
             If task.步骤 IsNot Nothing AndAlso task.步骤.Count > 0 Then
                 For i = 0 To task.步骤.Count - 1
                     Dim stepItem = task.步骤(i)
-                    result.Add(BuildQueueCommandItem(i + 1, stepItem.阶段, stepItem.显示名称, stepItem.命令行, stepItem.实际执行文件名, stepItem.实际执行参数))
+                    result.Add(BuildQueueCommandItem(i + 1, stepItem.阶段, stepItem.显示名称, stepItem.命令行, stepItem.实际执行文件名, stepItem.实际执行参数, task.FFmpeg功能))
                 Next
             ElseIf task.预设数据 IsNot Nothing Then
                 Dim output = If(task.输出文件 <> "", task.输出文件, 编码队列_v6.计算输出位置_v6(task.输入文件, task.预设数据))
                 Dim generated = 预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID)
                 For i = 0 To generated.Count - 1
                     Dim command = generated(i)
-                    result.Add(BuildQueueCommandItem(i + 1, command.阶段, command.阶段.ToString(), command.命令行))
+                    result.Add(BuildQueueCommandItem(i + 1, command.阶段, command.阶段.ToString(), command.命令行, feature:=task.FFmpeg功能))
                 Next
             ElseIf task.命令行 <> "" Then
-                result.Add(BuildQueueCommandItem(1, 预设数据_v6.命令行阶段.普通单次, "命令行", task.命令行))
+                result.Add(BuildQueueCommandItem(1, 预设数据_v6.命令行阶段.普通单次, "命令行", task.命令行, feature:=task.FFmpeg功能))
             End If
         Catch ex As Exception
             result.Add(New Dictionary(Of String, Object) From {{"error", ex.Message}})
@@ -325,8 +325,9 @@ Partial Public Class AgentLocalTools
                                                   displayName As String,
                                                   arguments As String,
                                                   Optional actualProcess As String = "",
-                                                  Optional actualArguments As String = "") As Dictionary(Of String, Object)
-        Dim processName = 预设管理_v6.获取命令行进程名(stage)
+                                                  Optional actualArguments As String = "",
+                                                  Optional feature As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As Dictionary(Of String, Object)
+        Dim processName = 预设管理_v6.获取命令行进程名(stage, feature)
         Dim item As New Dictionary(Of String, Object) From {
             {"index", index},
             {"stage", stage.ToString()},

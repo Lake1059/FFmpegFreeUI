@@ -90,14 +90,7 @@ Public Class Form_v6_参数面板_烧录字幕
     End Sub
 
     Private Sub Form_v6_参数面板_烧录字幕_Shown(sender As Object, e As EventArgs) Handles Me.Shown
-        If Not FormMain_v6.ThisIsYourWindow1.AttachedForms.Count > 0 Then
-            Panel1.Width = 320 * DPI()
-            MCB_滤镜选择.Width = (Panel1.Width - JustEmptyControl1.Width) * 0.5
-            MCB_后缀优先级1.Width = (Panel1.Width - JustEmptyControl2.Width - JustEmptyControl3.Width) / 3
-            MCB_后缀优先级2.Width = MCB_后缀优先级1.Width
-            Panel2.Width = 350 * DPI()
-            Panel3.Width = 150 * DPI()
-        End If
+        If FormMain_v6.ThisIsYourWindow1.AttachedForms.Count = 0 Then 调整面板宽度()
     End Sub
 
     Private Sub Form_v6_参数面板_烧录字幕_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
@@ -106,17 +99,17 @@ Public Class Form_v6_参数面板_烧录字幕
     End Sub
 
     Private Sub Form_v6_参数面板_烧录字幕_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Panel1.Width = 320 * DPI()
+        调整面板宽度()
+    End Sub
+
+    Private Sub 调整面板宽度()
+        Panel1.Width = 320
         MCB_滤镜选择.Width = (Panel1.Width - JustEmptyControl1.Width) * 0.5
         MCB_后缀优先级1.Width = (Panel1.Width - JustEmptyControl2.Width - JustEmptyControl3.Width) / 3
         MCB_后缀优先级2.Width = MCB_后缀优先级1.Width
-        Panel2.Width = 350 * DPI()
-        Panel3.Width = 150 * DPI()
+        Panel2.Width = 350
+        Panel3.Width = 150
     End Sub
-
-    Function DPI() As Double
-        Return Me.DeviceDpi / 96
-    End Function
 
     Public Sub 设置基本样式(字体 As Font)
         If _基本样式字体 IsNot Nothing Then

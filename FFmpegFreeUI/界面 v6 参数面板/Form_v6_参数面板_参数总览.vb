@@ -6,7 +6,7 @@ Public Class Form_v6_参数面板_参数总览
     End Sub
 
     Private Sub Form_v6_参数面板_参数总览_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Me.Panel1.Width = Me.ClientSize.Width * 0.5
+        Me.Panel1.DeviceLayout.Width = Me.ClientSize.Width * 0.5
     End Sub
 
     Private Sub ModernButton1_Click(sender As Object, e As EventArgs) Handles MB_复制参数总览.Click

@@ -35,7 +35,7 @@ Public Class FormMain_v6
         Try
             编码队列_v6.恢复持久化队列()
         Catch 异常 As Exception
-            队列恢复错误 = 异常.Message
+            队列恢复错误 = If(设置_v6.实例对象.启用编码队列自恢复, "恢复编码队列失败：", "删除编码队列缓存失败：") & 异常.Message
         End Try
         ModernTabListControl1.SelectedIndex = 0
         ModernTextBox1.Parent = ModernTabListControl1
@@ -43,9 +43,10 @@ Public Class FormMain_v6
             插件管理.启动时加载插件()
         End If
         If 设置_v6.实例对象.是否监听端口 Then 端口监听_v6.启动客户端()
+        If WindowState = FormWindowState.Normal Then CenterToScreen()
     End Sub
 
-    Private Sub FormMain_v6_ContentAreaChanged(sender As Object, e As EventArgs) Handles Me.Resize, Me.PaddingChanged
+    Private Sub FormMain_v6_Layout(sender As Object, e As LayoutEventArgs) Handles Me.Layout
         同步主页面内容区域()
     End Sub
 
@@ -61,7 +62,8 @@ Public Class FormMain_v6
         Dim 顶部 = Padding.Top
         Dim 右侧 = Math.Max(左侧, ClientSize.Width - Padding.Right)
         Dim 底部 = Math.Max(顶部, ClientSize.Height - Padding.Bottom + 圆角额外底部预留)
-        ModernTabListControl1.Bounds = Rectangle.FromLTRB(左侧, 顶部, 右侧, 底部)
+        ' 窗体客户区、Padding 和圆角预留都是设备像素。
+        ModernTabListControl1.DeviceLayout.Bounds = Rectangle.FromLTRB(左侧, 顶部, 右侧, 底部)
     End Sub
 
     Private Sub FormMain_v6_FormClosed(发送者 As Object, 事件参数 As FormClosedEventArgs) Handles Me.FormClosed
@@ -85,7 +87,7 @@ Public Class FormMain_v6
         ModernTabListControl1.Focus()
         后台加载基准测试配置()
         If 队列恢复错误 IsNot Nothing Then
-            ExOverlayMsgBox(Me, "恢复编码队列失败：" & 队列恢复错误, MsgBoxStyle.Critical, "恢复失败")
+            ExOverlayMsgBox(Me, 队列恢复错误, MsgBoxStyle.Critical, "编码队列自恢复")
         End If
         启动参数响应_v6.处理首次启动参数()
         询问国内更新服务器()
@@ -99,7 +101,7 @@ Public Class FormMain_v6
 
         用户使用统计_v6.启动时后台检查(Me)
 
-        If 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制说明") Then Return
+        If Not 设置_v6.实例对象.启用编码队列自恢复 OrElse 设置_v6.实例对象.不再提示列表.Contains("编码队列自恢复机制说明") Then Return
         If ExOverlayMsgBox(Me, $"{vbCrLf}3FUI 会将任务状态写入硬盘以对抗断电、进程强杀等{vbCrLf}请确保将 3FUI 放置于足够快且稳定的固态硬盘中以最大程度发挥该功能的可靠性{vbCrLf}该机制已经优化，正常使用不会影响硬盘的健康度{vbCrLf}{vbCrLf}注意重启后无法重连正在运行的任务，因为 Windows 不允许这样做{vbCrLf}所有任务的所有日志也不会记录", {"稍后再说", "不再提示"}, "编码队列自恢复机制说明",, 1) = 1 Then 设置_v6.保存不再提示选择("编码队列自恢复机制说明")
     End Sub
 

@@ -356,8 +356,8 @@ Public Class VmafModelComboBox
 
         Dim scale = DpiScale()
         Dim gap = 胶囊间距逻辑值 * scale
-        Dim x = Math.Max(CSng(Padding.Left), 8.0F * scale)
-        Dim rightLimit = Math.Max(x, bounds.Right - Height - 4.0F * scale)
+        Dim x = Math.Max(CSng(DeviceLayout.Padding.Left), 8.0F * scale)
+        Dim rightLimit = Math.Max(x, bounds.Right - DeviceLayout.Height - 4.0F * scale)
         Dim capsuleHeight = Math.Min(胶囊高度逻辑值 * scale, Math.Max(1.0F, bounds.Height - 8.0F * scale))
         Dim y = bounds.Y + (bounds.Height - capsuleHeight) / 2.0F
         Dim textColor = If(Enabled, ForeColor, Color.FromArgb(150, ForeColor))
@@ -454,6 +454,6 @@ Public Class VmafModelComboBox
     End Function
 
     Private Function DpiScale() As Single
-        Return Math.Max(1.0F, DeviceDpi / 96.0F)
+        Return LakeUI.D3D_D2DInterop.GetCurrentDpiScale(Me)
     End Function
 End Class

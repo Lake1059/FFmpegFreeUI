@@ -191,7 +191,7 @@ Public Class Form_v6_参数面板_输出文件设置
 
     Private Sub MB_选择后缀_Click(sender As Object, e As EventArgs) Handles MB_选择后缀.Click
         初始化后缀菜单()
-        后缀菜单.Show(MB_选择后缀, 0, MB_选择后缀.Height)
+        后缀菜单.Show(MB_选择后缀, 0, MB_选择后缀.DeviceLayout.Height)
     End Sub
 
     Private Sub Form_v6_参数面板_输出文件设置_FontChanged(sender As Object, e As EventArgs) Handles Me.FontChanged

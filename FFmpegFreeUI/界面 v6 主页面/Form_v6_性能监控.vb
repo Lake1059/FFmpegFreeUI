@@ -38,8 +38,8 @@ Public Class Form_v6_性能监控
     End Sub
 
     Private Sub Form_v6_性能监控_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Panel2.Width = Me.Width * 0.4
-        RamMonitor1.Height = 150 * (DeviceDpi / 96)
+        Panel2.DeviceLayout.Width = Me.Width * 0.4
+        RamMonitor1.Height = 150
         ModernPanel4.Width = (Panel1.Width - JustEmptyControl2.Width * 3) / 4
         ModernPanel5.Width = ModernPanel4.Width
         ModernPanel6.Width = ModernPanel4.Width

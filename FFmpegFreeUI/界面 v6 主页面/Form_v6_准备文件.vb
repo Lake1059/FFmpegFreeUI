@@ -390,10 +390,10 @@ Public Class Form_v6_准备文件
     End Sub
 
     Private Sub 调整列宽()
-        If UltraDetailListView1.Columns.Count < 4 OrElse UltraDetailListView1.ClientSize.Width <= 0 Then Exit Sub
+        If UltraDetailListView1.Columns.Count < 4 OrElse UltraDetailListView1.DeviceLayout.ClientSize.Width <= 0 Then Exit Sub
 
         Dim scale = 获取Dpi比例()
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Left - UltraDetailListView1.Padding.Right - CInt(30 * scale)
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * scale)
         If available <= 180 Then Exit Sub
 
         Dim suffixWidth = 限制范围(测量列宽(后缀列), CInt(70 * scale), CInt(130 * scale))
@@ -429,11 +429,11 @@ Public Class Form_v6_准备文件
             Dim width = TextRenderer.MeasureText(获取子项文本(item, columnIndex), UltraDetailListView1.Font).Width + CInt(36 * 获取Dpi比例())
             If width > maxWidth Then maxWidth = width
         Next
-        Return Math.Min(maxWidth, CInt(UltraDetailListView1.ClientSize.Width * 0.7))
+        Return Math.Min(maxWidth, CInt(UltraDetailListView1.DeviceLayout.ClientSize.Width * 0.7))
     End Function
 
     Private Function 获取Dpi比例() As Single
-        Return CSng(DeviceDpi) / 96.0F
+        Return LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
     End Function
 
     Private Shared Function 限制范围(value As Integer, minValue As Integer, maxValue As Integer) As Integer

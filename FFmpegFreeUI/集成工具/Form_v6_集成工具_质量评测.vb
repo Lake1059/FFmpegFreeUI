@@ -600,7 +600,6 @@ Public Class Form_v6_集成工具_质量评测
     Private Shared Async Function 运行FFmpeg模型查询Async(ffmpeg As String, arguments As String, timeoutValue As TimeSpan) As Task(Of 进程运行结果)
         Using process As New Process(), timeout As New CancellationTokenSource(timeoutValue)
             process.StartInfo.FileName = ffmpeg
-            process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
             process.StartInfo.Arguments = arguments
             process.StartInfo.UseShellExecute = False
             process.StartInfo.RedirectStandardOutput = True
@@ -1604,7 +1603,6 @@ Public Class Form_v6_集成工具_质量评测
     Private Async Function 运行FFprobeAsync(arguments As String, token As CancellationToken) As Task(Of 进程运行结果)
         Using process As New Process()
             process.StartInfo.FileName = 获取FFprobe文件名()
-            process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
             process.StartInfo.Arguments = arguments
             process.StartInfo.UseShellExecute = False
             process.StartInfo.RedirectStandardOutput = True
@@ -1631,7 +1629,7 @@ Public Class Form_v6_集成工具_质量评测
     End Function
 
     Private Shared Function 获取FFprobe文件名() As String
-        Return 设置_v6.获取FFprobe进程文件名()
+        Return 设置_v6.获取FFprobe进程文件名(FFmpeg功能_v6.质量评测)
     End Function
 
     Private Shared Function 查找可执行文件(fileName As String) As String
@@ -1826,7 +1824,7 @@ Public Class Form_v6_集成工具_质量评测
     End Function
 
     Private Shared Function 获取FFmpeg文件名() As String
-        Return 设置_v6.获取FFmpeg进程文件名()
+        Return 设置_v6.获取FFmpeg进程文件名(FFmpeg功能_v6.质量评测)
     End Function
 
     Private Shared Function 解析可执行文件实际路径(fileName As String) As String
@@ -1857,7 +1855,6 @@ Public Class Form_v6_集成工具_质量评测
         Dim output As New StringBuilder()
         Dim process As New Process()
         process.StartInfo.FileName = 获取FFmpeg文件名()
-        process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
         process.StartInfo.Arguments = arguments
         process.StartInfo.UseShellExecute = False
         process.StartInfo.RedirectStandardOutput = True
@@ -2582,7 +2579,7 @@ Public Class Form_v6_集成工具_质量评测
             Next
 
             Dim gapWidth = gaps.Where(Function(gap) gap IsNot Nothing AndAlso gap.Visible).Sum(Function(gap) gap.Width)
-            Dim available = Math.Max(0, Panel6.ClientSize.Width - Panel6.Padding.Left - Panel6.Padding.Right - gapWidth)
+            Dim available = Math.Max(0, 获取内容像素宽度(Panel6) - gapWidth)
             Dim baseWidth = If(buttons.Length = 0, 0, available \ buttons.Length)
             Dim remainder = If(buttons.Length = 0, 0, available Mod buttons.Length)
 
@@ -2595,9 +2592,9 @@ Public Class Form_v6_集成工具_质量评测
     End Sub
 
     Private Sub 调整列宽()
-        If UltraDetailListView1.Columns.Count < 5 OrElse UltraDetailListView1.ClientSize.Width <= 0 Then Exit Sub
+        If UltraDetailListView1.Columns.Count < 5 OrElse UltraDetailListView1.DeviceLayout.ClientSize.Width <= 0 Then Exit Sub
         Dim scale = 获取Dpi比例()
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Left - UltraDetailListView1.Padding.Right - CInt(30 * scale)
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * scale)
         If available <= 280 Then Exit Sub
 
         Dim scoreMin = CInt(80 * scale)
@@ -2628,7 +2625,7 @@ Public Class Form_v6_集成工具_质量评测
     End Function
 
     Private Function 获取Dpi比例() As Single
-        Return CSng(DeviceDpi) / 96.0F
+        Return LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
     End Function
 
     Private Sub MB_图表窗口_Click(sender As Object, e As EventArgs) Handles MB_图表窗口.Click

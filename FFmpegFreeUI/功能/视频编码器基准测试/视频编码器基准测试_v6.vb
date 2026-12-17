@@ -63,7 +63,7 @@ Friend NotInheritable Class 视频编码器基准测试_v6
 
                 Dim 预设 = 预设管理_v6.从面板创建预设(页面.所属参数面板对象)
                 Dim 命令 = 生成测试命令(预设, 尺寸)
-                Dim 启动信息 = 编码任务_v6.创建媒体进程启动信息(命令, 重定向输入:=False)
+                Dim 启动信息 = 编码任务_v6.创建媒体进程启动信息(设置_v6.获取FFmpeg进程文件名(), 命令, 重定向输入:=False)
                 Dim 测试计时 As IProgress(Of Double) = New Progress(Of Double)(
                     Sub(秒数)
                         If Not 下拉框.IsDisposed AndAlso 当前测试 Is 停止信号 Then

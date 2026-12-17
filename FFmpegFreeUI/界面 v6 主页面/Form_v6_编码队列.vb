@@ -571,7 +571,7 @@ Public Class Form_v6_编码队列
     End Sub
 
     Private Sub ModernButton8_Click(sender As Object, e As EventArgs) Handles ModernButton8.Click
-        任务菜单.Show(ModernButton8, 0, ModernButton8.Height)
+        任务菜单.Show(ModernButton8, 0, ModernButton8.DeviceLayout.Height)
     End Sub
 
     Private Sub UltraDetailListView1_SizeChanged(sender As Object, e As EventArgs) Handles UltraDetailListView1.SizeChanged
@@ -613,9 +613,7 @@ Public Class Form_v6_编码队列
         If IsDisposed OrElse UltraDetailListView1 Is Nothing OrElse UltraDetailListView1.Columns.Count < 8 Then Exit Sub
 
         DPI = 获取列宽Dpi比例()
-        Dim 有效总宽度 = UltraDetailListView1.ClientSize.Width -
-                          UltraDetailListView1.Padding.Left -
-                          UltraDetailListView1.Padding.Right -
+        Dim 有效总宽度 = 获取内容像素宽度(UltraDetailListView1) -
                           缩放宽度(列宽滚动条预留宽度基准, DPI)
 
         If 有效总宽度 <= 0 Then Exit Sub

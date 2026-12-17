@@ -13,12 +13,12 @@ Public Class Form_v6_参数面板_解码参数
         MB_查看当前系统的显卡索引.Text = "正在查询显卡索引..."
         Try
             Dim ffmpeg = 设置_v6.获取FFmpeg进程文件名()
-            Dim 工作目录 = 设置_v6.获取有效工作目录()
+
             Dim 内容 = Await Task.Run(Async Function()
                                         Dim 结果 As New StringBuilder()
                                         结果.AppendLine()
                                         结果.AppendLine("NVIDIA CUDA / NVENC 索引（当前 FFmpeg）")
-                                        结果.AppendLine(Await 查询CUDA索引Async(ffmpeg, 工作目录))
+                                        结果.AppendLine(Await 查询CUDA索引Async(ffmpeg))
                                         结果.AppendLine()
                                         结果.AppendLine("Direct3D / DXGI 适配器索引")
                                         结果.AppendLine(查询DXGI索引())
@@ -42,12 +42,11 @@ Public Class Form_v6_参数面板_解码参数
         End Try
     End Sub
 
-    Private Shared Async Function 查询CUDA索引Async(ffmpeg As String, 工作目录 As String) As Task(Of String)
+    Private Shared Async Function 查询CUDA索引Async(ffmpeg As String) As Task(Of String)
         Try
             Using process As New Process(), timeout As New CancellationTokenSource(TimeSpan.FromSeconds(15))
                 process.StartInfo = New ProcessStartInfo With {
                     .FileName = ffmpeg,
-                    .WorkingDirectory = 工作目录,
                     .Arguments = "-hide_banner -nostdin -loglevel verbose -f lavfi -i color=s=64x64 -frames:v 1 -c:v h264_nvenc -gpu list -f null -",
                     .UseShellExecute = False,
                     .CreateNoWindow = True,

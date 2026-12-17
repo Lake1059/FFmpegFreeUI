@@ -291,7 +291,7 @@ Public NotInheritable Class 比特率可视化数据核心
 
     Private Shared Function 创建进程(arguments As IEnumerable(Of String)) As ProcessStartInfo
         Dim result As New ProcessStartInfo With {
-            .FileName = 设置_v6.获取FFprobe进程文件名(), .WorkingDirectory = 设置_v6.获取有效工作目录(),
+            .FileName = 设置_v6.获取FFprobe进程文件名(FFmpeg功能_v6.比特率可视化),
             .UseShellExecute = False, .RedirectStandardOutput = True, .RedirectStandardError = True,
             .StandardOutputEncoding = Encoding.UTF8, .StandardErrorEncoding = Encoding.UTF8, .CreateNoWindow = True
         }

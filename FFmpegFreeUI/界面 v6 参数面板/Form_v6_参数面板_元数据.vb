@@ -143,12 +143,11 @@ Public Class Form_v6_参数面板_元数据
     Private Sub 校准列表列宽()
         If UDLV_元数据列表 Is Nothing OrElse UDLV_元数据列表.Columns.Count < 2 Then Exit Sub
 
-        Dim 可用宽度 = UDLV_元数据列表.ClientSize.Width
-        If 可用宽度 <= 0 Then 可用宽度 = UDLV_元数据列表.Width
+        Dim 可用宽度 = 获取内容像素宽度(UDLV_元数据列表)
         If 可用宽度 <= 0 Then Exit Sub
 
-        Dim dpi = DeviceDpi / 96.0
-        可用宽度 = Math.Max(0, 可用宽度 - UDLV_元数据列表.Padding.Left - UDLV_元数据列表.Padding.Right - CInt(24 * dpi))
+        Dim dpi = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UDLV_元数据列表)
+        可用宽度 = Math.Max(0, 可用宽度 - CInt(24 * dpi))
 
         Dim 字段列宽 = 限制列宽(测量列宽(0, CInt(42 * dpi)), CInt(110 * dpi), Math.Min(CInt(260 * dpi), CInt(可用宽度 * 0.38)))
         Dim 值列宽 = Math.Max(CInt(240 * dpi), 可用宽度 - 字段列宽)

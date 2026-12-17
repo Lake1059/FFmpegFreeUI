@@ -32,14 +32,15 @@ Public Class 设置_v6
     ''' <summary>0=直角；1=圆角。旧配置缺少此字段时，Windows 11 默认圆角，其他系统默认直角。</summary>
     Public Property 窗口圆角 As Integer = If(LakeUI.DwmWindowStyle.IsCornerModeSupported, 1, 0)
     Public Property 启用性能计数器 As Integer = 0
+    Public Property 界面放大倍率 As Integer = 0
 
     Public Property 字体 As String = SystemFonts.DefaultFont.FontFamily.Name
 
     Public Property 指定处理器核心 As String = ""
     Public Property 自动同时运行任务数量选项 As Integer = 0
     Public Property 编码队列刷新速度 As Integer = 2
+    Public Property 启用编码队列自恢复 As Boolean = True
 
-    Public Property 工作目录 As String = ""
     Public Property 有任务时系统保持状态选项 As Integer = 0
     Public Property 提示音选项 As Integer = 0
     Public Property 自动开始任务选项 As Integer = 0
@@ -55,48 +56,35 @@ Public Class 设置_v6
     Public Property 覆盖参数传递 As String = ""
     Public Property 转译模式 As Boolean = False
 
-    Public Shared Function 获取FFmpeg进程文件名() As String
-        Dim custom = If(实例对象?.替代进程文件名, "").Trim()
-        Return 解析工作目录进程文件(If(custom <> "", custom, "ffmpeg.exe"))
+    Public Property FFmpeg自定义目录 As New List(Of String)
+    Public Property FFmpeg功能分配 As New Dictionary(Of String, String)
+
+    Public Shared Function 获取FFmpeg进程文件名(Optional 功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As String
+        If FFmpeg版本管理_v6.获取指定目录(功能) <> "" Then Return FFmpeg版本管理_v6.获取进程文件名("ffmpeg", 功能)
+        ' 没有版本分配时，兼容转译辅助中原有的显式进程覆盖。
+        Dim custom = If(实例对象?.替代进程文件名, "").Trim().Trim(""""c)
+        Return If(custom <> "", custom, FFmpeg版本管理_v6.获取进程文件名("ffmpeg", 功能))
     End Function
 
-    Public Shared Function 获取FFprobe进程文件名() As String
-        Return 获取同目录配套进程文件名("ffprobe.exe")
+    Public Shared Function 获取FFprobe进程文件名(Optional 功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As String
+        Return 获取配套组件进程文件名("ffprobe", 功能)
     End Function
 
-    Public Shared Function 获取FFplay进程文件名() As String
-        Return 获取同目录配套进程文件名("ffplay.exe")
+    Public Shared Function 获取FFplay进程文件名(Optional 功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As String
+        Return 获取配套组件进程文件名("ffplay", 功能)
     End Function
 
-    Public Shared Function 获取有效工作目录() As String
-        Dim directory = If(实例对象?.工作目录, "").Trim()
-        Return If(System.IO.Directory.Exists(directory), directory, "")
-    End Function
-
-    Private Shared Function 获取同目录配套进程文件名(defaultFileName As String) As String
-        Dim custom = If(实例对象?.替代进程文件名, "").Trim()
+    Private Shared Function 获取配套组件进程文件名(组件 As String, 功能 As FFmpeg功能_v6) As String
+        If FFmpeg版本管理_v6.获取指定目录(功能) <> "" Then Return FFmpeg版本管理_v6.获取进程文件名(组件, 功能)
+        Dim custom = If(实例对象?.替代进程文件名, "").Trim().Trim(""""c)
         If custom <> "" Then
-            Dim customDirectory = Path.GetDirectoryName(custom)
-            If Not String.IsNullOrWhiteSpace(customDirectory) Then
-                Dim candidate = Path.Combine(customDirectory, defaultFileName)
+            Dim directory = Path.GetDirectoryName(custom)
+            If Not String.IsNullOrWhiteSpace(directory) Then
+                Dim candidate = Path.Combine(directory, 组件 & ".exe")
                 If File.Exists(candidate) Then Return Path.GetFullPath(candidate)
             End If
         End If
-        Return 解析工作目录进程文件(defaultFileName)
-    End Function
-
-    Private Shared Function 解析工作目录进程文件(processFileName As String) As String
-        Dim value = If(processFileName, "").Trim().Trim(""""c)
-        If value = "" Then Return value
-        If Path.IsPathRooted(value) Then Return value
-
-        Dim workingDirectory = 获取有效工作目录()
-        If workingDirectory <> "" Then
-            Dim candidate = Path.Combine(workingDirectory, value)
-            If File.Exists(candidate) Then Return Path.GetFullPath(candidate)
-            If String.IsNullOrWhiteSpace(Path.GetExtension(candidate)) AndAlso File.Exists(candidate & ".exe") Then Return Path.GetFullPath(candidate & ".exe")
-        End If
-        Return value
+        Return FFmpeg版本管理_v6.获取进程文件名(组件, 功能)
     End Function
 
     ''' <summary>
@@ -159,6 +147,7 @@ Public Class 设置_v6
     Public Property SP_毛玻璃背景来源 As Integer = -1
     Public Property SP_毛玻璃噪点颗粒 As Integer = -1
 
+    Private Shared ReadOnly 界面放大倍率选项 As Single() = {1.0F, 1.25F, 1.5F, 1.75F, 2.0F}
     Private Shared ReadOnly HDR档位选项 As LakeUI.GlobalOptions.HdrOutputProfile() = {
         LakeUI.GlobalOptions.HdrOutputProfile.HDR200, LakeUI.GlobalOptions.HdrOutputProfile.HDR300,
         LakeUI.GlobalOptions.HdrOutputProfile.HDR400, LakeUI.GlobalOptions.HdrOutputProfile.HDR500,
@@ -197,6 +186,12 @@ Public Class 设置_v6
 
     Private Shared ReadOnly 设置文件路径 As String = Path.Combine(Application.StartupPath, "Settings.json")
     Private Shared ReadOnly 设置文件写入锁 As New Object()
+
+    Public Shared Sub 设置界面放大倍率(index As Integer)
+        If index < 0 OrElse index >= 界面放大倍率选项.Length Then index = 0
+        实例对象.界面放大倍率 = index
+        LakeUI.GlobalOptions.UIScale = 界面放大倍率选项(index)
+    End Sub
 
     Public Shared Sub 设置界面主题(index As Integer)
         If index < 0 OrElse index > 2 Then Return
@@ -455,6 +450,7 @@ Public Class 设置_v6
             If 实例对象.不再提示列表 Is Nothing Then 实例对象.不再提示列表 = New List(Of String)
             迁移旧设置字段(设置文本)
         End If
+        设置界面放大倍率(实例对象.界面放大倍率)
     End Sub
 
     Friend Shared Sub 启动时选择图形后端()
@@ -485,17 +481,15 @@ Public Class 设置_v6
 
         Form_v6_设置_LakeUI视觉体验.MCB_窗口样式.SelectedIndex = 实例对象.窗口样式
         Form_v6_设置_LakeUI视觉体验.MCB_性能计数器.SelectedIndex = 实例对象.启用性能计数器
+        Form_v6_设置_LakeUI视觉体验.MCB_界面放大倍率.SelectedIndex = 实例对象.界面放大倍率
         Form_v6_设置_界面显示.加载新增外观设置()
+
+        Form_v6_设置_编码队列自恢复.MCB_编码队列自恢复机制.SelectedIndex = If(实例对象.启用编码队列自恢复, 0, 1)
 
         Form_v6_设置_性能调度.MTB_处理器线程.Text = 实例对象.指定处理器核心
         Form_v6_设置_性能调度.MCB_自动开始数量.SelectedIndex = 实例对象.自动同时运行任务数量选项
         Form_v6_设置_性能调度.MCB_编码队列刷新速度.SelectedIndex = 实例对象.编码队列刷新速度
 
-        If Directory.Exists(实例对象.工作目录) Then
-            Form_v6_设置_功能设定.MTB_工作目录.Text = 实例对象.工作目录
-        Else
-            Form_v6_设置_功能设定.MTB_工作目录.Text = ""
-        End If
         Form_v6_设置_功能设定.MCB_有任务时系统状态.SelectedIndex = 实例对象.有任务时系统保持状态选项
         Form_v6_设置_功能设定.MCB_是否启用提示音.SelectedIndex = 实例对象.提示音选项
         Form_v6_设置_功能设定.MCB_是否自动开始任务.SelectedIndex = 实例对象.自动开始任务选项

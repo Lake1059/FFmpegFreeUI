@@ -53,7 +53,7 @@ Public Class Form_v6_编码队列_查看参数
     End Sub
 
     Private Sub Form_v6_编码队列_查看参数_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Panel1.Width = CInt(Math.Round(ClientSize.Width * 0.5))
+        Panel1.DeviceLayout.Width = CInt(Math.Round(ClientSize.Width * 0.5))
     End Sub
 
     Private Sub MB_复制参数总览_Click(sender As Object, e As EventArgs) Handles MB_复制参数总览.Click

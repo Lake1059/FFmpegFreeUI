@@ -100,9 +100,8 @@ Public Class Form_v6_调试播放器
         重置进度显示()
 
         ffplayProcess = New Process
-        ffplayProcess.StartInfo.FileName = 设置_v6.获取FFplay进程文件名()
-        ffplayProcess.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
-        ffplayProcess.StartInfo.Arguments = $"-x {ModernPanel2.Width} -y {ModernPanel2.Height} ""{文件路径}"""
+        ffplayProcess.StartInfo.FileName = 设置_v6.获取FFplay进程文件名(FFmpeg功能_v6.调试播放器)
+        ffplayProcess.StartInfo.Arguments = $"-x {ModernPanel2.DeviceLayout.Width} -y {ModernPanel2.DeviceLayout.Height} ""{文件路径}"""
         ffplayProcess.StartInfo.UseShellExecute = False
         ffplayProcess.StartInfo.CreateNoWindow = True
         ffplayProcess.StartInfo.RedirectStandardOutput = True
@@ -152,7 +151,7 @@ Public Class Form_v6_调试播放器
     Private Sub 设置播放窗口尺寸()
         If ffplayProcess Is Nothing OrElse ffplayHandle = IntPtr.Zero Then Exit Sub
 
-        Dim size = ModernPanel2.ClientSize
+        Dim size = ModernPanel2.DeviceLayout.ClientSize
         If size.Width <= 0 OrElse size.Height <= 0 Then Exit Sub
 
         SetWindowPos(ffplayHandle, IntPtr.Zero, 0, 0, size.Width, size.Height,
@@ -321,8 +320,8 @@ Public Class Form_v6_调试播放器
         End SyncLock
         If total.TotalSeconds <= 0 Then Exit Sub
 
-        Dim contentLeft = ExcellentProgressBar1.Padding.Left
-        Dim contentRight = ExcellentProgressBar1.ClientSize.Width - ExcellentProgressBar1.Padding.Right
+        Dim contentLeft = ExcellentProgressBar1.DeviceLayout.Padding.Left
+        Dim contentRight = ExcellentProgressBar1.DeviceLayout.ClientSize.Width - ExcellentProgressBar1.DeviceLayout.Padding.Right
         Dim contentWidth = contentRight - contentLeft
         If contentWidth <= 0 Then Exit Sub
 
@@ -341,8 +340,8 @@ Public Class Form_v6_调试播放器
         If ffplayHandle = IntPtr.Zero Then Exit Sub
 
         Dim rect As New RECT()
-        Dim width = ModernPanel2.ClientSize.Width
-        Dim height = ModernPanel2.ClientSize.Height
+        Dim width = ModernPanel2.DeviceLayout.ClientSize.Width
+        Dim height = ModernPanel2.DeviceLayout.ClientSize.Height
         If GetClientRect(ffplayHandle, rect) Then
             width = Math.Max(1, rect.Right - rect.Left)
             height = Math.Max(1, rect.Bottom - rect.Top)

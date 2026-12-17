@@ -54,7 +54,6 @@ Public Class Form_v6_参数面板_画面区域选择窗口
         Try
             Using 截图进程 As New Process()
                 截图进程.StartInfo.FileName = 设置_v6.获取FFmpeg进程文件名()
-                截图进程.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
                 截图进程.StartInfo.UseShellExecute = False
                 截图进程.StartInfo.CreateNoWindow = True
                 If 时间戳 IsNot Nothing Then

@@ -68,13 +68,9 @@ Partial Public Class 预设管理_v6
         Return String.Join(vbCrLf, lines)
     End Function
 
-    Public Shared Function 获取命令行进程名(阶段 As 预设数据_v6.命令行阶段) As String
-        If 阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then Return 格式化命令行进程名(设置_v6.获取FFprobe进程文件名())
-        Return 格式化命令行进程名(获取当前FFmpeg进程文件名())
-    End Function
-
-    Private Shared Function 获取当前FFmpeg进程文件名() As String
-        Return 设置_v6.获取FFmpeg进程文件名()
+    Public Shared Function 获取命令行进程名(阶段 As 预设数据_v6.命令行阶段, Optional 功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As String
+        If 阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长 Then Return 格式化命令行进程名(设置_v6.获取FFprobe进程文件名(功能))
+        Return 格式化命令行进程名(设置_v6.获取FFmpeg进程文件名(功能))
     End Function
 
     Private Shared Function 格式化命令行进程名(value As String) As String

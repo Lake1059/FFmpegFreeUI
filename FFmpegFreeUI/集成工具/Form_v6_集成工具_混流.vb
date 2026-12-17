@@ -550,7 +550,8 @@ Public Class Form_v6_集成工具_混流
             文件索引:=index.ToString(),
             视频流已选:=item.SubItems(视频列).Text,
             音频流已选:=item.SubItems(音频列).Text,
-            字幕流已选:=item.SubItems(字幕列).Text)
+            字幕流已选:=item.SubItems(字幕列).Text,
+            功能:=FFmpeg功能_v6.混流)
         AddHandler selector.FormClosed, Sub()
                                       更新文件索引号()
                                       更新默认流选项()
@@ -680,7 +681,7 @@ Public Class Form_v6_集成工具_混流
         Dim output = MTB_输出目标文件.Text.Trim()
         arg.Append("-c copy ").Append(引用参数(output)).Append(" -y")
 
-        编码队列_v6.添加命令行任务(arg.ToString(), $"混流任务 {Now:HHmmss}", output, 获取项路径(UltraDetailListView1.Items(0)), 参与自动调度:=False)
+        编码队列_v6.添加命令行任务(arg.ToString(), $"混流任务 {Now:HHmmss}", output, 获取项路径(UltraDetailListView1.Items(0)), 参与自动调度:=False, 功能:=FFmpeg功能_v6.混流)
         FormMain_v6.ModernTabListControl1.SelectedIndex = 2
         ExFloatingTip(MB_启动合并, "已添加到编码队列", 1200)
     End Sub
@@ -808,10 +809,10 @@ Public Class Form_v6_集成工具_混流
     End Sub
 
     Private Sub 调整列宽()
-        If UltraDetailListView1.Columns.Count < 6 OrElse UltraDetailListView1.ClientSize.Width <= 0 Then Exit Sub
+        If UltraDetailListView1.Columns.Count < 6 OrElse UltraDetailListView1.DeviceLayout.ClientSize.Width <= 0 Then Exit Sub
 
         Dim scale = 获取Dpi比例()
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Left - UltraDetailListView1.Padding.Right - CInt(30 * scale)
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * scale)
         If available <= 300 Then Exit Sub
 
         Dim smallMin = CInt(70 * scale)
@@ -846,7 +847,7 @@ Public Class Form_v6_集成工具_混流
     End Function
 
     Private Function 获取Dpi比例() As Single
-        Return CSng(DeviceDpi) / 96.0F
+        Return LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
     End Function
 
 End Class

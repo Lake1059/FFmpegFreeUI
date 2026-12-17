@@ -52,7 +52,7 @@ Friend NotInheritable Class 编码队列任务窗口组_v6(Of TWindow As Form)
             ToHashSet()
         If Not occupied.Contains(center) Then Return center
 
-        Dim spacing = Math.Max(1, CInt(28 * mainForm.DeviceDpi / 96.0))
+        Dim spacing = Math.Max(1, CInt(28 * LakeUI.D3D_D2DInterop.GetCurrentDpiScale(mainForm)))
         Const xDirection = 1
         Const yDirection = 1
         Dim maxXSteps = (right - center.X) \ spacing

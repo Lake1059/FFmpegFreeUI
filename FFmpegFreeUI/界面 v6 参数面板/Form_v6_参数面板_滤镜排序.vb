@@ -352,12 +352,12 @@ Public Class Form_v6_参数面板_滤镜排序
     Private Sub 校准列表列宽()
         If UDLV_滤镜排序列表 Is Nothing OrElse UDLV_滤镜排序列表.Columns.Count < 3 Then Exit Sub
 
-        Dim dpi = CSng(UDLV_滤镜排序列表.DeviceDpi) / 96.0F
+        Dim dpi = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UDLV_滤镜排序列表)
         Dim 边框宽度 = CInt(UDLV_滤镜排序列表.BorderSize * dpi)
         Dim 滚动条内缩 = Math.Max(边框宽度, CInt(UDLV_滤镜排序列表.BorderRadius * dpi) \ 2)
         Dim 滚动条占位 = CInt(UDLV_滤镜排序列表.ScrollBarWidth * dpi) + 滚动条内缩 - 边框宽度 + D3D_ScrollBarRenderer.Margin
         ' 按 LakeUI 的边框、Padding 和滚动条布局预留空间，避免滚动条出现时覆盖最右列。
-        Dim 可用宽度 = UDLV_滤镜排序列表.ClientSize.Width - UDLV_滤镜排序列表.Padding.Horizontal - 边框宽度 * 2 - 滚动条占位
+        Dim 可用宽度 = 获取内容像素宽度(UDLV_滤镜排序列表) - 边框宽度 * 2 - 滚动条占位
         If 可用宽度 < 3 Then Exit Sub
 
         Dim 标识符列宽 = Math.Min(可用宽度 \ 2, Math.Min(CInt(220 * dpi), Math.Max(CInt(130 * dpi), CInt(可用宽度 * 0.22))))

@@ -456,12 +456,12 @@ Public Class Form_v6_集成工具_抽流
     End Sub
 
     Private Sub 调整列宽()
-        If UltraDetailListView1.Columns.Count = 0 OrElse UltraDetailListView1.ClientSize.Width <= 0 Then Exit Sub
-        Dim dpi = CSng(UltraDetailListView1.DeviceDpi) / 96.0F
+        If UltraDetailListView1.Columns.Count = 0 OrElse UltraDetailListView1.DeviceLayout.ClientSize.Width <= 0 Then Exit Sub
+        Dim dpi = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
         Dim borderWidth = CInt(UltraDetailListView1.BorderSize * dpi)
         Dim scrollBarInset = Math.Max(borderWidth, CInt(UltraDetailListView1.BorderRadius * dpi) \ 2)
         Dim scrollBarReserved = CInt(UltraDetailListView1.ScrollBarWidth * dpi) + scrollBarInset - borderWidth + D3D_ScrollBarRenderer.Margin
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Horizontal - borderWidth * 2 - scrollBarReserved
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - borderWidth * 2 - scrollBarReserved
         UltraDetailListView1.Columns(0).Width = Math.Max(1, available)
     End Sub
 
@@ -697,7 +697,6 @@ Public Class Form_v6_集成工具_抽流
     Private Async Function 运行进程读取输出Async(fileName As String, arguments As String, token As CancellationToken) As Task(Of 进程运行结果)
         Using process As New Process()
             process.StartInfo.FileName = fileName
-            process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
             process.StartInfo.Arguments = arguments
             process.StartInfo.UseShellExecute = False
             process.StartInfo.RedirectStandardOutput = True
@@ -730,7 +729,6 @@ Public Class Form_v6_集成工具_抽流
         Dim process As New Process()
 
         process.StartInfo.FileName = 获取FFmpeg文件名()
-        process.StartInfo.WorkingDirectory = 设置_v6.获取有效工作目录()
         process.StartInfo.Arguments = arguments
         process.StartInfo.UseShellExecute = False
         process.StartInfo.RedirectStandardOutput = True
@@ -800,11 +798,11 @@ Public Class Form_v6_集成工具_抽流
     End Function
 
     Private Shared Function 获取FFmpeg文件名() As String
-        Return 设置_v6.获取FFmpeg进程文件名()
+        Return 设置_v6.获取FFmpeg进程文件名(FFmpeg功能_v6.抽流)
     End Function
 
     Private Shared Function 获取FFprobe文件名() As String
-        Return 设置_v6.获取FFprobe进程文件名()
+        Return 设置_v6.获取FFprobe进程文件名(FFmpeg功能_v6.抽流)
     End Function
 
     Private Shared Function 获取默认扩展名(info As 抽流流信息) As String

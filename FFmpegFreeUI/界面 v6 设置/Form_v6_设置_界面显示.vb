@@ -20,7 +20,7 @@ Public Class Form_v6_设置_界面显示
     End Sub
 
     Private Sub Form_v6_设置_界面显示_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Dim topPadding = CInt(Math.Round(20.0R * DeviceDpi / 96.0R))
+        Const topPadding As Integer = 20
         HtmlColorLabel2.Padding = New Padding(0, topPadding, 0, 0)
         HtmlColorLabel3.Padding = New Padding(0, topPadding, 0, 0)
         ModernPanel1.PerformLayout()

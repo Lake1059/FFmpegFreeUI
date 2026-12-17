@@ -25,6 +25,7 @@ Partial Public Class 编码队列_v6
         Public Property 输出文件由自动命名生成 As Boolean = False
         Public Property 预设数据 As 预设数据_v6
         Public Property 命令行 As String = ""
+        Public Property FFmpeg功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务
         Public Property 允许自动启动 As Boolean = False
     End Class
 
@@ -131,6 +132,7 @@ Partial Public Class 编码队列_v6
     End Function
 
     Public Shared Function 保存未处理任务缓存() As Integer
+        If Not 设置_v6.实例对象.启用编码队列自恢复 Then Return 0
         Dim cache As New 未处理任务缓存文件_v6 With {.保存时间 = DateTime.Now}
         Dim changed As New List(Of 编码任务_v6)
 
@@ -151,6 +153,7 @@ Partial Public Class 编码队列_v6
                     .输出文件由自动命名生成 = task.输出文件由自动命名生成,
                     .预设数据 = 克隆预设(task.预设数据),
                     .命令行 = task.命令行,
+                    .FFmpeg功能 = task.FFmpeg功能,
                     .允许自动启动 = False
                 })
             Next
@@ -164,11 +167,15 @@ Partial Public Class 编码队列_v6
         End If
 
         Dim json = Text.Json.JsonSerializer.Serialize(cache, JsonSO)
-        原子文件写入_v6.写入文本(未处理任务缓存文件路径, json)
+        SyncLock 持久化写入锁
+            If Not 设置_v6.实例对象.启用编码队列自恢复 Then Return 0
+            原子文件写入_v6.写入文本(未处理任务缓存文件路径, json)
+        End SyncLock
         Return cache.任务.Count
     End Function
 
     Public Shared Function 加载未处理任务缓存(Optional 加载后删除 As Boolean = True) As Integer
+        If Not 设置_v6.实例对象.启用编码队列自恢复 Then Return 0
         Dim cache = 读取未处理任务缓存文件()
         If cache Is Nothing OrElse cache.任务 Is Nothing OrElse cache.任务.Count = 0 Then
             删除未处理任务缓存()
@@ -189,6 +196,7 @@ Partial Public Class 编码队列_v6
                 .输出文件由自动命名生成 = item.输出文件由自动命名生成,
                 .预设数据 = If(hasPreset, 克隆预设(item.预设数据), Nothing),
                 .命令行 = If(item.命令行, ""),
+                .FFmpeg功能 = item.FFmpeg功能,
                 .状态 = 编码任务状态_v6.未处理,
                 .允许自动启动 = False
             }
@@ -324,12 +332,13 @@ Partial Public Class 编码队列_v6
         Return added
     End Function
 
-    Public Shared Function 添加命令行任务(命令行 As String, 任务名称 As String, 输出文件 As String, Optional 输入文件 As String = "", Optional 参与自动调度 As Boolean = True) As 编码任务_v6
+    Public Shared Function 添加命令行任务(命令行 As String, 任务名称 As String, 输出文件 As String, Optional 输入文件 As String = "", Optional 参与自动调度 As Boolean = True, Optional 功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务) As 编码任务_v6
         Dim task As New 编码任务_v6 With {
             .输入文件 = 输入文件,
             .输出文件 = 输出文件,
             .任务名称 = 应用任务名称混淆(If(String.IsNullOrWhiteSpace(任务名称), If(String.IsNullOrWhiteSpace(输入文件), "命令行任务", Path.GetFileName(输入文件)), 任务名称)),
             .命令行 = 命令行,
+            .FFmpeg功能 = 功能,
             .允许自动启动 = 参与自动调度 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0,
             .完成后自动调度队列 = 参与自动调度
         }
@@ -544,7 +553,7 @@ Partial Public Class 编码队列_v6
                               If Not idSet.Contains(task.ID) OrElse Not task.可移除 Then Return False
                               removed.Add(task)
                               任务索引.Remove(task.ID)
-                              待写任务.Add(task.ID)
+                              If 设置_v6.实例对象.启用编码队列自恢复 Then 待写任务.Add(task.ID)
                               Return True
                           End Function)
             If removed.Count > 0 Then 请求保存队列核心()
@@ -589,8 +598,7 @@ Partial Public Class 编码队列_v6
             If ids.Any(Function(id) Not 任务索引.ContainsKey(id)) Then Return False
             队列项目.Clear()
             队列项目.AddRange(ids.Select(Function(id) 任务索引(id)))
-            待写排序 = True
-            请求保存队列核心()
+            请求保存队列核心(排序变更:=True)
         End SyncLock
         RaiseEvent 队列已变化()
         Return True
@@ -616,6 +624,7 @@ Partial Public Class 编码队列_v6
                         Dim temp = 队列项目(i - 1)
                         队列项目(i - 1) = 队列项目(i)
                         队列项目(i) = temp
+                        moved = True
                     End If
                 Next
             Else
@@ -624,13 +633,11 @@ Partial Public Class 编码队列_v6
                         Dim temp = 队列项目(i + 1)
                         队列项目(i + 1) = 队列项目(i)
                         队列项目(i) = temp
+                        moved = True
                     End If
                 Next
             End If
-            If moved Then
-                待写排序 = True
-                请求保存队列核心()
-            End If
+            If moved Then 请求保存队列核心(排序变更:=True)
         End SyncLock
         RaiseEvent 队列已变化()
     End Sub
@@ -836,13 +843,13 @@ Partial Public Class 编码队列_v6
         If task Is Nothing Then Return ""
         Dim lines As New List(Of String)
         If task.步骤.Count > 0 Then
-            lines.AddRange(task.步骤.Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段)} {x.命令行}"))
+            lines.AddRange(task.步骤.Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段, task.FFmpeg功能)} {x.命令行}"))
         ElseIf task.预设数据 IsNot Nothing Then
             Dim output = If(task.输出文件 <> "", task.输出文件, 计算输出位置_v6(task.输入文件, task.预设数据))
             lines.AddRange(预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
-                Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段)} {x.命令行}"))
+                Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段, task.FFmpeg功能)} {x.命令行}"))
         ElseIf task.命令行 <> "" Then
-            lines.Add($"{预设管理_v6.获取命令行进程名(预设数据_v6.命令行阶段.普通单次)} {task.命令行}")
+            lines.Add($"{预设管理_v6.获取命令行进程名(预设数据_v6.命令行阶段.普通单次, task.FFmpeg功能)} {task.命令行}")
         End If
         Return String.Join(vbCrLf, lines)
     End Function
@@ -851,29 +858,29 @@ Partial Public Class 编码队列_v6
         If task Is Nothing Then Return ""
         Dim lines As New List(Of String)
         If task.步骤.Count > 0 Then
-            lines.AddRange(task.步骤.Select(Function(x) 获取步骤执行命令行(x)))
+            lines.AddRange(task.步骤.Select(Function(x) 获取步骤执行命令行(x, task.FFmpeg功能)))
         ElseIf task.预设数据 IsNot Nothing Then
             Dim output = If(task.输出文件 <> "", task.输出文件, 计算输出位置_v6(task.输入文件, task.预设数据))
             lines.AddRange(预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
-                Select(Function(x) 格式化实际执行命令行(x.阶段, x.命令行)))
+                Select(Function(x) 格式化实际执行命令行(x.阶段, x.命令行, task.FFmpeg功能)))
         ElseIf task.命令行 <> "" Then
-            lines.Add(格式化实际执行命令行(预设数据_v6.命令行阶段.普通单次, task.命令行))
+            lines.Add(格式化实际执行命令行(预设数据_v6.命令行阶段.普通单次, task.命令行, task.FFmpeg功能))
         End If
         Return String.Join(vbCrLf, lines)
     End Function
 
-    Private Shared Function 格式化实际执行命令行(stage As 预设数据_v6.命令行阶段, arguments As String) As String
-        Dim processName = If(stage = 预设数据_v6.命令行阶段.FFprobe获取时长, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名())
+    Private Shared Function 格式化实际执行命令行(stage As 预设数据_v6.命令行阶段, arguments As String, 功能 As FFmpeg功能_v6) As String
+        Dim processName = If(stage = 预设数据_v6.命令行阶段.FFprobe获取时长, 设置_v6.获取FFprobe进程文件名(功能), 设置_v6.获取FFmpeg进程文件名(功能))
         Dim actualArgs = If(stage = 预设数据_v6.命令行阶段.FFprobe获取时长 OrElse 设置_v6.实例对象.覆盖参数传递 = "", arguments, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", arguments))
         Return 格式化进程文件名(processName) & If(String.IsNullOrWhiteSpace(actualArgs), "", " " & actualArgs)
     End Function
 
-    Private Shared Function 获取步骤执行命令行(stepItem As 编码步骤_v6) As String
+    Private Shared Function 获取步骤执行命令行(stepItem As 编码步骤_v6, 功能 As FFmpeg功能_v6) As String
         If stepItem Is Nothing Then Return ""
         If Not String.IsNullOrWhiteSpace(stepItem.实际执行文件名) Then
             Return 格式化进程文件名(stepItem.实际执行文件名) & If(String.IsNullOrWhiteSpace(stepItem.实际执行参数), "", " " & stepItem.实际执行参数)
         End If
-        Return 格式化实际执行命令行(stepItem.阶段, stepItem.命令行)
+        Return 格式化实际执行命令行(stepItem.阶段, stepItem.命令行, 功能)
     End Function
 
     Private Shared Function 格式化进程文件名(value As String) As String

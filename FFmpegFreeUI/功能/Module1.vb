@@ -298,11 +298,16 @@ Module Module1
         Dim unused = SetThreadExecutionState(EXECUTION_STATE.ES_CONTINUOUS)
     End Sub
 
+    ' 列宽、文本测量和原生窗口定位均使用设备像素。
+    Public Function 获取内容像素宽度(控件 As Control) As Integer
+        Return 控件.ClientSize.Width - 控件.Padding.Horizontal
+    End Function
+
     Public Sub 根据文本设置标签高度(标签控件 As Control)
         Using g As Graphics = 标签控件.CreateGraphics()
             Dim availableWidth As Integer = 标签控件.Width - 标签控件.Padding.Left - 标签控件.Padding.Right
             Dim size As SizeF = g.MeasureString(标签控件.Text, 标签控件.Font, availableWidth)
-            Dim dpiScale = If(标签控件.FindForm() IsNot Nothing, 标签控件.FindForm().DeviceDpi / 96.0F, 1.0F)
+            Dim dpiScale = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(标签控件)
             标签控件.Height = CInt(Math.Ceiling(size.Height)) + 标签控件.Padding.Top + 标签控件.Padding.Bottom + CInt(2 * dpiScale)
         End Using
     End Sub

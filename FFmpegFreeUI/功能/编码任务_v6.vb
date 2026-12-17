@@ -59,6 +59,7 @@ Public Class 编码任务_v6
     Public Property 预设数据 As 预设数据_v6
     Public Property 命令行 As String = ""
     Public Property 状态 As 编码任务状态_v6 = 编码任务状态_v6.未处理
+    Public Property FFmpeg功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务
     Public Property 完成后自动调度队列 As Boolean = True
     Public Property 步骤 As New List(Of 编码步骤_v6)
     Public Property 当前步骤索引 As Integer = -1
@@ -210,10 +211,9 @@ Public Class 编码任务_v6
             Return New 编码队列_v6.编码任务快照_v6 With {
                 .ID = ID, .任务名称 = If(任务名称, Nothing), .输入文件 = If(输入文件, Nothing), .输出文件 = If(输出文件, Nothing),
                 .输出文件由自动命名生成 = 输出文件由自动命名生成, .预设数据 = 预设数据,
-                .命令行 = If(String.IsNullOrEmpty(命令行), Nothing, 命令行), .状态 = 状态, .完成后自动调度队列 = 完成后自动调度队列,
+                .命令行 = If(String.IsNullOrEmpty(命令行), Nothing, 命令行), .状态 = 状态, .完成后自动调度队列 = 完成后自动调度队列, .FFmpeg功能 = FFmpeg功能,
                 .步骤 = If(步骤 Is Nothing OrElse 步骤.Count = 0, Nothing, 步骤.Select(Function(item) New 编码队列_v6.编码步骤快照_v6 With {
                     .阶段 = item.阶段, .显示名称 = item.显示名称, .命令行 = item.命令行,
-                    .实际执行文件名 = item.实际执行文件名, .实际执行参数 = item.实际执行参数,
                     .滤镜图 = item.滤镜图, .映射参数 = item.映射参数, .输出滤镜参数 = item.输出滤镜参数,
                     .需要媒体总时长 = item.需要媒体总时长, .说明 = item.说明, .状态 = item.状态
                 }).ToList()),
@@ -486,6 +486,10 @@ Public Class 编码任务_v6
             If 启动准备异常 IsNot Nothing Then Throw 启动准备异常
             准备输入输出与步骤()
             If Not 是当前执行(执行标识) Then Exit Try
+            ' 每次启动只解析一次，探测时长后重建步骤及二次编码都沿用本次配置。
+            Dim 需要FFprobe = 步骤.Any(Function(item) item.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长)
+            Dim 程序 = FFmpeg版本管理_v6.获取任务进程文件名(FFmpeg功能, 需要FFprobe)
+            Dim 覆盖参数传递 = 设置_v6.实例对象.覆盖参数传递
             设定系统状态_v6()
             编码队列_v6.通知任务更新(Me)
 
@@ -499,8 +503,8 @@ Public Class 编码任务_v6
                 记录输出($"[3FUI] 开始阶段：{stepItem.显示名称}", 编码任务日志类别_v6.系统, stepItem)
                 编码队列_v6.通知任务更新(Me)
                 Dim 诊断 As New FFmpeg错误诊断_v6()
-                Dim 清理候选 = 获取本阶段清理候选(stepItem)
-                Dim exitCode = Await 运行步骤Async(stepItem, 诊断)
+                Dim 清理候选 = 获取本阶段清理候选(stepItem, 覆盖参数传递)
+                Dim exitCode = Await 运行步骤Async(stepItem, 诊断, 程序, 覆盖参数传递)
                 If Not 是当前执行(执行标识) Then Exit While
                 If 手动停止 Then
                     stepItem.状态 = 编码步骤状态_v6.已停止
@@ -624,11 +628,9 @@ Public Class 编码任务_v6
         步骤 = items
     End Sub
 
-    Friend Shared Function 创建媒体进程启动信息(参数 As String, Optional 是FFprobe As Boolean = False,
-                                                Optional 重定向输入 As Boolean = True) As ProcessStartInfo
+    Friend Shared Function 创建媒体进程启动信息(进程文件名 As String, 参数 As String, Optional 重定向输入 As Boolean = True) As ProcessStartInfo
         Return New ProcessStartInfo With {
-            .FileName = If(是FFprobe, 设置_v6.获取FFprobe进程文件名(), 设置_v6.获取FFmpeg进程文件名()),
-            .WorkingDirectory = 设置_v6.获取有效工作目录(),
+            .FileName = 进程文件名,
             .Arguments = 参数,
             .UseShellExecute = False,
             .RedirectStandardOutput = True,
@@ -641,12 +643,13 @@ Public Class 编码任务_v6
         }
     End Function
 
-    Private Async Function 运行步骤Async(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6) As Task(Of Integer)
+    Private Async Function 运行步骤Async(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6,
+                                     程序 As (FFmpeg As String, FFprobe As String), 覆盖参数传递 As String) As Task(Of Integer)
         Const ERROR_FILE_NOT_FOUND As Integer = 2
         Const ERROR_PATH_NOT_FOUND As Integer = 3
         Dim 是FFprobe = stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长
-        Dim 参数 = If(是FFprobe OrElse 设置_v6.实例对象.覆盖参数传递 = "", stepItem.命令行, 设置_v6.实例对象.覆盖参数传递.Replace("<args>", stepItem.命令行))
-        Dim process As New Process With {.StartInfo = 创建媒体进程启动信息(参数, 是FFprobe)}
+        Dim 参数 = If(是FFprobe OrElse 覆盖参数传递 = "", stepItem.命令行, 覆盖参数传递.Replace("<args>", stepItem.命令行))
+        Dim process As New Process With {.StartInfo = 创建媒体进程启动信息(If(是FFprobe, 程序.FFprobe, 程序.FFmpeg), 参数)}
         stepItem.实际执行文件名 = process.StartInfo.FileName
         stepItem.实际执行参数 = process.StartInfo.Arguments
         Dim outputHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, 诊断, e.Data)
@@ -975,11 +978,11 @@ Public Class 编码任务_v6
     End Sub
 
     ' 探测、第一遍和自定义输出并不一定写入目标文件。禁止在失败时删除已有文件。
-    Private Function 获取本阶段清理候选(stepItem As 编码步骤_v6) As String
+    Private Function 获取本阶段清理候选(stepItem As 编码步骤_v6, 覆盖参数传递 As String) As String
         If 设置_v6.实例对象.任务失败自动删除输出文件 > 1 Then Return Nothing
         If 预设数据 Is Nothing OrElse 预设数据.输出_输出文件参数使用方法 <> 预设数据_v6.输出文件参数使用方法.正常使用 OrElse
            Not String.IsNullOrWhiteSpace(预设数据.自定义参数_完全自己写) OrElse
-           Not String.IsNullOrWhiteSpace(设置_v6.实例对象.覆盖参数传递) Then Return Nothing
+           Not String.IsNullOrWhiteSpace(覆盖参数传递) Then Return Nothing
         If stepItem.阶段 <> 预设数据_v6.命令行阶段.普通单次 AndAlso stepItem.阶段 <> 预设数据_v6.命令行阶段.二次编码第二遍 Then Return Nothing
         If String.IsNullOrEmpty(输出文件) OrElse Not 输出文件.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) OrElse
            Not Path.IsPathFullyQualified(输出文件) OrElse 输出文件是否等于输入文件() Then Return Nothing

@@ -58,43 +58,47 @@ Public Class Form_v6_起始页面
 
         Me.MarkDownViewer3.Text =
 "
-#### v6.6.9
+#### 2026/12/17   v6.6.11
+LakeUI 现在拥有全局倍率缩放功能，可以像主流游戏引擎和 Web 那样随时放大界面，更加适合超高分屏，厉不厉害你A哥。Amazing~，3FUI 现在提供 FFmpeg 版本管理功能以便你可以随时切换 ffmpeg，还可以给每个编码功能选择不一样的版本，Only 3FUI can do！现在你终于可以选择关闭编码队列自恢复机制，但是我非常不建议这么做，你不是赌神
+-----
+#### 2026/12/13 v6.6.9
 6.3 Astra 的实力你是知道的，一上任就为我们带来综合性能提升超百倍的全新队列自恢复机制，整理了 ffmpeg 上千条错误对应的解决办法来方便新手，还有帧率更高的平滑滚动能更好地利用 GPU 性能，并且让新的渲染后端在设计器中的性能又恢复到了原生水平；其实一开始我的钱包是拒绝的，但是我试了一下之后，哇~，爆率真的很高，还送意外惊喜
 -----
-#### 2026-12-13
+#### 2026/12/13
 劳大，把起始页改成这么复古的风格真的好吗，怎么长得跟史前论坛一样
 > MAN~，那软件更新板块不还是原来的风格嘛，我故意保留了这一部分，这样你才知道是升级了而不是被夺舍了，并且以后每周我都可以用这个水更新了 (bushi)
 -----
-#### 2026-12-12
+#### 2026/12/12
 发现了 [NagatoAsa/ffmpegfreeui-rs](https://github.com/NagatoAsa/ffmpegfreeui-rs) 使用 Rust 重写的 3FUI 跨平台独立项目
 > 那你能用 Rust 重写 Rust 嘛~
 -----
-#### 2026-12-12
+#### 2026/12/12
 发现了 [nas200-timmy/linux-3fui-wedui](https://github.com/nas200-timmy/linux-3fui-wedui) 3FUI 的 Linux / 网页移植版
 > 别问了我真的买不起 NAS
 -----
-#### 2026-12-12
+#### 2026/12/12
 发现了 [Cloud-FeiYang/Suzu](https://github.com/Cloud-FeiYang/Suzu) 让 Adobe Premiere Pro 使用 3FUI 导出
 > 不知道 Adobe 看了是什么心情
 -----
-#### 2026-12
+#### 2026/12
 内部成员发布 [luoye-cpu/ffmpegfreeui-vmafx](https://github.com/luoye-cpu/ffmpegfreeui-vmafx) 将 VMAFx GPU 评测加入 3FUI
 > 戈门的冲浪速度总是那么超前
 -----
-#### 2026-12
+#### 2026/12
 内部成员发布 [CialloKing/FFmpeg-Command-Forge](https://github.com/CialloKing/FFmpeg-Command-Forge) 3FUI 的 网页端离线命令行生成器
 > 要不你把任务管理也做了吧
 -----
-#### 2026-8
+#### 2026/8
 内部成员发布 [maxzrb/VideoEnhancer](https://github.com/maxzrb/VideoEnhancer) 作为 3FUI 插件的超分和补帧工具
 > 有一种我软件被强兼了的感觉
 "
     End Sub
 
-    Private Sub Form_v6_起始页面_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Dim a = (Me.MP_1.Width - Me.MP_1.Padding.Left * 2 - Me.ModernPanel7.Width - Me.ModernPanel8.Width) / 3
-        Me.ModernPanel4.Width = a
-        Me.MP_动态栏.Width = a
+    Private Sub 起始页布局(sender As Object, e As LayoutEventArgs) Handles MP_1.Layout
+        Dim 可用宽度 = MP_1.DisplayRectangle.Width - ModernPanel7.DeviceLayout.Width - ModernPanel8.DeviceLayout.Width
+        Dim 栏宽 = Math.Max(0, 可用宽度 \ 3)
+        ModernPanel4.DeviceLayout.Width = 栏宽
+        MP_动态栏.DeviceLayout.Width = 栏宽
     End Sub
 
     Private Sub MCB_清理内存_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_清理内存.SelectedIndexChanged

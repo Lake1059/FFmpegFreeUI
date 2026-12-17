@@ -558,6 +558,14 @@ Partial Public Class AgentLocalTools
                                                             cancellationToken As Threading.CancellationToken) As Task(Of String)
         Dim executable = Agent通用工具_v6.GetJsonString(args, "executable").Trim()
         If executable = "" Then Return "缺少 executable"
+        Select Case executable.ToLowerInvariant()
+            Case "ffmpeg", "ffmpeg.exe"
+                executable = 设置_v6.获取FFmpeg进程文件名()
+            Case "ffprobe", "ffprobe.exe"
+                executable = 设置_v6.获取FFprobe进程文件名()
+            Case "ffplay", "ffplay.exe"
+                executable = 设置_v6.获取FFplay进程文件名()
+        End Select
 
         Dim workingDirectory = Agent通用工具_v6.GetJsonString(args, "working_directory").Trim()
         If workingDirectory = "" Then workingDirectory = Application.StartupPath

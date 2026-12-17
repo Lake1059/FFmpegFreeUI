@@ -240,7 +240,7 @@ Public Class Form_v6_集成工具_合并
         Dim output = MTB_输出目标文件.Text.Trim()
         Dim arg = $"-hide_banner -nostdin -f concat -safe 0 -i {引用参数(清单文件路径)} -c copy {引用参数(output)} -y"
 
-        编码队列_v6.添加命令行任务(arg, $"合并任务 {Now:HHmmss}", output, inputFiles.FirstOrDefault(), 参与自动调度:=False)
+        编码队列_v6.添加命令行任务(arg, $"合并任务 {Now:HHmmss}", output, inputFiles.FirstOrDefault(), 参与自动调度:=False, 功能:=FFmpeg功能_v6.合并)
         FormMain_v6.ModernTabListControl1.SelectedIndex = 2
         ExFloatingTip(MB_启动合并, "已添加到编码队列", 1200)
     End Sub
@@ -317,9 +317,9 @@ Public Class Form_v6_集成工具_合并
     End Sub
 
     Private Sub 调整列宽()
-        If UltraDetailListView1.Columns.Count < 2 OrElse UltraDetailListView1.ClientSize.Width <= 0 Then Exit Sub
+        If UltraDetailListView1.Columns.Count < 2 OrElse UltraDetailListView1.DeviceLayout.ClientSize.Width <= 0 Then Exit Sub
 
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Left - UltraDetailListView1.Padding.Right - CInt(30 * 获取Dpi比例())
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * 获取Dpi比例())
         If available <= 120 Then Exit Sub
 
         Dim nameWidth = Math.Max(CInt(180 * 获取Dpi比例()), 测量列宽(0))
@@ -343,11 +343,11 @@ Public Class Form_v6_集成工具_合并
             Dim width = TextRenderer.MeasureText(item.SubItems(columnIndex).Text, UltraDetailListView1.Font).Width + CInt(40 * 获取Dpi比例())
             If width > maxWidth Then maxWidth = width
         Next
-        Return Math.Min(maxWidth, CInt(UltraDetailListView1.ClientSize.Width * 0.65))
+        Return Math.Min(maxWidth, CInt(UltraDetailListView1.DeviceLayout.ClientSize.Width * 0.65))
     End Function
 
     Private Function 获取Dpi比例() As Single
-        Return CSng(DeviceDpi) / 96.0F
+        Return LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
     End Function
 
 End Class

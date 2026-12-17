@@ -26,9 +26,9 @@
     End Sub
 
     Private Sub Form_v6_社区_个人中心_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Panel6.Width = Me.Width * 0.4
+        Panel6.DeviceLayout.Width = Me.Width * 0.4
 
-        MB_登录和登出.Height = (Panel4.Height - 10 * (Me.DeviceDpi / 96)) / 2
+        MB_登录和登出.Height = (Panel4.Height - 10) / 2
         MB_账户管理页面.Height = MB_登录和登出.Height
 
         HCL_发布数量.Width = (ModernPanel4.Width - ModernPanel4.Padding.Left - ModernPanel4.Padding.Right - JustEmptyControl5.Width * 5) / 5

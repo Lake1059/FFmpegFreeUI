@@ -4,6 +4,6 @@ Public Class Form_v6_参数面板_流自定义参数
     End Sub
 
     Private Sub Form_v6_参数面板_流自定义参数_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        Me.MTB_视频流自定义参数.Height = (Me.ClientSize.Height - Me.Padding.Top * 2) * 0.5
+        MTB_视频流自定义参数.DeviceLayout.Height = CInt((Me.ClientSize.Height - Me.Padding.Top * 2) * 0.5)
     End Sub
 End Class

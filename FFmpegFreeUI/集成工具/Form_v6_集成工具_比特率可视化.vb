@@ -496,10 +496,9 @@ Public Class Form_v6_集成工具_比特率可视化
         If 已初始化 Then 调整布局()
     End Sub
     Private Sub 调整布局()
-        Dim scale = UltraDetailListView1.DeviceDpi / 96.0
-        Dim height = CInt(列表设计高度 * scale)
-        If UltraDetailListView1.Height <> height Then UltraDetailListView1.Height = height
-        Dim available = UltraDetailListView1.ClientSize.Width - UltraDetailListView1.Padding.Horizontal - CInt(30 * scale)
+        Dim scale = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
+        UltraDetailListView1.Height = 列表设计高度
+        Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * scale)
         If available <= 280 OrElse UltraDetailListView1.Columns.Count < 7 Then Return
         Dim total = 0
         For column = 1 To 6
