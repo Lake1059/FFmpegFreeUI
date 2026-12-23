@@ -36,6 +36,7 @@ Partial Class Form_v6_编码队列
         Dim ModernMenuItem12 As LakeUI.ModernContextMenu.ModernMenuItem = New LakeUI.ModernContextMenu.ModernMenuItem()
         Dim ModernMenuItem13 As LakeUI.ModernContextMenu.ModernMenuItem = New LakeUI.ModernContextMenu.ModernMenuItem()
         Dim ModernMenuItem14 As LakeUI.ModernContextMenu.ModernMenuItem = New LakeUI.ModernContextMenu.ModernMenuItem()
+        Dim ModernMenuItem15 As LakeUI.ModernContextMenu.ModernMenuItem = New LakeUI.ModernContextMenu.ModernMenuItem()
         Dim ListColumn1 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
         Dim ListColumn2 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
         Dim ListColumn3 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
@@ -130,15 +131,18 @@ Partial Class Form_v6_编码队列
         ModernMenuItem11.Font = Nothing
         ModernMenuItem11.Text = "打开任务日志"
         ModernMenuItem12.Font = Nothing
-        ModernMenuItem12.Text = "定位输出"
+        ModernMenuItem12.Text = "定位输入"
         ModernMenuItem13.Font = Nothing
-        ModernMenuItem13.Text = "复制命令行"
+        ModernMenuItem13.Text = "定位输出"
         ModernMenuItem14.Font = Nothing
-        ModernMenuItem14.Text = "查看任务参数"
+        ModernMenuItem14.Text = "复制命令行"
+        ModernMenuItem15.Font = Nothing
+        ModernMenuItem15.Text = "查看任务参数"
         右键菜单.Items.Add(ModernMenuItem11)
         右键菜单.Items.Add(ModernMenuItem12)
         右键菜单.Items.Add(ModernMenuItem13)
         右键菜单.Items.Add(ModernMenuItem14)
+        右键菜单.Items.Add(ModernMenuItem15)
         右键菜单.MenuFont = New Font("Microsoft YaHei UI", 10F)
         右键菜单.MenuPadding = New Padding(10)
         右键菜单.PressedBackColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -396,7 +400,7 @@ Partial Class Form_v6_编码队列
         UltraDetailListView1.ItemPadding = New Padding(10, 5, 5, 5)
         UltraDetailListView1.ItemSelectedBackColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         UltraDetailListView1.Location = New Point(0, 55)
-        UltraDetailListView1.Margin = New Padding(2, 2, 2, 2)
+        UltraDetailListView1.Margin = New Padding(2)
         UltraDetailListView1.MoreIndicatorColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
         UltraDetailListView1.Name = "UltraDetailListView1"
         UltraDetailListView1.Padding = New Padding(10, 0, 10, 10)

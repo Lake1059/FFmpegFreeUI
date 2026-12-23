@@ -127,7 +127,7 @@ Partial Class Form_v6_起始页面
         MCB_清理内存.Items.Add("D2D 激进清理")
         MCB_清理内存.Items.Add("D2D 全量清理")
         MCB_清理内存.Location = New Point(0, 28)
-        MCB_清理内存.Margin = New Padding(2, 2, 2, 2)
+        MCB_清理内存.Margin = New Padding(2)
         MCB_清理内存.MaxDropDownItems = 15
         MCB_清理内存.Name = "MCB_清理内存"
         MCB_清理内存.Padding = New Padding(10, 0, 10, 0)
@@ -224,6 +224,7 @@ Partial Class Form_v6_起始页面
         MarkDownViewer2.BasePath = Nothing
         MarkDownViewer2.BlockQuoteBarColor = Color.DarkGoldenrod
         MarkDownViewer2.BlockQuoteForeColor = Color.DarkGoldenrod
+        MarkDownViewer2.BlockSpacing = 16
         MarkDownViewer2.BoldColor = Color.MediumPurple
         MarkDownViewer2.Dock = DockStyle.Fill
         MarkDownViewer2.Font = New Font("Microsoft YaHei UI", 10F)

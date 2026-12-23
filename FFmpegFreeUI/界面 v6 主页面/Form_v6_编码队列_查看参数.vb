@@ -28,6 +28,8 @@ Public Class Form_v6_编码队列_查看参数
         End If
 
         实际命令行快照 = 编码队列_v6.获取任务执行命令行文本(task)
+        MTB_命令行模板.SyntaxHighlighter = FFmpeg输出语法高亮器_v6.默认实例
+        MTB_命令行模板.EnableSyntaxHighlight = True
         MTB_命令行模板.Text = 实际命令行快照
         Text = If(任务显示名称 = "", "查看任务参数", "查看任务参数 - " & 任务显示名称)
     End Sub

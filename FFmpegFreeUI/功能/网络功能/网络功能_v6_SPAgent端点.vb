@@ -16,7 +16,6 @@ Friend NotInheritable Class 网络功能_v6_SPAgent端点
     Private Shared SPAgent端点已启动后台获取 As Boolean = False
     Private Shared SPAgent端点正在获取 As Boolean = False
     Private Shared SPAgent端点最后错误缓存 As String = ""
-    Private Shared 当前SPAgent端点索引 As Integer = -1
 
     Private Sub New()
     End Sub
@@ -45,8 +44,6 @@ Friend NotInheritable Class 网络功能_v6_SPAgent端点
             SPAgent端点最后错误缓存 = ""
         End SyncLock
 
-        刷新SPAgent端点设置界面()
-
         Task.Run(Async Function()
                      Try
                          Dim 校验错误 As String = 校验SPAgent端点获取资格()
@@ -73,52 +70,13 @@ Friend NotInheritable Class 网络功能_v6_SPAgent端点
         End SyncLock
     End Function
 
-    Friend Shared Sub 选择SPAgent端点(端点列表索引 As Integer)
-        SyncLock SPAgent端点同步锁
-            If 端点列表索引 >= 0 AndAlso 端点列表索引 < SPAgent端点内存列表.Count Then
-                当前SPAgent端点索引 = 端点列表索引
-            Else
-                当前SPAgent端点索引 = -1
-            End If
-        End SyncLock
-    End Sub
-
-    Friend Shared Function 获取当前SPAgent端点() As 网络功能.AgentSpEndpointInfo
-        SyncLock SPAgent端点同步锁
-            If 当前SPAgent端点索引 < 0 OrElse 当前SPAgent端点索引 >= SPAgent端点内存列表.Count Then Return Nothing
-            Return SPAgent端点内存列表(当前SPAgent端点索引).Clone()
-        End SyncLock
-    End Function
-
-    Friend Shared Function 创建Agent端点客户端() As AgentEndpointClient
-        Dim spEndpoint As 网络功能.AgentSpEndpointInfo = 获取当前SPAgent端点()
-        If spEndpoint IsNot Nothing Then
-            Return New AgentEndpointClient(spEndpoint.Address, spEndpoint.ApiKey, spEndpoint.ExtraHeaders, spEndpoint.ExtraBody)
-        End If
-
-        Return New AgentEndpointClient(设置_v6.实例对象.AgentEndPoint, 设置_v6.实例对象.AgentApiKey, 设置_v6.实例对象.Agent附加请求头, 设置_v6.实例对象.Agent附加请求Body)
-    End Function
-
     Private Shared Sub 设置SPAgent端点获取结果(端点列表 As List(Of 网络功能.AgentSpEndpointInfo), 错误 As String)
         SyncLock SPAgent端点同步锁
             SPAgent端点内存列表.Clear()
             If 端点列表 IsNot Nothing Then SPAgent端点内存列表.AddRange(端点列表.Select(Function(x) x.Clone()))
-            If 当前SPAgent端点索引 >= SPAgent端点内存列表.Count Then 当前SPAgent端点索引 = -1
             SPAgent端点最后错误缓存 = If(错误, "")
             SPAgent端点正在获取 = False
         End SyncLock
-
-        刷新SPAgent端点设置界面()
-    End Sub
-
-    Private Shared Sub 刷新SPAgent端点设置界面()
-        界面线程执行(
-            Sub(state)
-                Try
-                    Form_v6_设置_Agent.刷新SPAgent端点列表()
-                Catch
-                End Try
-            End Sub)
     End Sub
 
     Private Shared Function 校验SPAgent端点获取资格() As String

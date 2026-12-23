@@ -5,7 +5,7 @@ Public Class 编码进度_v6
     Private Shared ReadOnly DurationPattern As New Regex("Duration:\s*(\d+:\d{2}:\d{2}(?:\.\d+)?)", RegexOptions.Compiled)
     Private Shared ReadOnly SizePattern As New Regex("size=\s*(?<value>\d+)\s*(?<unit>[KMG]iB|kB)", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly TimePattern As New Regex("time=\s*(?<value>\d+:\d{2}:\d{2}(?:\.\d+)?)", RegexOptions.Compiled)
-    Private Shared ReadOnly ClockPattern As New Regex("^(?<hours>\d+):(?<minutes>[0-5]\d):(?<seconds>[0-5]\d(?:\.\d+)?)$", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
+    Private Shared ReadOnly ClockPattern As New Regex("^(?:(?<hours>[0-9]+):)?(?<minutes>[0-9]{1,2}):(?<seconds>[0-5][0-9](?:\.[0-9]+)?)$", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
     Private Shared ReadOnly QPattern As New Regex("q=\s*(?<value>[\d\.\-]+)", RegexOptions.Compiled)
     Private Shared ReadOnly BitratePattern As New Regex("bitrate=\s*(?<value>[\d\.]+)\s*kbits/s", RegexOptions.Compiled)
     Private Shared ReadOnly SpeedPattern As New Regex("speed=\s*(?<value>[\d\.eE\+\-]+)\s*x", RegexOptions.Compiled)
@@ -36,10 +36,10 @@ Public Class 编码进度_v6
     Public Property 比特率文本 As String = ""
     Public Property 时间文本 As String = ""
 
-    Public Sub 解析FFmpeg输出(line As String, preferredTotal As TimeSpan)
+    Public Sub 解析FFmpeg输出(line As String, preferredTotal As TimeSpan, Optional 起点 As TimeSpan = Nothing)
         If String.IsNullOrWhiteSpace(line) Then Exit Sub
         If 总时长 = TimeSpan.Zero AndAlso preferredTotal > TimeSpan.Zero Then 总时长 = preferredTotal
-        If 解析Progress键值(line) Then
+        If 解析Progress键值(line, 起点) Then
             更新百分比()
             更新输出大小文本()
             Exit Sub
@@ -47,7 +47,7 @@ Public Class 编码进度_v6
         Dim detectedDuration = 提取媒体总时长(line)
         If 总时长 = TimeSpan.Zero AndAlso detectedDuration > TimeSpan.Zero Then 总时长 = detectedDuration
         Dim tm = TimePattern.Match(line)
-        If tm.Success Then 当前时间 = 转换时间(tm.Groups("value").Value)
+        If tm.Success Then 当前时间 = 起点 + 转换时间(tm.Groups("value").Value)
 
         更新百分比()
 
@@ -105,18 +105,18 @@ Public Class 编码进度_v6
                Long.TryParse(line.AsSpan(6), NumberStyles.Integer, CultureInfo.InvariantCulture, 帧数) AndAlso 帧数 >= 0
     End Function
 
-    Private Function 解析Progress键值(line As String) As Boolean
+    Private Function 解析Progress键值(line As String, 起点 As TimeSpan) As Boolean
         Dim separator = line.IndexOf("="c)
         If separator < 0 Then Return False
         Dim key = line.Substring(0, separator).Trim()
         Dim value = line.Substring(separator + 1).Trim()
         Select Case key
             Case "out_time"
-                当前时间 = 转换时间(value)
+                当前时间 = 起点 + 转换时间(value)
             Case "out_time_us", "out_time_ms"
                 ' FFmpeg's legacy out_time_ms field also contains microseconds.
                 Dim microseconds As Long
-                If Long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, microseconds) AndAlso microseconds >= 0 AndAlso microseconds <= Long.MaxValue \ 10 Then 当前时间 = TimeSpan.FromTicks(microseconds * 10)
+                If Long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, microseconds) AndAlso microseconds >= 0 AndAlso microseconds <= Long.MaxValue \ 10 Then 当前时间 = 起点 + TimeSpan.FromTicks(microseconds * 10)
             Case "total_size"
                 Dim bytes As Long
                 If Long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, bytes) AndAlso bytes >= 0 Then 输出大小KB = bytes \ 1024
@@ -183,29 +183,28 @@ Public Class 编码进度_v6
     End Sub
 
     Public Shared Function 转换时间(value As String) As TimeSpan
-        If String.IsNullOrWhiteSpace(value) Then Return TimeSpan.Zero
-
-        ' FFprobe stores durations as plain seconds (for example "3600").
-        ' TimeSpan.TryParse treats a plain integer as days, which can inflate
-        ' the ETA by 24 hours per unit. Parse numeric values as seconds first.
         Dim seconds As Double
-        If Double.TryParse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, seconds) Then
-            If Not Double.IsFinite(seconds) OrElse seconds < 0 OrElse seconds >= TimeSpan.MaxValue.TotalSeconds Then Return TimeSpan.Zero
-            Return TimeSpan.FromSeconds(seconds)
-        End If
+        Return If(尝试解析秒(value, seconds), TimeSpan.FromSeconds(seconds), TimeSpan.Zero)
+    End Function
 
-        Dim clock = ClockPattern.Match(value.Trim())
-        If clock.Success Then
+    ' 剪辑参数、ffprobe 和进度共用 FFmpeg 时间语义：纯数字为秒，两段时钟为分:秒。
+    Friend Shared Function 尝试解析秒(value As String, ByRef seconds As Double) As Boolean
+        seconds = 0
+        Dim raw = If(value, "").Trim()
+        If raw = "" Then Return False
+        Dim parsed As Double
+        If Not Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, parsed) Then
+            Dim clock = ClockPattern.Match(raw)
+            If Not clock.Success Then Return False
             Dim hours As Double
-            If Not Double.TryParse(clock.Groups("hours").Value, NumberStyles.None, CultureInfo.InvariantCulture, hours) Then Return TimeSpan.Zero
-            seconds = hours * 3600 + Integer.Parse(clock.Groups("minutes").Value, CultureInfo.InvariantCulture) * 60 + Double.Parse(clock.Groups("seconds").Value, CultureInfo.InvariantCulture)
-            If Not Double.IsFinite(seconds) OrElse seconds >= TimeSpan.MaxValue.TotalSeconds Then Return TimeSpan.Zero
-            Return TimeSpan.FromSeconds(seconds)
+            If clock.Groups("hours").Success AndAlso Not Double.TryParse(clock.Groups("hours").Value, NumberStyles.None, CultureInfo.InvariantCulture, hours) Then Return False
+            Dim minutes = Integer.Parse(clock.Groups("minutes").Value, CultureInfo.InvariantCulture)
+            If minutes >= 60 AndAlso clock.Groups("hours").Success Then Return False
+            parsed = hours * 3600 + minutes * 60 + Double.Parse(clock.Groups("seconds").Value, CultureInfo.InvariantCulture)
         End If
-
-        Dim t As TimeSpan
-        If TimeSpan.TryParse(value.Trim(), CultureInfo.InvariantCulture, t) AndAlso t >= TimeSpan.Zero Then Return t
-        Return TimeSpan.Zero
+        If Not Double.IsFinite(parsed) OrElse parsed < 0 OrElse parsed >= TimeSpan.MaxValue.TotalSeconds Then Return False
+        seconds = parsed
+        Return True
     End Function
 
     Private Shared Function 转换到KB(value As Long, unit As String) As Long

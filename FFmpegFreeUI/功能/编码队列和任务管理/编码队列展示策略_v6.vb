@@ -10,6 +10,15 @@ Public Class 旧版兼容编码队列展示策略_v6
 
     Private Shared ReadOnly 预估大小警告色 As Color = Color.FromArgb(224, 198, 180, 72)
 
+    Private ReadOnly 提交查询 As Action(Of 完成文件查询)
+
+    Public Sub New()
+    End Sub
+
+    Friend Sub New(提交查询 As Action(Of 完成文件查询))
+        Me.提交查询 = 提交查询
+    End Sub
+
     Public Sub 应用(task As 编码任务_v6, item As UltraDetailListView.ListItem) Implements I编码队列展示策略_v6.应用
         If task Is Nothing OrElse item Is Nothing Then Exit Sub
         确保子项数量(item, 8)
@@ -31,6 +40,7 @@ Public Class 旧版兼容编码队列展示策略_v6
             item.SubItems(7).Text = 编码进度_v6.格式化秒(task.总耗时.TotalSeconds) & " 断开"
         End If
 
+        If task.状态 <> 编码任务状态_v6.已完成 Then item.SubItems(4).Tag = Nothing
         Dim rowColor = 状态颜色(task.状态)
         设置整行颜色(item, rowColor)
 
@@ -101,28 +111,88 @@ Public Class 旧版兼容编码队列展示策略_v6
         Return elapsedText
     End Function
 
-    Private Shared Sub 设置完成输出大小(task As 编码任务_v6, item As UltraDetailListView.ListItem)
-        If File.Exists(task.输出文件) Then
-            Dim outputSize = New FileInfo(task.输出文件).Length
-            Dim inputSize As Long = 0
-            If File.Exists(task.输入文件) Then inputSize = New FileInfo(task.输入文件).Length
+    ' 每个大小单元格只保留本次执行的查询。重置会替换进度对象，即使重跑时文件名相同也能区分。
+    Friend NotInheritable Class 完成文件查询
+        Public ReadOnly 任务 As 编码任务_v6
+        Private ReadOnly 进度 As 编码进度_v6
+        Private ReadOnly 输入路径 As String
+        Private ReadOnly 输出路径 As String
+        Public Property 大小 As (输入 As Long, 输出 As Long?)
+
+        Public Sub New(task As 编码任务_v6)
+            任务 = task
+            进度 = task.进度
+            输入路径 = task.输入文件
+            输出路径 = task.输出文件
+        End Sub
+
+        Public Function 仍适用(task As 编码任务_v6) As Boolean
+            Return task Is 任务 AndAlso task.状态 = 编码任务状态_v6.已完成 AndAlso task.进度 Is 进度 AndAlso
+                   task.输入文件 = 输入路径 AndAlso task.输出文件 = 输出路径
+        End Function
+
+        Public Function 读取大小() As (输入 As Long, 输出 As Long?)
+            Dim outputSize = 文件长度(输出路径)
+            Return (If(outputSize.HasValue, 文件长度(输入路径).GetValueOrDefault(), 0L), outputSize)
+        End Function
+
+        Public Sub 回填大小(item As UltraDetailListView.ListItem)
+            If item.SubItems(4).Tag IsNot Me Then Return
+            ' 直接改变已挂载的 Text 会逐个触发全表缓存失效。只替换大小单元格，由控件一次性重新关联。
+            Dim cell As New UltraDetailListView.ListSubItem With {.Tag = Me, .ForeColor = 状态颜色(编码任务状态_v6.已完成)}
+            填写大小(任务, cell, 大小)
+            item.SubItems(4) = cell
+        End Sub
+
+        Private Shared Function 文件长度(path As String) As Long?
+            If String.IsNullOrWhiteSpace(path) Then Return Nothing
+            Try
+                Dim file As New FileInfo(path)
+                If file.Exists Then Return file.Length
+            Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse
+                                       TypeOf ex Is ArgumentException OrElse TypeOf ex Is NotSupportedException OrElse
+                                       TypeOf ex Is System.Security.SecurityException
+                ' 离线、无权访问或已删除的文件沿用进度中的大小。
+            End Try
+            Return Nothing
+        End Function
+    End Class
+
+    Private Sub 设置完成输出大小(task As 编码任务_v6, item As UltraDetailListView.ListItem)
+        Dim query = TryCast(item.SubItems(4).Tag, 完成文件查询)
+        If query Is Nothing OrElse Not query.仍适用(task) Then
+            query = New 完成文件查询(task)
+            If 提交查询 Is Nothing Then
+                query.大小 = query.读取大小()
+            Else
+                item.SubItems(4).Tag = query
+                提交查询(query)
+            End If
+        End If
+        填写大小(task, item.SubItems(4), query.大小)
+    End Sub
+
+    Private Shared Sub 填写大小(task As 编码任务_v6, cell As UltraDetailListView.ListSubItem, size As (输入 As Long, 输出 As Long?))
+        If size.输出.HasValue Then
+            Dim outputSize = size.输出.Value
+            Dim inputSize = size.输入
             Dim sizeText = 编码进度_v6.格式化大小KB(CLng(outputSize / 1024))
             If inputSize > 0 Then
                 Dim ratio = outputSize / inputSize
-                item.SubItems(4).Text = $"{sizeText} ({ratio * 100:F0}%)"
+                cell.Text = $"{sizeText} ({ratio * 100:F0}%)"
             Else
-                item.SubItems(4).Text = sizeText
+                cell.Text = sizeText
             End If
             Dim comparisonInputSize = If(inputSize > 0, inputSize, task.输入文件大小)
-            If 输出大小超过输入(comparisonInputSize, outputSize) Then item.SubItems(4).ForeColor = 状态颜色(编码任务状态_v6.错误)
+            If 输出大小超过输入(comparisonInputSize, outputSize) Then cell.ForeColor = 状态颜色(编码任务状态_v6.错误)
             Exit Sub
         End If
 
         If task.进度.输出大小KB > 0 Then
-            item.SubItems(4).Text = 编码进度_v6.格式化大小KB(task.进度.输出大小KB)
-            If 输出大小超过输入(task.输入文件大小, CDbl(task.进度.输出大小KB) * 1024.0R) Then item.SubItems(4).ForeColor = 状态颜色(编码任务状态_v6.错误)
+            cell.Text = 编码进度_v6.格式化大小KB(task.进度.输出大小KB)
+            If 输出大小超过输入(task.输入文件大小, CDbl(task.进度.输出大小KB) * 1024.0R) Then cell.ForeColor = 状态颜色(编码任务状态_v6.错误)
         Else
-            item.SubItems(4).Text = ""
+            cell.Text = ""
         End If
     End Sub
 

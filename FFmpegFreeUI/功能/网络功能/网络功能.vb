@@ -20,16 +20,9 @@ Partial Public Class 网络功能
         Return 网络功能_v6_SPAgent端点.获取SPAgent端点列表()
     End Function
 
-    Public Shared Sub 选择SPAgent端点(端点列表索引 As Integer)
-        网络功能_v6_SPAgent端点.选择SPAgent端点(端点列表索引)
-    End Sub
-
-    Public Shared Function 获取当前SPAgent端点() As AgentSpEndpointInfo
-        Return 网络功能_v6_SPAgent端点.获取当前SPAgent端点()
-    End Function
-
     Public Shared Function 创建Agent端点客户端() As AgentEndpointClient
-        Return 网络功能_v6_SPAgent端点.创建Agent端点客户端()
+        Dim 当前 = 设置_v6.实例对象.获取当前Agent端点()
+        Return New AgentEndpointClient(当前?.BaseUrl, 当前?.ApiKey, 当前?.附加请求头, 当前?.附加请求Body)
     End Function
 
     Public Shared Property 当前是否正在进行本体更新 As Boolean

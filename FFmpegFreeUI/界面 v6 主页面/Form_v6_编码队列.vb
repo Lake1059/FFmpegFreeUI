@@ -1,6 +1,7 @@
 Imports System.Threading.Tasks
 Imports System.IO
 Imports LakeUI
+Imports 完成文件查询 = FFmpegFreeUI.旧版兼容编码队列展示策略_v6.完成文件查询
 
 Public Class Form_v6_编码队列
     Private DPI As Single = 1.0F
@@ -10,12 +11,15 @@ Public Class Form_v6_编码队列
     Private Const 列宽文本预留宽度基准 As Integer = 20
 
     Private ReadOnly 任务行 As New Dictionary(Of String, UltraDetailListView.ListItem)
-    Private ReadOnly 展示策略 As I编码队列展示策略_v6 = New 旧版兼容编码队列展示策略_v6()
+    Private ReadOnly 待查文件 As New Queue(Of 完成文件查询)
+    Private ReadOnly 文件查询取消源 As New Threading.CancellationTokenSource
+    Private 正在查询文件 As Boolean
+    Private ReadOnly 展示策略 As I编码队列展示策略_v6 = New 旧版兼容编码队列展示策略_v6(AddressOf 待查文件.Enqueue)
     Private WithEvents 列宽调整计时器 As New System.Windows.Forms.Timer With {.Interval = 80}
     Private 上次列宽有效总宽度 As Integer = -1
     Private 上次列宽Dpi As Single = -1
     Private 正在刷新列表 As Boolean = False
-    Private 正在定位输出 As Boolean
+    Private 正在定位文件 As Boolean
     Private ReadOnly 刷新锁 As New Object
     Private ReadOnly 待刷新任务 As New Dictionary(Of String, 编码任务_v6)(StringComparer.Ordinal)
     Private 待刷新整表 As Boolean
@@ -61,6 +65,13 @@ Public Class Form_v6_编码队列
         列宽调整计时器.Dispose()
     End Sub
 
+    Private Sub 停止文件查询() Handles Me.Disposed
+        If 文件查询取消源.IsCancellationRequested Then Return
+        文件查询取消源.Cancel()
+        文件查询取消源.Dispose()
+        待查文件.Clear()
+    End Sub
+
     Private Sub 队列已变化()
         SyncLock 刷新锁
             待刷新整表 = True
@@ -102,6 +113,7 @@ Public Class Form_v6_编码队列
     End Sub
 
     Private Sub 刷新待处理更改()
+        If 正在刷新列表 Then Return
         Dim reload As Boolean
         Dim changed As List(Of 编码任务_v6)
         SyncLock 刷新锁
@@ -124,6 +136,7 @@ Public Class Form_v6_编码队列
             UltraDetailListView1.EndUpdate()
         End Try
         更新标题(编码队列_v6.获取队列快照())
+        查询完成文件大小()
     End Sub
 
     Private Async Sub 刷新整表()
@@ -146,14 +159,11 @@ Public Class Form_v6_编码队列
                 If IsDisposed OrElse Disposing Then Return
                 Dim task = snapshot(index)
                 Dim item As UltraDetailListView.ListItem = Nothing
-                If Not oldRows.TryGetValue(task.ID, item) Then
-                    item = 创建任务行(task)
-                    ' Populate detached cells first; attached text changes invalidate every row's height cache.
-                    展示策略.应用(task, item)
-                End If
+                If Not oldRows.TryGetValue(task.ID, item) Then item = 创建任务行(task)
+                ' 复用的行也在挂回列表前更新，避免每次文本变化都使整表高度缓存失效。
+                展示策略.应用(task, item)
                 UltraDetailListView1.Items.Add(item)
                 任务行(task.ID) = item
-                If oldRows.ContainsKey(task.ID) Then 刷新任务行(task)
                 If (index + 1) Mod 200 = 0 AndAlso index + 1 < snapshot.Count Then
                     ' Keep the control update suspended across yields so each batch does not rebuild every row.
                     Await System.Threading.Tasks.Task.Yield()
@@ -167,12 +177,53 @@ Public Class Form_v6_编码队列
             If updating AndAlso Not IsDisposed AndAlso Not Disposing Then UltraDetailListView1.EndUpdate()
             正在刷新列表 = False
         End Try
-        Dim refreshAgain As Boolean
-        SyncLock 刷新锁
-            refreshAgain = 待刷新整表
-            待刷新整表 = False
-        End SyncLock
-        If refreshAgain AndAlso Not IsDisposed AndAlso Not Disposing Then 刷新整表()
+        If IsDisposed OrElse Disposing Then Return
+        查询完成文件大小()
+        ' 列表分批构建期间仍可能收到进度、文件大小或队列变动。
+        刷新待处理更改()
+    End Sub
+
+    Private Async Sub 查询完成文件大小()
+        If 正在查询文件 OrElse 待查文件.Count = 0 OrElse IsDisposed OrElse Disposing Then Return
+        正在查询文件 = True
+        Dim token = 文件查询取消源.Token
+        Try
+            ' 首批优先显示前几行。其后加大批量，减少大队列的布局次数。始终只用一个后台读取者。
+            Dim batchSize = 32
+            While 待查文件.Count > 0
+                Dim batch As New List(Of 完成文件查询)(batchSize)
+                While 待查文件.Count > 0 AndAlso batch.Count < batchSize
+                    Dim query = 待查文件.Dequeue()
+                    If query.仍适用(编码队列_v6.根据ID获取任务(query.任务.ID)) Then batch.Add(query)
+                End While
+                If batch.Count = 0 Then Exit While
+                batchSize = 256
+                Dim sizes = Await Task.Run(Function() batch.TakeWhile(Function(q) Not token.IsCancellationRequested).
+                                                           Select(Function(q) q.读取大小()).ToArray())
+                If token.IsCancellationRequested OrElse IsDisposed OrElse Disposing Then Return
+
+                Dim changed As Boolean = False
+                For i = 0 To batch.Count - 1
+                    Dim query = batch(i)
+                    If Not sizes(i).输出.HasValue OrElse Not query.仍适用(编码队列_v6.根据ID获取任务(query.任务.ID)) Then Continue For
+                    query.大小 = sizes(i)
+                    changed = True
+                    Dim item As UltraDetailListView.ListItem = Nothing
+                    If Not 正在刷新列表 AndAlso 任务行.TryGetValue(query.任务.ID, item) Then query.回填大小(item)
+                Next
+                If Not changed Then Continue While
+                If 正在刷新列表 Then
+                    ' 整表刷新可能正处于两批之间，等所有行挂回后再用缓存刷新。
+                    队列已变化()
+                Else
+                    UltraDetailListView1.RefreshItems()
+                End If
+            End While
+        Catch ex As Exception
+            Trace.TraceWarning("查询已完成任务文件大小失败：" & ex.Message)
+        Finally
+            正在查询文件 = False
+        End Try
     End Sub
 
     Private Function 创建任务行(task As 编码任务_v6) As UltraDetailListView.ListItem
@@ -248,9 +299,10 @@ Public Class Form_v6_编码队列
         AddHandler 任务菜单.Items(9).Click, Sub() 编码队列_v6.下移任务(获取选中任务ID())
 
         AddHandler 右键菜单.Items(0).Click, AddressOf 打开任务日志
-        AddHandler 右键菜单.Items(1).Click, AddressOf 定位输出
-        AddHandler 右键菜单.Items(2).Click, AddressOf 复制选中任务命令行
-        AddHandler 右键菜单.Items(3).Click, AddressOf 查看任务参数
+        AddHandler 右键菜单.Items(1).Click, Sub() 定位任务文件(仅定位输入:=True)
+        AddHandler 右键菜单.Items(2).Click, Sub() 定位任务文件(仅定位输入:=False)
+        AddHandler 右键菜单.Items(3).Click, AddressOf 复制选中任务命令行
+        AddHandler 右键菜单.Items(4).Click, AddressOf 查看任务参数
     End Sub
 
     Private Async Sub 添加文件到队列()
@@ -325,8 +377,8 @@ Public Class Form_v6_编码队列
         End If
     End Sub
 
-    Private Async Sub 定位输出()
-        If 正在定位输出 Then Return
+    Private Async Sub 定位任务文件(仅定位输入 As Boolean)
+        If 正在定位文件 Then Return
         Dim tasks = 获取选中任务()
         If tasks.Count = 0 Then
             ExFloatingTip(UltraDetailListView1, "请先选择任务", 1200)
@@ -337,60 +389,62 @@ Public Class Form_v6_编码队列
             未开始:=task.状态 = 编码任务状态_v6.未处理,
             输出文件:=task.输出文件,
             输入文件:=task.输入文件)).ToArray()
-        正在定位输出 = True
+        Dim title = If(仅定位输入, "定位输入", "定位输出")
+        正在定位文件 = True
         Try
             Dim files = Await Task.Run(
                 Function()
-                    Dim outputs As New List(Of String)
-                    Dim inputs As New List(Of String)
+                    Dim targets As New List(Of String)
+                    Dim fallbackInputs As New List(Of String)
+                    Dim inputTargets = If(仅定位输入, targets, fallbackInputs)
                     Dim missingCount = 0
                     For Each candidate In candidates
-                        If Not candidate.未开始 AndAlso File.Exists(candidate.输出文件) Then
-                            outputs.Add(candidate.输出文件)
+                        If Not 仅定位输入 AndAlso Not candidate.未开始 AndAlso File.Exists(candidate.输出文件) Then
+                            targets.Add(candidate.输出文件)
                         ElseIf File.Exists(candidate.输入文件) Then
-                            inputs.Add(candidate.输入文件)
+                            inputTargets.Add(candidate.输入文件)
                         Else
                             missingCount += 1
                         End If
                     Next
-                    Return (输出:=outputs, 输入:=inputs, 无可定位文件数:=missingCount)
+                    Return (目标:=targets, 备选输入:=fallbackInputs, 无可定位文件数:=missingCount)
                 End Function)
             If IsDisposed OrElse Disposing Then Return
 
-            If files.输出.Count + files.输入.Count = 0 Then
-                ExMsgBox(Me, "没有可定位的输出文件，输入文件也不存在。", MsgBoxStyle.Information, "定位输出")
+            If files.目标.Count + files.备选输入.Count = 0 Then
+                ExMsgBox(Me, If(仅定位输入, "没有找到可定位的输入文件。", "没有可定位的输出文件，输入文件也不存在。"), MsgBoxStyle.Information, title)
                 Return
             End If
 
             Dim missingMessage = If(files.无可定位文件数 = 0, "", $"另有 {files.无可定位文件数} 个任务没有可定位的文件。")
-            If files.输入.Count > 0 Then
+            If files.备选输入.Count > 0 Then
                 Dim prompt As String
                 If candidates.Length = 1 Then
                     prompt = If(candidates(0).未开始,
                                 "任务尚未开始，没有可定位的输出文件。是否改为定位输入文件？",
                                 "没有找到输出文件。是否改为定位输入文件？")
                 Else
-                    prompt = $"有 {files.输入.Count} 个任务没有可定位的输出文件。是否一并定位这些任务的输入文件？"
+                    prompt = $"有 {files.备选输入.Count} 个任务没有可定位的输出文件。是否一并定位这些任务的输入文件？"
                     If missingMessage <> "" Then prompt &= vbCrLf & missingMessage
                 End If
                 If ExMsgBox(Me, prompt, MsgBoxStyle.YesNo Or MsgBoxStyle.Question, "定位输出") = MsgBoxResult.Yes Then
-                    files.输出.AddRange(files.输入)
+                    files.目标.AddRange(files.备选输入)
                 End If
             ElseIf missingMessage <> "" Then
                 ExFloatingTip(UltraDetailListView1, missingMessage, 1800)
             End If
 
-            If files.输出.Count = 0 OrElse IsDisposed OrElse Disposing Then Return
-            Dim failures = Await 资源管理器_v6.定位文件Async(files.输出)
+            If files.目标.Count = 0 OrElse IsDisposed OrElse Disposing Then Return
+            Dim failures = Await 资源管理器_v6.定位文件Async(files.目标)
             If failures.Count > 0 AndAlso Not IsDisposed AndAlso Not Disposing Then
                 Dim details = String.Join(vbCrLf, failures.Take(5))
                 If failures.Count > 5 Then details &= vbCrLf & $"另有 {failures.Count - 5} 个文件或目录定位失败。"
-                ExMsgBox(Me, "无法在资源管理器中定位以下文件或目录：" & vbCrLf & details, MsgBoxStyle.Exclamation, "定位输出")
+                ExMsgBox(Me, "无法在资源管理器中定位以下文件或目录：" & vbCrLf & details, MsgBoxStyle.Exclamation, title)
             End If
         Catch ex As Exception
-            If Not IsDisposed AndAlso Not Disposing Then ExMsgBox(Me, "定位输出失败：" & ex.Message, MsgBoxStyle.Exclamation, "定位输出")
+            If Not IsDisposed AndAlso Not Disposing Then ExMsgBox(Me, title & "失败：" & ex.Message, MsgBoxStyle.Exclamation, title)
         Finally
-            正在定位输出 = False
+            正在定位文件 = False
         End Try
     End Sub
 
@@ -471,15 +525,7 @@ Public Class Form_v6_编码队列
             Exit Sub
         End If
 
-        Dim task = 编码队列_v6.根据ID获取任务(id)
-        If task Is Nothing Then
-            e.CancelEdit = True
-            Exit Sub
-        End If
-
-        ' Keep the edited label in the task model so a later queue reorder refresh
-        ' does not replace it with the input file name.
-        task.任务名称 = If(e.Label, "")
+        e.CancelEdit = Not 编码队列_v6.重命名任务(id, e.Label)
     End Sub
 
     Private Sub UltraDetailListView1_DragEnter(sender As Object, e As DragEventArgs) Handles UltraDetailListView1.DragEnter
@@ -567,7 +613,7 @@ Public Class Form_v6_编码队列
     End Sub
 
     Private Sub ModernButton7_Click(sender As Object, e As EventArgs) Handles ModernButton7.Click
-        定位输出()
+        定位任务文件(仅定位输入:=False)
     End Sub
 
     Private Sub ModernButton8_Click(sender As Object, e As EventArgs) Handles ModernButton8.Click

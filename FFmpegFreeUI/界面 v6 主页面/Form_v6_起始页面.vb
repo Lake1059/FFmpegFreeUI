@@ -46,6 +46,10 @@ Public Class Form_v6_起始页面
 #### [FFF.Player / 3FP](https://github.com/Lake1059/FFF_Project) 播放器
 超绝推荐，全球顶级 T0 色彩精准，全自研管线，全 GPU 渲染链路 + 真实高亮 HDR 支持，可独占直通，歌词字幕弹幕 + 全景
 
++ 可能是首款 DX12 播放器
++ 可自行更换 ffmpeg 组件使用
++ 单文件发行极致轻量、免费、无广告
+
 #### [FFF.Recorder / 3FR](https://github.com/Lake1059/FFF_Project) 录制器
 日常高规格录制平替，将常规录屏软件的简单快速和近似 OBS 的专业控制进行了融合
 
@@ -63,6 +67,12 @@ Public Class Form_v6_起始页面
 "
 
     Friend Const 动态剧场Markdown As String = "
+#### 2026/12   AOM 已发布 [SVT-AV2](https://github.com/AOMediaCodec/SVT-AV2)
+目前 ffmpeg 尚未提供支持，但此次新编码的推进速度远超历史，也许我们能够在 2027 年内方便地用上~
+-----
+#### 2026/12/23   v6.6.13
+LakeUI 修正了一些绘制质量问题，同步了 DX11 和 DX12 的视觉质量，3FUI 也对全局缩放进行了一些瑕疵修正。全体起立！分段编码 & 断点续编 现已加入免费豪华套餐，仅支持标准编码任务，不支持剪辑区间和部分滤镜，同时修补了一些联合逻辑故障。现在参数总览页面的文本呈现已经上色，color is all your need！还有 One more thing~，现在 Agent 设置已改为多端点切换。
+-----
 #### 2026/12/17   v6.6.11
 LakeUI 现在拥有全局界面缩放功能，可以像主流游戏引擎和 Web 那样随时放大界面，更加适合超高分屏，厉不厉害你A哥。Amazing~，3FUI 现在提供 FFmpeg 版本管理功能以便你可以随时切换 ffmpeg，还可以给每个编码功能选择不一样的版本，Only 3FUI can do！现在你终于可以选择关闭编码队列自恢复机制，但是我非常不建议这么做，你不是赌神
 -----

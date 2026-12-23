@@ -30,8 +30,7 @@ Public Class Form_v6_设置
         选项卡的根面板容器.BackColor = Color.Transparent
         选项卡的根面板容器.BackColor1 = Color.Transparent
         选项卡的根面板容器.BackgroundSource = FormMain_v6
-        Const 边距 As Integer = 10
-        选项卡的根面板容器.Padding = New Padding(边距)
+        选项卡的根面板容器.Padding = New Padding(10 * LakeUI.GlobalOptions.UIScale)
     End Sub
 
 End Class

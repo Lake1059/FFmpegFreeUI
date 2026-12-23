@@ -2,6 +2,7 @@ Public Class 字体控制
 
     Public Shared Sub 更新所有控件字体属性()
         SetControlFont(设置_v6.实例对象.字体, FormMain_v6, , True)
+        FormMain_v6.ModernTabListControl1.DescriptionFont = New Font(设置_v6.实例对象.字体, FormMain_v6.ModernTabListControl1.DescriptionFont.Size, FormMain_v6.ModernTabListControl1.DescriptionFont.Style)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_起始页面, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_准备文件, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_编码队列, , True)
@@ -10,6 +11,7 @@ Public Class 字体控制
         Form_v6_编码队列.右键菜单.MenuFont = New Font(设置_v6.实例对象.字体, Form_v6_编码队列.右键菜单.MenuFont.Size, Form_v6_编码队列.右键菜单.MenuFont.Style)
         Form_v6_编码队列.右键菜单.DescriptionFont = New Font(设置_v6.实例对象.字体, Form_v6_编码队列.右键菜单.MenuFont.Size, Form_v6_编码队列.右键菜单.MenuFont.Style)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_参数面板, , True)
+        Form_v6_参数面板.ModernTabListControl1.DescriptionFont = New Font(设置_v6.实例对象.字体, Form_v6_参数面板.ModernTabListControl1.DescriptionFont.Size, Form_v6_参数面板.ModernTabListControl1.DescriptionFont.Style)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_参数面板.私有界面_参数总览, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_参数面板.私有界面_预设管理, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_参数面板.私有界面_输出文件设置, , True)
@@ -54,6 +56,7 @@ Public Class 字体控制
         SetControlFont(设置_v6.实例对象.字体, Form_v6_集成工具_Whisper生成字幕, , True)
 
         SetControlFont(设置_v6.实例对象.字体, Form_v6_设置, , True)
+        Form_v6_设置.ModernTabListControl1.DescriptionFont = New Font(设置_v6.实例对象.字体, Form_v6_设置.ModernTabListControl1.DescriptionFont.Size, Form_v6_设置.ModernTabListControl1.DescriptionFont.Style)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_设置_LakeUI性能选项, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_设置_LakeUI视觉体验, , True)
         SetControlFont(设置_v6.实例对象.字体, Form_v6_设置_LakeUIHDR, , True)

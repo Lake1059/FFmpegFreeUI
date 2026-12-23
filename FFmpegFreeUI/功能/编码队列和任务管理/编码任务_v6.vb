@@ -50,7 +50,7 @@ Friend Structure 编码任务日志读取位置_v6
     Public 最后序号 As Long
 End Structure
 
-Public Class 编码任务_v6
+Partial Public Class 编码任务_v6
     Public Property ID As String = Guid.NewGuid().ToString("N")
     Public Property 任务名称 As String = ""
     Public Property 输入文件 As String = ""
@@ -173,6 +173,9 @@ Public Class 编码任务_v6
             End Try
             恢复进程仍在运行 = False
             恢复进程ID = 0
+            进程启动时间Utc = DateTime.MinValue
+            任务耗时计时器.Stop()
+            If 当前步骤?.状态 = 编码步骤状态_v6.正在处理 Then 当前步骤.状态 = 编码步骤状态_v6.已停止
             状态 = 编码任务状态_v6.已停止
             Return False
         End SyncLock
@@ -197,6 +200,23 @@ Public Class 编码任务_v6
         End Try
         Return Nothing
     End Function
+
+    ' 队列锁负责筛选未处理任务；与后台快照共用状态锁，避免写出新预设和旧步骤的组合。
+    Friend Sub 替换预设快照(snapshot As 预设数据_v6)
+        SyncLock 状态锁
+            预设数据 = snapshot
+            If 输出文件由自动命名生成 Then
+                输出文件 = ""
+                输出文件由自动命名生成 = False
+            End If
+            步骤 = New List(Of 编码步骤_v6)
+            当前步骤索引 = -1
+            媒体总时长 = ""
+            AviSynthCachePath = ""
+            VapourSynthCachePath = ""
+            进度 = New 编码进度_v6
+        End SyncLock
+    End Sub
 
     Friend Function 创建持久化快照() As 编码队列_v6.编码任务快照_v6
         SyncLock 状态锁
@@ -247,7 +267,7 @@ Public Class 编码任务_v6
     Friend ReadOnly Property 可自动开始 As Boolean
         Get
             SyncLock 状态锁
-                Return 状态 = 编码任务状态_v6.未处理 AndAlso 允许自动启动 AndAlso
+                Return 状态 = 编码任务状态_v6.未处理 AndAlso 完成后自动调度队列 AndAlso 允许自动启动 AndAlso
                        Not 已实际开始标记 AndAlso Not 正在执行标记
             End SyncLock
         End Get
@@ -487,12 +507,14 @@ Public Class 编码任务_v6
             准备输入输出与步骤()
             If Not 是当前执行(执行标识) Then Exit Try
             ' 每次启动只解析一次，探测时长后重建步骤及二次编码都沿用本次配置。
-            Dim 需要FFprobe = 步骤.Any(Function(item) item.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长)
+            Dim 需要FFprobe = 要分段 OrElse 步骤.Any(Function(item) item.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长)
             Dim 程序 = FFmpeg版本管理_v6.获取任务进程文件名(FFmpeg功能, 需要FFprobe)
             Dim 覆盖参数传递 = 设置_v6.实例对象.覆盖参数传递
             设定系统状态_v6()
             编码队列_v6.通知任务更新(Me)
 
+            分段目录 = Nothing
+            If 要分段 Then Await 准备分段Async(程序, 覆盖参数传递)
             当前步骤索引 = 0
             While 当前步骤索引 < 步骤.Count
                 If 手动停止 Then Exit While
@@ -556,6 +578,7 @@ Public Class 编码任务_v6
                 End If
             End SyncLock
             If 状态 = 编码任务状态_v6.已完成 Then
+                清理已完成分段()
                 进度.百分比 = 1
                 进度.进度文本 = "100%"
                 完成后处理输出时间()
@@ -594,9 +617,15 @@ Public Class 编码任务_v6
         End If
 
         If 预设数据 IsNot Nothing Then
-            预设管理_v6.初始化空集合(预设数据)
+            If 要分段 Then
+                Dim 冲突 = 预设管理_v6.分段冲突(预设数据)
+                If 冲突 <> "" Then Throw New InvalidOperationException(冲突)
+                If FFmpeg功能 <> FFmpeg功能_v6.主要编码任务 OrElse Not File.Exists(输入文件) Then Throw New InvalidOperationException("分段编码仅适用于本地文件的标准编码任务。")
+                ' 实际分段、短片回退、合并步骤在探测后确定，无需先构造普通编码命令。
+                步骤 = New List(Of 编码步骤_v6)
+                Return
+            End If
             生成帧服务器脚本()
-            If String.IsNullOrWhiteSpace(输出文件) Then 输出文件 = 编码队列_v6.计算输出位置_v6(输入文件, 预设数据, True)
             重建编码步骤()
         Else
             步骤 = New List(Of 编码步骤_v6) From {New 编码步骤_v6 With {
@@ -644,7 +673,7 @@ Public Class 编码任务_v6
     End Function
 
     Private Async Function 运行步骤Async(stepItem As 编码步骤_v6, 诊断 As FFmpeg错误诊断_v6,
-                                     程序 As (FFmpeg As String, FFprobe As String), 覆盖参数传递 As String) As Task(Of Integer)
+                                     程序 As (FFmpeg As String, FFprobe As String), 覆盖参数传递 As String, Optional 探测接收 As Action(Of String) = Nothing) As Task(Of Integer)
         Const ERROR_FILE_NOT_FOUND As Integer = 2
         Const ERROR_PATH_NOT_FOUND As Integer = 3
         Dim 是FFprobe = stepItem.阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长
@@ -652,7 +681,14 @@ Public Class 编码任务_v6
         Dim process As New Process With {.StartInfo = 创建媒体进程启动信息(If(是FFprobe, 程序.FFprobe, 程序.FFmpeg), 参数)}
         stepItem.实际执行文件名 = process.StartInfo.FileName
         stepItem.实际执行参数 = process.StartInfo.Arguments
-        Dim outputHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, 诊断, e.Data)
+        Dim outputHandler As DataReceivedEventHandler =
+            Sub(sender, e)
+                If 探测接收 Is Nothing Then
+                    处理输出(stepItem, 诊断, e.Data)
+                ElseIf e.Data IsNot Nothing Then
+                    探测接收(e.Data)
+                End If
+            End Sub
         Dim errorHandler As DataReceivedEventHandler = Sub(sender, e) 处理输出(stepItem, 诊断, e.Data, False)
         AddHandler process.OutputDataReceived, outputHandler
         AddHandler process.ErrorDataReceived, errorHandler
@@ -676,7 +712,12 @@ Public Class 编码任务_v6
             process.BeginOutputReadLine()
             process.BeginErrorReadLine()
             编码队列_v6.通知任务更新(Me)
-            编码队列_v6.立即保存队列()
+            Try
+                编码队列_v6.立即保存队列()
+            Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException
+                ' 保存逻辑已预约重试。缓存不可写不能导致刚启动的媒体进程被 Finally 终止。
+                记录输出("[3FUI] 队列自恢复保存失败，将重试：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
+            End Try
             If 设置_v6.实例对象.指定处理器核心 <> "" Then
                 Try
                     process.ProcessorAffinity = GetAffinityMask(设置_v6.实例对象.指定处理器核心.Split(","c).Select(Function(s) s.Trim()).Where(Function(s) Integer.TryParse(s, Nothing)).Select(Function(s) Integer.Parse(s)).ToArray())
@@ -733,7 +774,7 @@ Public Class 编码任务_v6
                         媒体总时长 = detectedDuration.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
                     End If
                 End If
-                进度.解析FFmpeg输出(line, 计算当前总时长())
+                进度.解析FFmpeg输出(line, 计算当前总时长(), stepItem.分段起点.GetValueOrDefault())
             End SyncLock
             Dim nowTime = Environment.TickCount64
             If nowTime - 上次进度保存请求 >= 500 Then
@@ -774,7 +815,8 @@ Public Class 编码任务_v6
         If 预设数据.剪辑区间_方法 = 预设数据_v6.剪辑方法.剔除中间 Then
             If originalDuration <= TimeSpan.Zero Then Return originalDuration
             If inPointText <> "" AndAlso outPointText <> "" Then
-                Return TimeSpan.FromSeconds(Math.Max(0, originalDuration.TotalSeconds - Math.Max(0, outPoint.TotalSeconds - inPoint.TotalSeconds)))
+                Dim removed = Math.Max(0, Math.Min(outPoint.TotalSeconds, originalDuration.TotalSeconds) - inPoint.TotalSeconds)
+                Return TimeSpan.FromSeconds(originalDuration.TotalSeconds - removed)
             ElseIf inPointText <> "" Then
                 Return TimeSpan.FromSeconds(Math.Min(originalDuration.TotalSeconds, Math.Max(0, inPoint.TotalSeconds)))
             ElseIf outPointText <> "" Then
@@ -783,6 +825,7 @@ Public Class 编码任务_v6
         End If
 
         If outPointText <> "" Then
+            If originalDuration > TimeSpan.Zero AndAlso outPoint > originalDuration Then outPoint = originalDuration
             Return TimeSpan.FromSeconds(Math.Max(0, outPoint.TotalSeconds - inPoint.TotalSeconds))
         End If
         If inPointText <> "" AndAlso originalDuration > TimeSpan.Zero Then
@@ -851,9 +894,16 @@ Public Class 编码任务_v6
     Friend Function 停止并报告是否停止执行() As Boolean
         Dim stoppedExecution As Boolean = False
         Try
-            Dim process As Process = Nothing
             SyncLock 状态锁
                 If Not 可停止 Then Return False
+                ' 在进程句柄仍由本次执行持有时终止。失败时保留运行状态，允许重试。
+                If 当前进程 IsNot Nothing AndAlso Not 当前进程.HasExited Then
+                    Try
+                        当前进程.Kill(True)
+                    Catch ex As InvalidOperationException When 当前进程.HasExited
+                        ' 已自然退出，仍需阻止后续阶段。
+                    End Try
+                End If
                 stoppedExecution = 正在执行标记
                 If stoppedExecution Then 当前执行已请求停止 = True
                 If 恢复进程仍在运行 Then
@@ -866,11 +916,10 @@ Public Class 编码任务_v6
                 If Not stoppedExecution Then 已实际开始标记 = False
                 手动停止 = True
                 状态 = 编码任务状态_v6.已停止
-                process = 当前进程
+                任务耗时计时器.Stop()
+                If 当前步骤?.状态 = 编码步骤状态_v6.正在处理 Then 当前步骤.状态 = 编码步骤状态_v6.已停止
             End SyncLock
             编码队列_v6.取消监视恢复任务(Me)
-            If process IsNot Nothing AndAlso Not process.HasExited Then process.Kill(True)
-            任务耗时计时器.Stop()
             记录输出("[3FUI] 正在停止任务", 编码任务日志类别_v6.系统, 当前步骤)
             编码队列_v6.通知任务更新(Me)
             编码队列_v6.触发插件事件("task.stopped", Me)
@@ -894,7 +943,7 @@ Public Class 编码任务_v6
             允许自动启动 = 允许自动启动 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0
             已实际开始标记 = False
             启动准备异常 = Nothing
-            步骤.Clear()
+            步骤 = New List(Of 编码步骤_v6)
             SyncLock 进度锁
                 进度 = New 编码进度_v6
                 清除日志核心()
@@ -1058,5 +1107,6 @@ Public Class 编码步骤_v6
     Public Property 需要媒体总时长 As Boolean = False
     Public Property 说明 As String = ""
     Public Property 状态 As 编码步骤状态_v6 = 编码步骤状态_v6.未处理
+    Friend Property 分段起点 As TimeSpan?
     Friend Property FFprobe时长 As String = ""
 End Class

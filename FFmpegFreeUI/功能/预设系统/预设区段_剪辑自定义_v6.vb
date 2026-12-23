@@ -22,7 +22,7 @@ Partial Public Class 预设管理_v6
                 生成空降精剪参数(a, 入点, 出点, clip)
             Case 预设数据_v6.剪辑方法.掐头去尾
                 结果.需要媒体总时长 = True
-                clip.输入前 = 生成掐头去尾参数(入点, 出点, 媒体总时长, 结果)
+                clip.输入前 = 生成掐头去尾参数(入点, 出点, 媒体总时长)
             Case 预设数据_v6.剪辑方法.剔除中间
                 结果.需要媒体总时长 = True
         End Select
@@ -40,8 +40,8 @@ Partial Public Class 预设管理_v6
     Private Shared Sub 生成空降精剪参数(a As 预设数据_v6, 入点 As String, 出点 As String, clip As 剪辑参数片段)
         Dim startSeconds As Double
         Dim decodeBackSeconds As Double
-        If 入点 <> "" AndAlso TryParseTimeSeconds(入点, startSeconds) AndAlso
-           TryParseTimeSeconds(If(a.剪辑区间_向前解码多久秒, "").Trim(), decodeBackSeconds) AndAlso
+        If 入点 <> "" AndAlso 编码进度_v6.尝试解析秒(入点, startSeconds) AndAlso
+           编码进度_v6.尝试解析秒(If(a.剪辑区间_向前解码多久秒, "").Trim(), decodeBackSeconds) AndAlso
            decodeBackSeconds > 0 Then
             Dim inputSeek = Math.Max(0, startSeconds - decodeBackSeconds)
             Dim outputStart = startSeconds - inputSeek
@@ -49,7 +49,7 @@ Partial Public Class 预设管理_v6
 
             clip.输入前 = "-ss " & FormatSeconds(inputSeek)
             Dim outputParts As New List(Of String) From {"-ss " & FormatSeconds(outputStart)}
-            If 出点 <> "" AndAlso TryParseTimeSeconds(出点, outputEnd) Then
+            If 出点 <> "" AndAlso 编码进度_v6.尝试解析秒(出点, outputEnd) Then
                 outputParts.Add("-to " & FormatSeconds(Math.Max(0, outputEnd - inputSeek)))
             ElseIf 出点 <> "" Then
                 outputParts.Add("-to " & 出点)
@@ -61,14 +61,16 @@ Partial Public Class 预设管理_v6
         clip.输入前 = 生成常规剪辑参数(入点, 出点)
     End Sub
 
-    Private Shared Function 生成掐头去尾参数(入点 As String, 出点 As String, 媒体总时长 As String, 结果 As 预设数据_v6.命令行生成结果) As String
+    Private Shared Function 生成掐头去尾参数(入点 As String, 出点 As String, 媒体总时长 As String) As String
         Dim parts As New List(Of String)
         If 入点 <> "" Then parts.Add("-ss " & 入点)
 
         Dim startSeconds As Double
         Dim endSeconds As Double
-        If 出点 <> "" AndAlso TryParseTimeSeconds(出点, endSeconds) Then
-            If 入点 <> "" AndAlso TryParseTimeSeconds(入点, startSeconds) Then
+        If 出点 <> "" AndAlso 编码进度_v6.尝试解析秒(出点, endSeconds) Then
+            Dim duration As Double
+            If 编码进度_v6.尝试解析秒(媒体总时长, duration) AndAlso duration > 0 Then endSeconds = Math.Min(duration, endSeconds)
+            If 入点 <> "" AndAlso 编码进度_v6.尝试解析秒(入点, startSeconds) Then
                 parts.Add("-t " & FormatSeconds(Math.Max(0, endSeconds - startSeconds)))
             Else
                 parts.Add("-t " & FormatSeconds(Math.Max(0, endSeconds)))
@@ -77,20 +79,6 @@ Partial Public Class 预设管理_v6
             parts.Add("-t " & 出点)
         End If
         Return String.Join(" ", parts)
-    End Function
-
-    Private Shared Function TryParseTimeSeconds(value As String, ByRef seconds As Double) As Boolean
-        seconds = 0
-        Dim raw = If(value, "").Trim()
-        If raw = "" OrElse raw.StartsWith("<"c) Then Return False
-
-        Dim t As TimeSpan
-        If TimeSpan.TryParse(raw, CultureInfo.InvariantCulture, t) Then
-            seconds = t.TotalSeconds
-            Return True
-        End If
-
-        Return Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, seconds)
     End Function
 
     Private Shared Function FormatSeconds(seconds As Double) As String

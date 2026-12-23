@@ -456,7 +456,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCB_自动命名方式.Items.Add("附加 2 位结尾递增序号")
         MCB_自动命名方式.Items.Add("附加 3 位结尾递增序号")
         MCB_自动命名方式.Location = New Point(0, 10)
-        MCB_自动命名方式.Margin = New Padding(2, 2, 2, 2)
+        MCB_自动命名方式.Margin = New Padding(2)
         MCB_自动命名方式.Name = "MCB_自动命名方式"
         MCB_自动命名方式.Padding = New Padding(10, 0, 10, 0)
         MCB_自动命名方式.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -510,7 +510,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCB_保留子文件夹结构起始点.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_保留子文件夹结构起始点.Items.Add("浏览 ...")
         MCB_保留子文件夹结构起始点.Location = New Point(0, 10)
-        MCB_保留子文件夹结构起始点.Margin = New Padding(2, 2, 2, 2)
+        MCB_保留子文件夹结构起始点.Margin = New Padding(2)
         MCB_保留子文件夹结构起始点.Name = "MCB_保留子文件夹结构起始点"
         MCB_保留子文件夹结构起始点.Padding = New Padding(10, 0, 10, 0)
         MCB_保留子文件夹结构起始点.PrefixForeColor = Color.CornflowerBlue
@@ -570,7 +570,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCB_输出位置.Items.Add("输出到原目录")
         MCB_输出位置.Items.Add("浏览 ...")
         MCB_输出位置.Location = New Point(0, 10)
-        MCB_输出位置.Margin = New Padding(2, 2, 2, 2)
+        MCB_输出位置.Margin = New Padding(2)
         MCB_输出位置.Name = "MCB_输出位置"
         MCB_输出位置.Padding = New Padding(10, 0, 10, 0)
         MCB_输出位置.PrefixForeColor = Color.Orange
@@ -612,7 +612,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCK_MP4索引前置.Enabled = False
         MCK_MP4索引前置.Location = New Point(0, 10)
         MCK_MP4索引前置.Name = "MCK_MP4索引前置"
-        MCK_MP4索引前置.Size = New Size(193, 22)
+        MCK_MP4索引前置.Size = New Size(186, 22)
         MCK_MP4索引前置.TabIndex = 12
         MCK_MP4索引前置.Text = "MP4 索引前置 / 快速启动"
         ' 
@@ -652,7 +652,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         MCB_输出文件参数使用方法.Items.Add("[高危] 特殊用途：不附加输出文件参数")
         MCB_输出文件参数使用方法.Items.Add("[高危] 特殊用途：附加丢弃输出文件参数")
         MCB_输出文件参数使用方法.Location = New Point(220, 10)
-        MCB_输出文件参数使用方法.Margin = New Padding(2, 2, 2, 2)
+        MCB_输出文件参数使用方法.Margin = New Padding(2)
         MCB_输出文件参数使用方法.Name = "MCB_输出文件参数使用方法"
         MCB_输出文件参数使用方法.Padding = New Padding(10, 0, 10, 0)
         MCB_输出文件参数使用方法.PrefixForeColor = Color.Orange

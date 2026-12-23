@@ -213,10 +213,8 @@ Public NotInheritable Class FFmpeg版本管理_v6
         Dim directory = 规范文件夹路径(value)
         If directory = "" Then Return
         If Not 保留空目录 AndAlso Not 组件名称.Any(Function(x) File.Exists(Path.Combine(directory, x & ".exe"))) Then Return
-        If candidates.ContainsKey(directory) Then
+        If Not candidates.TryAdd(directory, group) Then
             If group = "自定义" AndAlso 覆盖分组 Then candidates(directory) = group
-        Else
-            candidates.Add(directory, group)
         End If
     End Sub
 

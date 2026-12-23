@@ -6,12 +6,13 @@ Imports System.Text.RegularExpressions
 
 Partial Public Class 预设管理_v6
 
-    Private Shared Function 生成滤镜图(a As 预设数据_v6, Optional 仅视频 As Boolean = False, Optional 输入文件 As String = 输入占位符, Optional 输出文件 As String = 输出占位符) As 滤镜图结果
+    Private Shared Function 生成滤镜图(a As 预设数据_v6, Optional 仅视频 As Boolean = False, Optional 输入文件 As String = 输入占位符, Optional 输出文件 As String = 输出占位符, Optional 合并分段 As Boolean = False) As 滤镜图结果
         Dim 排序 = If(a.滤镜排序系统, Array.Empty(Of 预设数据_v6.滤镜排序单片结构)()).ToList()
         Dim 视频链 = 排序.Where(Function(x) x.滤镜目标流类型 = 预设数据_v6.滤镜排序单片结构.流类型.视频).
             Select(Function(x) 清理线性滤镜片段(获取滤镜片段(a, x, 输入文件, 输出文件))).
             Where(Function(x) x <> "").
             ToList()
+        If 合并分段 Then 视频链.Clear()
         Dim 音频链 = If(仅视频, New List(Of String), 排序.Where(Function(x) x.滤镜目标流类型 = 预设数据_v6.滤镜排序单片结构.流类型.音频).
             Select(Function(x) 清理线性滤镜片段(获取滤镜片段(a, x, 输入文件, 输出文件))).
             Where(Function(x) x <> "").
@@ -51,7 +52,9 @@ Partial Public Class 预设管理_v6
         Dim 视频链含完整滤镜图 = 视频链.Any(Function(x) Not 可作为输出滤镜片段(x))
         Dim 音频链含完整滤镜图 = 音频链.Any(Function(x) Not 可作为输出滤镜片段(x))
 
-        If 请求视频输出 AndAlso Not 保留其他视频 AndAlso 视频链.Count > 0 AndAlso 视频链含完整滤镜图 Then
+        If 合并分段 Then
+            映射.Add("-map <分段输入>:v:0")
+        ElseIf 请求视频输出 AndAlso Not 保留其他视频 AndAlso 视频链.Count > 0 AndAlso 视频链含完整滤镜图 Then
             Dim 完整图输出 As New List(Of String)
             If 添加完整滤镜图链(图段, 视频链, "vout0", "v0", 完整图输出) Then
                 添加完整滤镜图输出映射(映射, 编码视频选择器, 完整图输出, "v")
@@ -407,11 +410,12 @@ Partial Public Class 预设管理_v6
         Dim endValue = 转换Trim时间值(出点)
         Dim expression As String
         If startValue <> "" AndAlso endValue <> "" Then
-            expression = $"not(between(t,{startValue},{endValue}))"
+            ' 与 trim 一样使用左闭右开区间，保留恰好位于出点的帧。
+            expression = $"lt(t,{startValue})+gte(t,{endValue})"
         ElseIf startValue <> "" Then
             expression = $"lt(t,{startValue})"
         Else
-            expression = $"gt(t,{endValue})"
+            expression = $"gte(t,{endValue})"
         End If
         Return If(音频, "aselect='" & expression & "',asetpts=N/SR/TB", "select='" & expression & "',setpts=N/FRAME_RATE/TB")
     End Function
@@ -420,7 +424,7 @@ Partial Public Class 预设管理_v6
         Dim raw = If(value, "").Trim()
         If raw = "" Then Return ""
         Dim seconds As Double
-        If TryParseTimeSeconds(raw, seconds) Then Return FormatSeconds(seconds)
+        If 编码进度_v6.尝试解析秒(raw, seconds) Then Return FormatSeconds(seconds)
         If raw.Contains(":"c) Then Return ""
         Return raw
     End Function

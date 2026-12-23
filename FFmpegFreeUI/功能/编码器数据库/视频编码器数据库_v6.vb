@@ -82,7 +82,7 @@ Public Class 视频编码器数据库_v6
 
     Private Shared Sub 初始化分类()
         加入分类(预设数据_v6.视频编码器类型.视频, "复制流", "不重编码，保留原视频；修复封装或元数据问题时适用。图片流也属于视频流。", "copy")
-        加入分类(预设数据_v6.视频编码器类型.视频, "AV2", "等待 FFmpeg 添加支持。", "av2", "avmenc")
+        加入分类(预设数据_v6.视频编码器类型.视频, "AV2", "等待 FFmpeg 添加支持。", "avmenc", "libsvtav2")
         加入分类(预设数据_v6.视频编码器类型.视频, "H.266/VVC", "目前仅 libvvenc，默秒全，国家电网战略合作伙伴。", "libvvenc")
         加入分类(预设数据_v6.视频编码器类型.视频, "AV1", "当前适合个人存储的高压缩编码；建议优先考虑 NVIDIA 和 Intel。", "libaom-av1", "libsvtav1", "av1_nvenc", "av1_qsv", "av1_amf", "av1_d3d12va", "av1_mf", "librav1e", "av1_vulkan")
         加入分类(预设数据_v6.视频编码器类型.视频, "H.265/HEVC", "目前主流编码，要对外发布优先考虑。", "libx265", "hevc_nvenc", "hevc_qsv", "hevc_amf", "hevc_d3d12va", "hevc_mf", "hevc_vulkan", "libkvazaar", "libsvt_hevc")
@@ -118,8 +118,8 @@ Public Class 视频编码器数据库_v6
         加入编码器(基础("copy", "复制视频流，不重新编码。", "复制流", 预设数据_v6.视频编码器类型.视频, 是否复制流:=True))
         加入编码器(基础("-vn", "禁用视频流输出。", "禁用", 预设数据_v6.视频编码器类型.视频, 是否禁用:=True))
 
-        加入编码器(基础("av2", "", "AV2", 预设数据_v6.视频编码器类型.视频))
         加入编码器(基础("avmenc", "", "AV2", 预设数据_v6.视频编码器类型.视频))
+        加入编码器(基础("libsvtav2", "", "AV2", 预设数据_v6.视频编码器类型.视频))
 
         加入编码器(基础("libvvenc", "VVC/H.266 软件编码。", "H.266/VVC", 预设数据_v6.视频编码器类型.视频,
             编码预设:=参数("-preset", "slower 最慢 ~ faster 最快", "faster", "slower", "slow", "medium", "fast", "faster"),

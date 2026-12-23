@@ -3,6 +3,7 @@ Imports System.IO
 Imports System.Text
 Imports System.Text.Json
 Imports LakeUI
+Imports 总览流 = FFmpegFreeUI.预设数据_v6.滤镜排序单片结构.流类型
 
 Partial Public Class 预设管理_v6
 
@@ -42,6 +43,11 @@ Partial Public Class 预设管理_v6
 
     Public Shared Function 验证可添加任务(a As 预设数据_v6) As Boolean
         If a Is Nothing Then Return False
+        Dim 冲突 = 分段冲突(a)
+        If 冲突 <> "" Then
+            ExOverlayMsgBox(FormMain_v6, 冲突, MsgBoxStyle.Critical, "无法分段编码")
+            Return False
+        End If
         If a.输出_输出文件参数使用方法 = 预设数据_v6.输出文件参数使用方法.正常使用 AndAlso
            String.IsNullOrWhiteSpace(a.输出容器) Then
             ExOverlayMsgBox(FormMain_v6,
@@ -62,18 +68,24 @@ Partial Public Class 预设管理_v6
 
     Public Shared Sub 显示参数总览(MTB As ModernTextBox, a As 预设数据_v6)
         If MTB Is Nothing Then Exit Sub
-        MTB.EnableSyntaxHighlight = False
         初始化空集合(a)
 
-        Dim sb As New StringBuilder
+        Dim sb As New 总览文档
+        If a.视频参数_分段分钟 <> 0 Then
+            Dim 要求 = If(a.视频参数_分段最低分钟 = 0, "任何长度", $"原片 ≥ {a.视频参数_分段最低分钟} 分钟")
+            添加总览文本行(sb, $"分段编码：每 {a.视频参数_分段分钟} 分钟，{要求}{vbCrLf}音频在合并时一次处理", 总览流.视频)
+            Dim 冲突 = 分段冲突(a)
+            If 冲突 <> "" Then 添加总览文本行(sb, "警告：" & 冲突)
+        End If
 
         If Not String.IsNullOrWhiteSpace(a.自定义参数_完全自己写) Then
             添加总览文本行(sb, "正在使用完全自己写参数模式，其他参数均不会生效")
             添加总览文本行(sb, "完全自己写参数：" & a.自定义参数_完全自己写)
-            设置参数总览文本(MTB, sb.ToString())
+            设置参数总览文本(MTB, sb)
             Exit Sub
         End If
 
+        sb.当前类别 = 总览流.视频
         If a.视频参数_视频帧服务器_使用AviSynth Then
             添加总览文本行(sb, "正在使用 AviSynth，请不要直接将此任务的命令行直接复制到其他地方运行，因为与任务对应的脚本文件还未生成，至少运行一次任务再尝试外部操作！")
             If Not String.IsNullOrWhiteSpace(a.视频参数_视频帧服务器_avs脚本文件) Then
@@ -91,6 +103,7 @@ Partial Public Class 预设管理_v6
             End If
         End If
 
+        sb.当前类别 = 总览流.未设定
         If String.IsNullOrWhiteSpace(a.输出容器) Then
             添加总览文本行(sb, "警告：没有指定输出后缀/输出容器，常规输出文件无法生成正确扩展名")
         Else
@@ -110,6 +123,7 @@ Partial Public Class 预设管理_v6
         If 预设包含输出位置(a) Then 添加总览文本行(sb, "输出位置：" & a.输出位置)
         If Not String.IsNullOrWhiteSpace(a.输出位置_保留子文件夹结构起始点) Then 添加总览文本行(sb, "保留子文件夹结构起始点：" & a.输出位置_保留子文件夹结构起始点)
 
+        sb.当前类别 = 总览流.视频
         添加总览文本行(sb, "解码器：" & a.解码参数_解码器)
         添加总览文本行(sb, "CPU 解码线程数：" & a.解码参数_CPU解码线程数)
         添加总览文本行(sb, "解码数据格式：" & a.解码参数_解码数据格式)
@@ -269,7 +283,7 @@ Partial Public Class 预设管理_v6
             If Not String.IsNullOrWhiteSpace(a.视频参数_质量控制_值) Then
                 添加总览文本行(sb, "质量控制参数：" & 参数名 & " = " & a.视频参数_质量控制_值)
             Else
-                添加总览文本行(sb, "质量控制参数：" & 参数名 & " 值没写！要出事！")
+                添加总览文本行(sb, "警告：质量控制参数 " & 参数名 & " 未填写值")
             End If
         ElseIf Not String.IsNullOrWhiteSpace(a.视频参数_质量控制_值) Then
             添加总览文本行(sb, "质量控制值：" & a.视频参数_质量控制_值)
@@ -294,6 +308,7 @@ Partial Public Class 预设管理_v6
         If a.视频参数_色彩管理_启用调整饱和度 Then 添加总览文本行(sb, "饱和度调整：" & If(a.视频参数_色彩管理_饱和度 = "", "已启用", a.视频参数_色彩管理_饱和度))
         If a.视频参数_色彩管理_启用调整伽马 Then 添加总览文本行(sb, "伽马调整：" & If(a.视频参数_色彩管理_伽马 = "", "已启用", a.视频参数_色彩管理_伽马))
 
+        sb.当前类别 = 总览流.音频
         添加总览文本行(sb, "音频编码器：" & 获取音频编码器总览显示名(a.音频参数_编码器_代号))
         添加总览文本行(sb, "音频比特率：" & a.音频参数_比特率)
         添加音频质量控制总览(sb, "音频质量控制", a.音频参数_质量参数名, a.音频参数_质量值)
@@ -304,6 +319,7 @@ Partial Public Class 预设管理_v6
         If a.音频参数_响度标准化_启用调整目标响度 Then 添加总览文本行(sb, "响度标准化目标：" & If(a.音频参数_响度标准化_目标响度 = "", "已启用", a.音频参数_响度标准化_目标响度))
         If a.音频参数_响度标准化_启用调整动态范围 Then 添加总览文本行(sb, "响度动态范围：" & If(a.音频参数_响度标准化_动态范围 = "", "已启用", a.音频参数_响度标准化_动态范围))
         If a.音频参数_响度标准化_启用调整峰值电平 Then 添加总览文本行(sb, "响度峰值电平：" & If(a.音频参数_响度标准化_峰值电平 = "", "已启用", a.音频参数_响度标准化_峰值电平))
+        sb.当前类别 = 总览流.未设定
         添加复制流兼容性总览(sb, a)
         添加CUDA滤镜兼容性总览(sb, a)
         添加音视频容器兼容性总览(sb, a)
@@ -312,30 +328,30 @@ Partial Public Class 预设管理_v6
         If a.剪辑区间_方法 = 预设数据_v6.剪辑方法.未知 AndAlso (a.剪辑区间_入点 <> "" OrElse a.剪辑区间_出点 <> "") Then 添加总览文本行(sb, "警告：指定了剪辑范围却没有指定剪辑方法，不会进行剪辑")
         添加总览文本行(sb, "剪辑入点：" & a.剪辑区间_入点)
         添加总览文本行(sb, "剪辑出点：" & a.剪辑区间_出点)
-        If Not String.IsNullOrWhiteSpace(a.剪辑区间_向前解码多久秒) Then 添加总览文本行(sb, "快速响应的精剪向前解码 " & a.剪辑区间_向前解码多久秒 & " 秒")
+        If Not String.IsNullOrWhiteSpace(a.剪辑区间_向前解码多久秒) Then 添加总览文本行(sb, "快速响应的精剪向前解码：" & a.剪辑区间_向前解码多久秒 & " 秒")
 
         添加总览文本行(sb, "自定义开头参数：" & a.自定义参数_开头参数)
         添加总览文本行(sb, "自定义之前参数：" & a.自定义参数_之前参数)
-        添加总览文本行(sb, "自定义视频滤镜：" & a.自定义参数_视频滤镜)
-        添加总览文本行(sb, "自定义音频滤镜：" & a.自定义参数_音频滤镜)
-        添加总览文本行(sb, "自定义视频参数：" & a.自定义参数_视频参数)
-        添加总览文本行(sb, "自定义音频参数：" & a.自定义参数_音频参数)
+        添加总览文本行(sb, "自定义视频滤镜：" & a.自定义参数_视频滤镜, 总览流.视频)
+        添加总览文本行(sb, "自定义音频滤镜：" & a.自定义参数_音频滤镜, 总览流.音频)
+        添加总览文本行(sb, "自定义视频参数：" & a.自定义参数_视频参数, 总览流.视频)
+        添加总览文本行(sb, "自定义音频参数：" & a.自定义参数_音频参数, 总览流.音频)
         添加总览文本行(sb, "自定义之后参数：" & a.自定义参数_之后参数)
         添加总览文本行(sb, "自定义最后参数：" & a.自定义参数_最后参数)
 
-        If a.流控制_将视频参数应用于指定流.Length > 0 Then 添加总览文本行(sb, "应用视频参数到流：" & 格式化字符串数组(a.流控制_将视频参数应用于指定流))
-        If a.流控制_启用保留其他视频流 Then 添加总览文本行(sb, "已选择保留其他视频流")
-        If a.流控制_将音频参数应用于指定流.Length > 0 Then 添加总览文本行(sb, "应用音频参数到流：" & 格式化字符串数组(a.流控制_将音频参数应用于指定流))
-        If a.流控制_启用保留其他音频流 Then 添加总览文本行(sb, "已选择保留其他音频流")
+        If a.流控制_将视频参数应用于指定流.Length > 0 Then 添加总览文本行(sb, "应用视频参数到流：" & 格式化字符串数组(a.流控制_将视频参数应用于指定流), 总览流.视频)
+        If a.流控制_启用保留其他视频流 Then 添加总览文本行(sb, "保留其他视频流：已启用", 总览流.视频)
+        If a.流控制_将音频参数应用于指定流.Length > 0 Then 添加总览文本行(sb, "应用音频参数到流：" & 格式化字符串数组(a.流控制_将音频参数应用于指定流), 总览流.音频)
+        If a.流控制_启用保留其他音频流 Then 添加总览文本行(sb, "保留其他音频流：已启用", 总览流.音频)
         If a.流控制_将字幕参数应用于指定流.Length > 0 Then
             添加总览文本行(sb, "使用这些文件的这些字幕：" & 格式化字符串数组(a.流控制_将字幕参数应用于指定流))
             If a.流控制_如何操作指定的字幕 <> 预设数据_v6.流控制字幕操作.未选择 Then 添加总览文本行(sb, "字幕操作：" & 格式化字幕流操作(a.流控制_如何操作指定的字幕))
         End If
-        If a.流控制_启用保留其他字幕流 Then 添加总览文本行(sb, "已选择保留其他字幕流")
-        If a.流控制_自动混流SRT Then 添加总览文本行(sb, "自动混流同名 SRT 字幕文件")
-        If a.流控制_自动混流ASS Then 添加总览文本行(sb, "自动混流同名 ASS 字幕文件")
-        If a.流控制_自动混流SSA Then 添加总览文本行(sb, "自动混流同名 SSA 字幕文件")
-        If a.流控制_自动混流的字幕转为MOVTEXT Then 添加总览文本行(sb, "自动混流的字幕转为 mov_text 编码")
+        If a.流控制_启用保留其他字幕流 Then 添加总览文本行(sb, "保留其他字幕流：已启用")
+        If a.流控制_自动混流SRT Then 添加总览文本行(sb, "自动混流同名 SRT 字幕文件：已启用")
+        If a.流控制_自动混流ASS Then 添加总览文本行(sb, "自动混流同名 ASS 字幕文件：已启用")
+        If a.流控制_自动混流SSA Then 添加总览文本行(sb, "自动混流同名 SSA 字幕文件：已启用")
+        If a.流控制_自动混流的字幕转为MOVTEXT Then 添加总览文本行(sb, "自动混流的字幕转码：mov_text")
         添加字幕容器兼容性总览(sb, a)
         If a.流控制_元数据选项 <> 预设数据_v6.流控制元数据选项.未选择 Then 添加总览文本行(sb, "元数据选项：" & 格式化元数据选项(a.流控制_元数据选项))
         If a.流控制_章节选项 <> 预设数据_v6.流控制章节选项.未选择 Then 添加总览文本行(sb, "章节选项：" & 格式化章节选项(a.流控制_章节选项))
@@ -357,12 +373,12 @@ Partial Public Class 预设管理_v6
                 Dim 名称 = If(f.显示名称 <> "", f.显示名称, 格式化枚举名称(f.滤镜标识符))
                 Dim 片段 = 获取滤镜片段(a, f)
                 Dim 流类型文本 = If(f.滤镜目标流类型 = 预设数据_v6.滤镜排序单片结构.流类型.未设定, "", $" [{格式化枚举名称(f.滤镜目标流类型)}]")
-                添加总览文本行(sb, $"滤镜排序 {index}：{名称}{流类型文本} {片段}".Trim())
+                添加总览文本行(sb, $"滤镜排序 {index}：{名称}{流类型文本} {片段}".Trim(), f.滤镜目标流类型)
                 index += 1
             Next
         End If
 
-        设置参数总览文本(MTB, If(sb.Length > 0, sb.ToString(), "未设置参数"))
+        设置参数总览文本(MTB, sb)
     End Sub
 
 
@@ -429,6 +445,8 @@ Partial Public Class 预设管理_v6
         ui.私有界面_滤镜排序.刷新局部预览(a)
         a.滤镜排序系统 = ui.私有界面_滤镜排序.获取排序数据().ToArray()
         显示参数总览(ui.私有界面_参数总览.MTB_参数总览, a)
+        ui.私有界面_参数总览.MTB_命令行模板.SyntaxHighlighter = FFmpeg输出语法高亮器_v6.默认实例
+        ui.私有界面_参数总览.MTB_命令行模板.EnableSyntaxHighlight = True
         ui.私有界面_参数总览.MTB_命令行模板.Text = 生成命令行展示文本(a, 输入占位符, 输出占位符)
     End Sub
 

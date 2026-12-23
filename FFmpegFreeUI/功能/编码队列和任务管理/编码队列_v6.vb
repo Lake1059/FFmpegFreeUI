@@ -1,5 +1,4 @@
 Imports System.Threading.Tasks
-Imports System.Globalization
 Imports System.IO
 Imports System.Text
 Imports System.Text.RegularExpressions
@@ -27,6 +26,7 @@ Partial Public Class 编码队列_v6
         Public Property 命令行 As String = ""
         Public Property FFmpeg功能 As FFmpeg功能_v6 = FFmpeg功能_v6.主要编码任务
         Public Property 允许自动启动 As Boolean = False
+        Public Property 完成后自动调度队列 As Boolean = True
     End Class
 
     Private Class 批量预设任务输入_v6
@@ -46,14 +46,13 @@ Partial Public Class 编码队列_v6
     Private Shared ReadOnly 队列锁 As New Object
     Private Shared 调度中 As Boolean = False
     Private Shared ReadOnly 自动调度起始索引队列 As New Queue(Of Integer)
-    Private Shared 等待停止清理后调度起始索引 As Integer?
+    Private Shared 等待释放并发位的调度索引 As Integer?
     Private Shared 完成提示待播放 As Boolean = False
     Private Shared 完成提示待调度结束检查 As Boolean = False
     Private Shared 全部任务已完成是否有错误 As Boolean = False
     Private Const 未处理任务缓存文件名 As String = "QueuePendingTasks_v6.json"
     Private Shared ReadOnly FFmpeg状态进度输出正则 As New Regex("^\s*size\s*=.*\b(?:time|bitrate|speed)\s*=", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
     Private Shared ReadOnly FFmpegProgress键值输出正则 As New Regex("^\s*(?:frame|fps|stream_\d+_\d+_q|bitrate|total_size|out_time(?:_ms|_us)?|dup_frames|drop_frames|speed|progress)\s*=", RegexOptions.Compiled Or RegexOptions.IgnoreCase)
-    Private Shared ReadOnly 自动命名时间戳结尾正则 As New Regex("_[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]{2}\.[0-9]{2}\.[0-9]{2}$", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
 
     Public Shared Event 队列已变化()
     Public Shared Event 任务已更新(任务 As 编码任务_v6)
@@ -154,6 +153,7 @@ Partial Public Class 编码队列_v6
                     .预设数据 = 克隆预设(task.预设数据),
                     .命令行 = task.命令行,
                     .FFmpeg功能 = task.FFmpeg功能,
+                    .完成后自动调度队列 = task.完成后自动调度队列,
                     .允许自动启动 = False
                 })
             Next
@@ -194,9 +194,10 @@ Partial Public Class 编码队列_v6
                 .输入文件 = If(item.输入文件, ""),
                 .输出文件 = If(item.输出文件, ""),
                 .输出文件由自动命名生成 = item.输出文件由自动命名生成,
-                .预设数据 = If(hasPreset, 克隆预设(item.预设数据), Nothing),
+                .预设数据 = 预设管理_v6.创建队列快照(item.预设数据),
                 .命令行 = If(item.命令行, ""),
                 .FFmpeg功能 = item.FFmpeg功能,
+                .完成后自动调度队列 = item.完成后自动调度队列,
                 .状态 = 编码任务状态_v6.未处理,
                 .允许自动启动 = False
             }
@@ -280,19 +281,18 @@ Partial Public Class 编码队列_v6
         If 输入文件列表 Is Nothing OrElse 预设数据 Is Nothing Then Return 0
         Dim paths = 输入文件列表.Where(Function(pathValue) Not String.IsNullOrWhiteSpace(pathValue)).ToArray()
         If paths.Length = 0 Then Return 0
-        Dim specs = Await Task.Run(Function() paths.Select(Function(inputPath) New 批量预设任务输入_v6 With {
+        ' 在首次让出调用线程之前固定预设，避免后台读取到下一次面板修改。
+        Dim snapshot = 预设管理_v6.创建队列快照(预设数据)
+        Dim added = Await Task.Run(Function() 准备预设任务批量(paths.Select(Function(inputPath) New 批量预设任务输入_v6 With {
             .输入文件 = inputPath, .任务名称 = Path.GetFileName(inputPath)
-        }).ToList())
-        Dim added = Await Task.Run(Function() 准备预设任务批量(specs, 预设数据))
-        发布预设任务批量(added)
+        }), snapshot))
+        发布任务批量(added)
         Return added.Count
     End Function
 
-    Private Shared Function 准备预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), 预设数据 As 预设数据_v6) As List(Of 编码任务_v6)
+    Private Shared Function 准备预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), presetSnapshot As 预设数据_v6) As List(Of 编码任务_v6)
         Dim added As New List(Of 编码任务_v6)
-        If 预设数据 Is Nothing Then Return added
-        ' 每批只创建一份独立快照；同批任务共享只读预设，编辑任务时通过替换实例隔离修改。
-        Dim presetSnapshot = 预设管理_v6.克隆预设数据(预设数据)
+        If presetSnapshot Is Nothing Then Return added
         For Each spec In If(specs, Array.Empty(Of 批量预设任务输入_v6)())
             If spec Is Nothing OrElse String.IsNullOrWhiteSpace(spec.输入文件) Then Continue For
             added.Add(New 编码任务_v6 With {
@@ -305,12 +305,14 @@ Partial Public Class 编码队列_v6
         Return added
     End Function
 
-    Private Shared Sub 发布预设任务批量(added As List(Of 编码任务_v6))
+    Private Shared Sub 发布任务批量(added As List(Of 编码任务_v6))
         If added Is Nothing OrElse added.Count = 0 Then Return
-        Dim 应启动空闲队列 As Boolean
+        Dim 应请求调度 As Boolean
         Dim 新任务起始索引 As Integer
         SyncLock 队列锁
-            应启动空闲队列 = Not 队列项目.Any(Function(task) 是否进行中任务(task) OrElse task.正在执行) AndAlso added.Any(Function(task) task.允许自动启动)
+            ' 只有手动工具任务或停止清理在占位时，不会有普通任务在结束时发起下一轮调度。
+            应请求调度 = added.Any(Function(item) item.可自动开始) AndAlso
+                       Not 队列项目.Any(Function(item) item.完成后自动调度队列 AndAlso 是否进行中任务(item))
             新任务起始索引 = 队列项目.Count
             队列项目.AddRange(added)
             For Each task In added
@@ -323,12 +325,12 @@ Partial Public Class 编码队列_v6
             触发插件事件("task.added", task)
         Next
         RaiseEvent 队列已变化()
-        If 应启动空闲队列 Then 请求自动调度(新任务起始索引)
+        If 应请求调度 Then 请求自动调度(新任务起始索引)
     End Sub
 
     Private Shared Function 添加预设任务批量(specs As IEnumerable(Of 批量预设任务输入_v6), 预设数据 As 预设数据_v6) As List(Of 编码任务_v6)
-        Dim added = 准备预设任务批量(specs, 预设数据)
-        发布预设任务批量(added)
+        Dim added = 准备预设任务批量(specs, 预设管理_v6.创建队列快照(预设数据))
+        发布任务批量(added)
         Return added
     End Function
 
@@ -342,19 +344,7 @@ Partial Public Class 编码队列_v6
             .允许自动启动 = 参与自动调度 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0,
             .完成后自动调度队列 = 参与自动调度
         }
-        Dim 应启动空闲队列 As Boolean
-        Dim 新任务起始索引 As Integer
-        SyncLock 队列锁
-            应启动空闲队列 = Not 队列项目.Any(Function(item) 是否进行中任务(item) OrElse item.正在执行) AndAlso task.允许自动启动
-            新任务起始索引 = 队列项目.Count
-            队列项目.Add(task)
-            任务索引.Add(task.ID, task)
-            登记新增任务(task)
-            请求保存队列核心()
-        End SyncLock
-        触发插件事件("task.added", task)
-        RaiseEvent 队列已变化()
-        If 应启动空闲队列 Then 请求自动调度(新任务起始索引)
+        发布任务批量(New List(Of 编码任务_v6) From {task})
         Return task
     End Function
 
@@ -402,8 +392,8 @@ Partial Public Class 编码队列_v6
 
     Private Shared Function 同步预设任务核心(idSet As HashSet(Of String), 预设数据 As 预设数据_v6) As 预设同步结果
         If 预设数据 Is Nothing Then Return New 预设同步结果
-        Dim clonePreset = 预设管理_v6.创建预设克隆工厂(预设数据)
-        Return 修改预设任务核心(idSet, Function(task) clonePreset())
+        Dim snapshot = 预设管理_v6.创建队列快照(预设数据)
+        Return 修改预设任务核心(idSet, Function(task) snapshot)
     End Function
 
     Public Shared Function 修改指定未处理预设任务(ids As IEnumerable(Of String), transform As Func(Of 编码任务_v6, 预设数据_v6)) As 预设同步结果
@@ -430,22 +420,14 @@ Partial Public Class 编码队列_v6
                     Continue For
                 End If
 
-                prepared.Add(task, transform(task))
+                Dim replacement = transform(task)
+                If replacement Is Nothing Then Throw New InvalidOperationException("任务预设不能为空。")
+                prepared.Add(task, If(replacement.是队列快照, replacement, 预设管理_v6.创建队列快照(replacement)))
             Next
             ' 先验证所有副本，避免后续目标校验失败造成部分写入。
             For Each entry In prepared
                 Dim task = entry.Key
-                task.预设数据 = entry.Value
-                If task.输出文件由自动命名生成 Then
-                    task.输出文件 = ""
-                    task.输出文件由自动命名生成 = False
-                End If
-                task.步骤.Clear()
-                task.当前步骤索引 = -1
-                task.媒体总时长 = ""
-                task.AviSynthCachePath = ""
-                task.VapourSynthCachePath = ""
-                task.进度 = New 编码进度_v6
+                task.替换预设快照(entry.Value)
                 changed.Add(task)
                 result.已更新 += 1
             Next
@@ -460,6 +442,14 @@ Partial Public Class 编码队列_v6
 
     Public Shared Function 克隆预设(source As 预设数据_v6) As 预设数据_v6
         Return 预设管理_v6.克隆预设数据(source)
+    End Function
+
+    Public Shared Function 重命名任务(id As String, 名称 As String) As Boolean
+        Dim task = 根据ID获取任务(id)
+        If task Is Nothing Then Return False
+        task.任务名称 = If(名称, "")
+        通知任务更新(task)
+        Return True
     End Function
 
     Public Shared Sub 开始任务(ids As IEnumerable(Of String))
@@ -498,7 +488,8 @@ Partial Public Class 编码队列_v6
     End Sub
 
     Public Shared Sub 暂停任务(ids As IEnumerable(Of String))
-        For Each task In 获取指定任务(ids)
+        Dim targets = 获取任务并取消自动开始(ids)
+        For Each task In targets
             task.暂停()
         Next
     End Sub
@@ -510,18 +501,22 @@ Partial Public Class 编码队列_v6
     End Sub
 
     Public Shared Sub 停止任务(ids As IEnumerable(Of String))
-        Dim stopping = 获取指定任务(ids).Where(Function(task) task.可停止).ToList()
-        If stopping.Count = 0 Then Exit Sub
-
-        For Each task In stopping
+        Dim targets = 获取任务并取消自动开始(ids)
+        For Each task In targets.Where(Function(item) item.可停止)
             task.停止并报告是否停止执行()
         Next
     End Sub
 
     Public Shared Sub 取消自动开始任务(ids As IEnumerable(Of String))
+        获取任务并取消自动开始(ids)
+    End Sub
+
+    Private Shared Function 获取任务并取消自动开始(ids As IEnumerable(Of String)) As List(Of 编码任务_v6)
         Dim changed As New List(Of 编码任务_v6)
+        Dim targets As List(Of 编码任务_v6)
         SyncLock 队列锁
-            For Each task In 获取指定任务(ids)
+            targets = 获取指定任务(ids)
+            For Each task In targets
                 If task.状态 = 编码任务状态_v6.未处理 AndAlso task.允许自动启动 Then
                     task.允许自动启动 = False
                     changed.Add(task)
@@ -529,7 +524,8 @@ Partial Public Class 编码队列_v6
             Next
         End SyncLock
         广播任务更新(changed)
-    End Sub
+        Return targets
+    End Function
 
     Public Shared Sub 重置任务(ids As IEnumerable(Of String))
         Dim changed As New List(Of 编码任务_v6)
@@ -577,8 +573,10 @@ Partial Public Class 编码队列_v6
         Dim changed As New List(Of 编码任务_v6)
         SyncLock 队列锁
             For Each task In 队列项目
-                If task.状态 = 编码任务状态_v6.未处理 AndAlso task.允许自动启动 <> 自动开始 Then
-                    task.允许自动启动 = 自动开始
+                ' 合并、混流等显式退出自动调度的任务始终由用户手动开始。
+                Dim allowed = 自动开始 AndAlso task.完成后自动调度队列
+                If task.状态 = 编码任务状态_v6.未处理 AndAlso task.允许自动启动 <> allowed Then
+                    task.允许自动启动 = allowed
                     changed.Add(task)
                 End If
             Next
@@ -642,7 +640,7 @@ Partial Public Class 编码队列_v6
         RaiseEvent 队列已变化()
     End Sub
 
-    ' 由空闲队列添加任务、任务自然结束、恢复的旧进程退出及等待停止清理的后续流程请求。
+    ' 新任务入队、任务自然结束、旧进程退出或等待的并发位释放后触发。
     Private Shared Sub 请求自动调度(Optional 起始索引 As Integer = 0)
         SyncLock 队列锁
             完成提示待调度结束检查 = True
@@ -700,13 +698,13 @@ Partial Public Class 编码队列_v6
                 Next
             Next
 
-            ' 并发位释放后补启动待处理任务，或在本轮没有启动任务时重新检查完成提示。
+            ' 手动工具任务和停止清理不会主动推进队列；只在本轮调度确实被挡住时登记补调度。
             Dim 并发位满且仍有待启动任务 = starting.Count >= slots AndAlso 队列项目.Any(Function(x) x.可自动开始)
             If (并发位满且仍有待启动任务 OrElse starting.Count = 0) AndAlso
-               队列项目.Any(Function(x) x.状态 = 编码任务状态_v6.已停止 AndAlso x.正在执行) Then
-                等待停止清理后调度起始索引 = 起始索引
+               队列项目.Any(Function(x) x.正在执行 AndAlso (x.状态 = 编码任务状态_v6.已停止 OrElse Not x.完成后自动调度队列)) Then
+                等待释放并发位的调度索引 = 起始索引
             Else
-                等待停止清理后调度起始索引 = Nothing
+                等待释放并发位的调度索引 = Nothing
             End If
         End SyncLock
         启动已准备任务(starting)
@@ -719,11 +717,11 @@ Partial Public Class 编码队列_v6
                                      Finally
                                          Dim 调度起始索引 As Integer?
                                          SyncLock 队列锁
-                                             If task.结束执行() Then
-                                                 ' 继续先前因并发位不足而等待停止清理的调度。
-                                                 调度起始索引 = 等待停止清理后调度起始索引
-                                                 等待停止清理后调度起始索引 = Nothing
-                                             ElseIf task.完成后自动调度队列 Then
+                                             If task.结束执行() OrElse Not task.完成后自动调度队列 Then
+                                                 ' 不以手动结束为由启动其他任务，只继续已登记的请求。
+                                                 调度起始索引 = 等待释放并发位的调度索引
+                                                 等待释放并发位的调度索引 = Nothing
+                                             Else
                                                  调度起始索引 = Math.Max(0, 队列项目.IndexOf(task))
                                              End If
                                          End SyncLock
@@ -819,26 +817,6 @@ Partial Public Class 编码队列_v6
         End If
     End Sub
 
-    Public Shared Function 计算输出位置_v6(输入文件 As String,
-                                        预设数据 As 预设数据_v6,
-                                        Optional 创建输出目录 As Boolean = False,
-                                        Optional 已保留输出路径 As ISet(Of String) = Nothing) As String
-        If 预设数据 Is Nothing Then Return ""
-        If 预设数据.输出_输出文件参数使用方法 <> 预设数据_v6.输出文件参数使用方法.正常使用 Then Return ""
-
-        Dim 容器 = 规范化输出容器(预设数据.输出容器)
-        If 容器 = "" Then Return ""
-
-        Dim 输入目录 = 获取输入目录(输入文件)
-        Dim 输出目录 = 计算输出目录(输入目录, 预设数据, 创建输出目录)
-        Dim 文件名 = 生成输出文件名(输入文件, 预设数据)
-        Dim 输出路径 = Path.Combine(输出目录, 文件名 & 容器)
-        输出路径 = 应用存在检测命名选项(输出路径, 预设数据.输出_自动命名选项, 已保留输出路径)
-
-        If 设置_v6.实例对象.转译模式 Then Return 转译模式处理路径(输出路径)
-        Return 输出路径
-    End Function
-
     Public Shared Function 获取任务实际命令行文本(task As 编码任务_v6) As String
         If task Is Nothing Then Return ""
         Dim lines As New List(Of String)
@@ -846,7 +824,7 @@ Partial Public Class 编码队列_v6
             lines.AddRange(task.步骤.Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段, task.FFmpeg功能)} {x.命令行}"))
         ElseIf task.预设数据 IsNot Nothing Then
             Dim output = If(task.输出文件 <> "", task.输出文件, 计算输出位置_v6(task.输入文件, task.预设数据))
-            lines.AddRange(预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
+            lines.AddRange(预设管理_v6.生成预览步骤(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
                 Select(Function(x) $"{预设管理_v6.获取命令行进程名(x.阶段, task.FFmpeg功能)} {x.命令行}"))
         ElseIf task.命令行 <> "" Then
             lines.Add($"{预设管理_v6.获取命令行进程名(预设数据_v6.命令行阶段.普通单次, task.FFmpeg功能)} {task.命令行}")
@@ -861,7 +839,7 @@ Partial Public Class 编码队列_v6
             lines.AddRange(task.步骤.Select(Function(x) 获取步骤执行命令行(x, task.FFmpeg功能)))
         ElseIf task.预设数据 IsNot Nothing Then
             Dim output = If(task.输出文件 <> "", task.输出文件, 计算输出位置_v6(task.输入文件, task.预设数据))
-            lines.AddRange(预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
+            lines.AddRange(预设管理_v6.生成预览步骤(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID).
                 Select(Function(x) 格式化实际执行命令行(x.阶段, x.命令行, task.FFmpeg功能)))
         ElseIf task.命令行 <> "" Then
             lines.Add(格式化实际执行命令行(预设数据_v6.命令行阶段.普通单次, task.命令行, task.FFmpeg功能))
@@ -891,284 +869,5 @@ Partial Public Class 编码队列_v6
         End If
         Return processName
     End Function
-
-    Private Shared Function 规范化输出容器(value As String) As String
-        Dim 容器 = If(value, "").Trim()
-        If 容器 = "" Then Return ""
-        If Not 容器.StartsWith("."c) Then 容器 = "." & 容器
-        Return 容器
-    End Function
-
-    Private Shared Function 获取输入目录(输入文件 As String) As String
-        Dim 输入目录 = Path.GetDirectoryName(输入文件)
-        Return If(String.IsNullOrWhiteSpace(输入目录), Environment.CurrentDirectory, 输入目录)
-    End Function
-
-    Private Shared Function 计算输出目录(输入目录 As String, 预设数据 As 预设数据_v6, 创建输出目录 As Boolean) As String
-        Dim 输出目录 = 输入目录
-        Dim 使用自定义输出目录 = 选择自定义输出目录(预设数据, 输出目录)
-        If Not 使用自定义输出目录 Then Return 输出目录
-
-        Dim 保留子目录 = 计算保留子文件夹结构相对目录(输入目录, 预设数据.输出位置_保留子文件夹结构起始点)
-        If 保留子目录 <> "" Then 输出目录 = Path.Combine(输出目录, 保留子目录)
-        If 创建输出目录 Then Directory.CreateDirectory(输出目录)
-        Return 输出目录
-    End Function
-
-    Private Shared Function 选择自定义输出目录(预设数据 As 预设数据_v6, ByRef 输出目录 As String) As Boolean
-        If 预设数据 Is Nothing Then Return False
-        If Not (预设管理_v6.可使用预设输出位置(预设数据) OrElse 可使用运行时输出位置(预设数据)) Then Return False
-
-        输出目录 = 预设数据.输出位置
-        Return True
-    End Function
-
-    Private Shared Function 可使用运行时输出位置(预设数据 As 预设数据_v6) As Boolean
-        Return 预设数据 IsNot Nothing AndAlso
-               预设数据.运行时使用输出位置 AndAlso
-               Directory.Exists(If(预设数据.输出位置, "").Trim())
-    End Function
-
-    Private Shared Function 生成输出文件名(输入文件 As String, 预设数据 As 预设数据_v6) As String
-        Dim 原名 = Path.GetFileNameWithoutExtension(输入文件)
-        If String.IsNullOrWhiteSpace(原名) Then 原名 = "output"
-
-        Dim 文件名 = If(预设数据.输出命名_开头文本, "")
-        文件名 &= If(预设数据.输出命名_替代文本 Is Nothing OrElse 预设数据.输出命名_替代文本 = "", 原名, 预设数据.输出命名_替代文本)
-        文件名 &= If(预设数据.输出命名_结尾文本, "")
-        文件名 = 应用非冲突检测命名选项(文件名, 预设数据.输出_自动命名选项, 预设数据)
-        文件名 = 清理文件名(文件名)
-        Return If(文件名 = "", "output", 文件名)
-    End Function
-
-    Private Shared Function 应用非冲突检测命名选项(文件名 As String,
-                                           optionValue As 预设数据_v6.自动命名选项,
-                                           预设数据 As 预设数据_v6) As String
-        If optionValue = 预设数据_v6.自动命名选项.附加_递增时间戳 Then Return 应用自动命名时间戳(文件名)
-        If 使用补零结尾序号(optionValue) Then Return 文件名
-        Return 文件名 & 生成自动命名后缀(预设数据)
-    End Function
-
-    Private Shared Function 应用存在检测命名选项(输出路径 As String,
-                                            optionValue As 预设数据_v6.自动命名选项,
-                                            Optional 已保留输出路径 As ISet(Of String) = Nothing) As String
-        Select Case optionValue
-            Case 预设数据_v6.自动命名选项.附加_递增时间戳
-                Return 获取递增输出路径(输出路径, 已保留输出路径)
-            Case 预设数据_v6.自动命名选项.附加_递增数字
-                Return 获取递增输出路径(输出路径, 已保留输出路径)
-            Case 预设数据_v6.自动命名选项.附加_2位结尾序号
-                Return 获取补零结尾序号输出路径(输出路径, 2, 已保留输出路径)
-            Case 预设数据_v6.自动命名选项.附加_3位结尾序号
-                Return 获取补零结尾序号输出路径(输出路径, 3, 已保留输出路径)
-            Case Else
-                Return 输出路径
-        End Select
-    End Function
-
-    Private Shared Function 计算保留子文件夹结构相对目录(输入目录 As String, 起始点 As String) As String
-        Dim root = 规范化文件夹路径(If(起始点, ""))
-        If root = "" OrElse String.IsNullOrWhiteSpace(输入目录) Then Return ""
-
-        Dim rel = 计算本机相对目录(输入目录, root)
-        If rel <> "" Then Return rel
-
-        If 设置_v6.实例对象.转译模式 Then Return 计算转译相对目录(输入目录, root)
-        Return ""
-    End Function
-
-    Private Shared Function 计算本机相对目录(输入目录 As String, 起始点 As String) As String
-        Try
-            Dim inputFull = 规范化比较目录(输入目录)
-            Dim rootFull = 规范化比较目录(起始点)
-            If inputFull = "" OrElse rootFull = "" Then Return ""
-            If Not 路径位于目录内(inputFull, rootFull) Then Return ""
-            Return 清理相对子目录(Path.GetRelativePath(rootFull, inputFull))
-        Catch
-            Return ""
-        End Try
-    End Function
-
-    Private Shared Function 计算转译相对目录(输入目录 As String, 起始点 As String) As String
-        Try
-            Dim inputVirtual = 规范化转译比较目录(输入目录)
-            Dim rootVirtual = 规范化转译比较目录(转译模式处理路径(起始点))
-            If inputVirtual = "" OrElse rootVirtual = "" Then Return ""
-            If String.Equals(inputVirtual, rootVirtual, StringComparison.OrdinalIgnoreCase) Then Return ""
-            Dim rootPrefix = If(rootVirtual.EndsWith("/"c), rootVirtual, rootVirtual & "/")
-            If Not inputVirtual.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase) Then Return ""
-            Return 清理相对子目录(inputVirtual.Substring(rootPrefix.Length).Replace("/"c, Path.DirectorySeparatorChar))
-        Catch
-            Return ""
-        End Try
-    End Function
-
-    Private Shared Function 规范化比较目录(pathText As String) As String
-        Dim value = If(pathText, "").Trim()
-        If value = "" Then Return ""
-        Return 规范化文件夹路径(Path.GetFullPath(value))
-    End Function
-
-    Private Shared Function 规范化转译比较目录(pathText As String) As String
-        Dim value = If(pathText, "").Trim().Replace("\"c, "/"c)
-        If value = "" Then Return ""
-        If Not value.StartsWith("/"c) Then value = "/" & value
-        While value.Contains("//")
-            value = value.Replace("//", "/")
-        End While
-        Return value.TrimEnd("/"c)
-    End Function
-
-    Private Shared Function 路径位于目录内(pathText As String, rootText As String) As Boolean
-        If String.Equals(pathText, rootText, StringComparison.OrdinalIgnoreCase) Then Return True
-        Dim rootPrefix = If(rootText.EndsWith("\"c) OrElse rootText.EndsWith("/"c), rootText, rootText & Path.DirectorySeparatorChar)
-        Return pathText.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase)
-    End Function
-
-    Private Shared Function 清理相对子目录(relativePath As String) As String
-        Dim rel = If(relativePath, "").Trim()
-        If rel = "" OrElse rel = "." Then Return ""
-        rel = rel.Replace("/"c, Path.DirectorySeparatorChar).Replace("\"c, Path.DirectorySeparatorChar)
-        If Path.IsPathRooted(rel) Then Return ""
-        If rel = ".." OrElse rel.StartsWith(".." & Path.DirectorySeparatorChar, StringComparison.Ordinal) Then Return ""
-        Return rel.Trim(Path.DirectorySeparatorChar)
-    End Function
-
-    Private Shared Function 生成自动命名后缀(preset As 预设数据_v6) As String
-        Select Case preset.输出_自动命名选项
-            Case 预设数据_v6.自动命名选项.不使用自动命名
-                Return ""
-            Case 预设数据_v6.自动命名选项.附加_递增时间戳
-                Return $"_{Now:yyyy.MM.dd-HH.mm.ss}"
-            Case 预设数据_v6.自动命名选项.附加_递增数字
-                Return "~1"
-            Case 预设数据_v6.自动命名选项.附加_3FUI
-                Return "_3fui"
-            Case 预设数据_v6.自动命名选项.常规压片_附加编码器和质量参数
-                Dim parts As New List(Of String)
-                If preset.视频参数_编码器_具体编码 <> "" Then parts.Add(preset.视频参数_编码器_具体编码)
-                If preset.视频参数_编码器_编码预设 <> "" Then parts.Add(preset.视频参数_编码器_编码预设)
-                If preset.视频参数_质量控制_参数名 <> "" AndAlso preset.视频参数_质量控制_值 <> "" Then parts.Add(preset.视频参数_质量控制_参数名.TrimStart("-"c) & preset.视频参数_质量控制_值)
-                If preset.视频参数_比特率_基础 <> "" Then parts.Add(preset.视频参数_比特率_基础)
-                If preset.视频参数_比特率_最低值 <> "" Then parts.Add("L" & preset.视频参数_比特率_最低值)
-                If preset.视频参数_比特率_最高值 <> "" Then parts.Add("H" & preset.视频参数_比特率_最高值)
-                If preset.视频参数_比特率_缓冲区 <> "" Then parts.Add("BF" & preset.视频参数_比特率_缓冲区)
-                Return If(parts.Count = 0, "", "." & String.Join(".", parts))
-            Case 预设数据_v6.自动命名选项.附加_随机8位数字
-                Return "_" & 随机字符串生成(8, True, False, False)
-            Case 预设数据_v6.自动命名选项.附加_随机8位字母
-                Return "_" & 随机字符串生成(8, False, True, True)
-            Case 预设数据_v6.自动命名选项.附加_随机8位数字和字母组合
-                Return "_" & 随机字符串生成(8, True, True, True)
-            Case 预设数据_v6.自动命名选项.附加_随机16位数字
-                Return "_" & 随机字符串生成(16, True, False, False)
-            Case 预设数据_v6.自动命名选项.附加_随机16位字母
-                Return "_" & 随机字符串生成(16, False, True, True)
-            Case 预设数据_v6.自动命名选项.附加_随机16位数字和字母组合
-                Return "_" & 随机字符串生成(16, True, True, True)
-            Case Else
-                Return ""
-        End Select
-    End Function
-
-    Private Shared Function 使用补零结尾序号(optionValue As 预设数据_v6.自动命名选项) As Boolean
-        Return optionValue = 预设数据_v6.自动命名选项.附加_2位结尾序号 OrElse
-               optionValue = 预设数据_v6.自动命名选项.附加_3位结尾序号
-    End Function
-
-    Private Shared Function 应用自动命名时间戳(文件名 As String) As String
-        Dim value = If(文件名, "")
-        Dim timeStamp = $"_{Now:yyyy.MM.dd-HH.mm.ss}"
-        If 自动命名时间戳结尾正则.IsMatch(value) Then Return 自动命名时间戳结尾正则.Replace(value, timeStamp)
-        Return value & timeStamp
-    End Function
-
-    Private Shared Function 清理文件名(value As String) As String
-        Dim result = If(value, "")
-        For Each c In Path.GetInvalidFileNameChars()
-            result = result.Replace(c, "_"c)
-        Next
-        Return result
-    End Function
-
-    Private Shared Function 获取递增输出路径(输出路径 As String, 已保留输出路径 As ISet(Of String)) As String
-        If String.IsNullOrWhiteSpace(输出路径) Then Return 输出路径
-        If 输出路径可用(输出路径, 已保留输出路径) Then Return 输出路径
-        Dim dir = IO.Path.GetDirectoryName(输出路径)
-        Dim name = IO.Path.GetFileNameWithoutExtension(输出路径)
-        Dim ext = IO.Path.GetExtension(输出路径)
-        Dim baseName = Regex.Replace(name, "~\d+$", "")
-        For i = 1 To 99999
-            Dim candidate = IO.Path.Combine(dir, $"{baseName}~{i}{ext}")
-            If 输出路径可用(candidate, 已保留输出路径) Then Return candidate
-        Next
-        Return IO.Path.Combine(dir, $"{baseName}~{Now:yyyyMMddHHmmss}{ext}")
-    End Function
-
-    Private Shared Function 获取补零结尾序号输出路径(输出路径 As String,
-                                                位数 As Integer,
-                                                已保留输出路径 As ISet(Of String)) As String
-        If String.IsNullOrWhiteSpace(输出路径) Then Return 输出路径
-        Dim dir = If(IO.Path.GetDirectoryName(输出路径), "")
-        Dim name = IO.Path.GetFileNameWithoutExtension(输出路径)
-        Dim ext = IO.Path.GetExtension(输出路径)
-        Dim width = Math.Max(1, 位数)
-        Dim baseName = name
-        Dim startNumber As Long = 1
-        Dim numberMatch = Regex.Match(name, "\d+$", RegexOptions.CultureInvariant)
-
-        If numberMatch.Success Then
-            baseName = name.Substring(0, name.Length - numberMatch.Value.Length)
-            width = Math.Max(width, numberMatch.Value.Length)
-
-            Dim currentNumber As Long
-            If Long.TryParse(numberMatch.Value, NumberStyles.None, CultureInfo.InvariantCulture, currentNumber) AndAlso currentNumber < Long.MaxValue Then
-                startNumber = currentNumber + 1
-            End If
-        End If
-
-        For offset As Long = 0 To 99999
-            Dim serial = startNumber + offset
-            Dim candidateName = $"{baseName}{serial.ToString(New String("0"c, width), CultureInfo.InvariantCulture)}"
-            Dim candidate = IO.Path.Combine(dir, $"{candidateName}{ext}")
-            If 输出路径可用(candidate, 已保留输出路径) Then Return candidate
-        Next
-        Return IO.Path.Combine(dir, $"{baseName}{Now:yyyyMMddHHmmss}{ext}")
-    End Function
-
-    Private Shared Function 输出路径可用(输出路径 As String, 已保留输出路径 As ISet(Of String)) As Boolean
-        Return Not File.Exists(输出路径) AndAlso (已保留输出路径 Is Nothing OrElse Not 已保留输出路径.Contains(输出路径))
-    End Function
-
-    Friend Shared Function 有其他任务使用输出(task As 编码任务_v6, path As String) As Boolean
-        SyncLock 队列锁
-            For Each other In 队列项目
-                If other IsNot task AndAlso String.Equals(other.输出文件, path, StringComparison.OrdinalIgnoreCase) AndAlso
-                   (other.正在执行 OrElse other.恢复进程仍在运行 OrElse other.状态 = 编码任务状态_v6.已完成) Then Return True
-            Next
-        End SyncLock
-        Return False
-    End Function
-
-    Friend Shared Sub 为任务保留输出文件(task As 编码任务_v6)
-        SyncLock 队列锁
-            保留输出文件核心(task)
-        End SyncLock
-    End Sub
-
-    Private Shared Sub 保留输出文件核心(task As 编码任务_v6)
-        If task Is Nothing OrElse task.预设数据 Is Nothing Then Exit Sub
-        If Not String.IsNullOrWhiteSpace(task.输出文件) AndAlso Not task.输出文件由自动命名生成 Then Exit Sub
-
-        Dim 已保留输出路径 As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
-        For Each other In 队列项目
-            If other Is task OrElse String.IsNullOrWhiteSpace(other.输出文件) Then Continue For
-            If Not 是否进行中任务(other) AndAlso Not other.正在执行 AndAlso Not other.可自动开始 Then Continue For
-            已保留输出路径.Add(other.输出文件)
-        Next
-
-        task.输出文件 = 计算输出位置_v6(task.输入文件, task.预设数据, True, 已保留输出路径)
-        task.输出文件由自动命名生成 = Not String.IsNullOrWhiteSpace(task.输出文件)
-    End Sub
 
 End Class

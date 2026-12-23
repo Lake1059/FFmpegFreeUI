@@ -1,5 +1,7 @@
 <Serializable()>
 Public Class 预设数据_v6
+    ' 队列持有的快照只读；编辑必须克隆后整体替换。此标记不写入预设文件。
+    Friend Property 是队列快照 As Boolean
     Public Property 预设备注 As String = ""
     Public Property 预设文件版本 As Integer = 6
     <System.Text.Json.Serialization.JsonIgnore()>
@@ -49,6 +51,8 @@ Public Class 预设数据_v6
         视频 = 1
         图片 = 2
     End Enum
+    Public Property 视频参数_分段分钟 As Integer
+    Public Property 视频参数_分段最低分钟 As Integer
     Public Property 视频参数_编码器_类型 As 视频编码器类型 = 视频编码器类型.未选择
     Public Property 视频参数_编码器_分类名称 As String = ""
     Public Property 视频参数_编码器_具体编码 As String = ""
@@ -393,7 +397,7 @@ Public Class 预设数据_v6
         精剪从头解码 = 2
         精剪空降解码 = 3
         Trim滤镜 = 4
-        掐头去尾 = 5 ' 需要ffprobe，然后将入点和出点作为掐头的时间和尾部截取的时间，如果无法获取到媒体时间，则终止任务
+        掐头去尾 = 5 ' 探测时长后，保留从入点到出点的区间。
         剔除中间 = 6 ' 保留入点之前和出点之后的内容，中间区间需要重编码
     End Enum
     Public Property 剪辑区间_方法 As 剪辑方法 = 剪辑方法.未知

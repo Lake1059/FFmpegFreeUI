@@ -313,7 +313,7 @@ Partial Public Class AgentLocalTools
                 Next
             ElseIf task.预设数据 IsNot Nothing Then
                 Dim output = If(task.输出文件 <> "", task.输出文件, 编码队列_v6.计算输出位置_v6(task.输入文件, task.预设数据))
-                Dim generated = 预设管理_v6.生成阶段化命令行(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID)
+                Dim generated = 预设管理_v6.生成预览步骤(task.预设数据, task.输入文件, output, 帧服务器脚本后缀:=task.ID)
                 For i = 0 To generated.Count - 1
                     Dim command = generated(i)
                     result.Add(BuildQueueCommandItem(i + 1, command.阶段, command.阶段.ToString(), command.命令行, feature:=task.FFmpeg功能))
@@ -365,7 +365,6 @@ Partial Public Class AgentLocalTools
             Case "start"
                 编码队列_v6.开始任务(ids)
             Case "pause"
-                编码队列_v6.取消自动开始任务(ids)
                 编码队列_v6.暂停任务(ids)
             Case "resume"
                 编码队列_v6.恢复任务(ids)
@@ -373,7 +372,6 @@ Partial Public Class AgentLocalTools
                 If requestedAll Then
                     编码队列_v6.停止所有进行中任务()
                 Else
-                    编码队列_v6.取消自动开始任务(ids)
                     编码队列_v6.停止任务(ids)
                 End If
             Case "remove"

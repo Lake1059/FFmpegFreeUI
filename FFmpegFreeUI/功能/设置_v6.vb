@@ -103,10 +103,22 @@ Public Class 设置_v6
     Public Property 是否监听端口 As Boolean = False
     Public Property 监听的端口 As String = "10591"
 
-    Public Property AgentEndPoint As String = ""
-    Public Property AgentApiKey As String = ""
-    Public Property Agent附加请求头 As String = ""
-    Public Property Agent附加请求Body As String = ""
+    Public Class Agent端点配置
+        Public Property 名称 As String = ""
+        Public Property BaseUrl As String = ""
+        Public Property ApiKey As String = ""
+        Public Property 附加请求头 As String = ""
+        Public Property 附加请求Body As String = ""
+    End Class
+
+    Public Property Agent端点列表 As New List(Of Agent端点配置)
+    Public Property Agent当前端点索引 As Integer = -1
+
+    Public Function 获取当前Agent端点() As Agent端点配置
+        If Agent当前端点索引 < 0 OrElse Agent当前端点索引 >= Agent端点列表.Count Then Return Nothing
+        Return Agent端点列表(Agent当前端点索引)
+    End Function
+
     Public Property AgentModelId As String = ""
     Public Property Agent推理级别 As String = ""
     ''' <summary>
@@ -450,6 +462,13 @@ Public Class 设置_v6
             If 实例对象.不再提示列表 Is Nothing Then 实例对象.不再提示列表 = New List(Of String)
             迁移旧设置字段(设置文本)
         End If
+        With 实例对象
+            If .Agent端点列表 Is Nothing Then .Agent端点列表 = New List(Of Agent端点配置)
+            Dim 当前 = .获取当前Agent端点()
+            .Agent端点列表.RemoveAll(Function(x) x Is Nothing)
+            If 当前 Is Nothing Then 当前 = .Agent端点列表.FirstOrDefault()
+            .Agent当前端点索引 = .Agent端点列表.IndexOf(当前)
+        End With
         设置界面放大倍率(实例对象.界面放大倍率)
     End Sub
 
@@ -515,11 +534,6 @@ Public Class 设置_v6
         Form_v6_设置_远程调用.BooleanSwitch1.Checked = 实例对象.是否监听端口
         Form_v6_设置_远程调用.ModernTextBox1.Text = 实例对象.监听的端口
 
-        Form_v6_设置_Agent.MTB_自定义地址.Text = 实例对象.AgentEndPoint
-        Form_v6_设置_Agent.MTB_APIKEY.Text = 实例对象.AgentApiKey
-        Form_v6_设置_Agent.MTB_附加请求头.Text = 实例对象.Agent附加请求头
-        Form_v6_设置_Agent.MTB_附加请求Body.Text = 实例对象.Agent附加请求Body
-        Form_v6_设置_Agent.刷新SPAgent端点列表()
         Form_v6_Agent.MCB_联网设置.SelectedIndex = Math.Min(Math.Max(AgentNetworkMode.Normalize(实例对象.Agent联网设置), 0), Math.Max(0, Form_v6_Agent.MCB_联网设置.Items.Count - 1))
         Form_v6_Agent.MCB_权限控制.SelectedIndex = Math.Min(Math.Max(实例对象.Agent权限级别, 0), Math.Max(0, Form_v6_Agent.MCB_权限控制.Items.Count - 1))
         Dim 字体列表 As New List(Of String)

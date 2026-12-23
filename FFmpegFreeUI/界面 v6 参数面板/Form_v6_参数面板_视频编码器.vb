@@ -7,7 +7,21 @@ Public Class Form_v6_参数面板_视频编码器
 
     Public Sub New()
         InitializeComponent()
+        MCB_分段编码的输入要求.SelectedIndex = 0
+        MCB_分段编码的时长.SelectedIndex = 0
+        更新分段要求()
         基准测试 = New 视频编码器基准测试_v6(Me)
+    End Sub
+
+    Private Sub 更新分段要求() Handles MCB_分段编码的时长.SelectedIndexChanged
+        With MCB_分段编码的输入要求
+            .Enabled = MCB_分段编码的时长.SelectedIndex > 0
+            If Not .Enabled Then
+                .SelectedIndex = 0
+            ElseIf .SelectedIndex <= 0 Then
+                .SelectedIndex = 1
+            End If
+        End With
     End Sub
 
     Friend Sub 停止基准测试()

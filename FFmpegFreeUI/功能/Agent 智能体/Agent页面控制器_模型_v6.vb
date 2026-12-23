@@ -129,6 +129,14 @@ Partial Friend Class Agent页面控制器_v6
         Try
             client = CreateClient()
             Dim expectedSignature = AgentCapabilityCache.BuildEndpointSignature(client)
+            If Not String.Equals(expectedSignature, _modelEndpointSignature, StringComparison.Ordinal) Then
+                _modelEndpointSignature = ""
+                _models.Clear()
+                _view.MCB_推理级别.Items.Clear()
+                _view.MCB_推理级别.Text = ""
+            End If
+            _view.MCB_模型选择.Items.Clear()
+            _view.MCB_模型选择.Text = ""
             If String.IsNullOrWhiteSpace(client.Endpoint) Then
                 _modelEndpointSignature = expectedSignature
                 ShowStatus("请先在 Agent 设置中选择或填写端点。", True)
@@ -142,8 +150,6 @@ Partial Friend Class Agent页面控制器_v6
             End If
 
             ShowStatus("正在连接端点并获取模型列表")
-            _view.MCB_模型选择.Items.Clear()
-            _view.MCB_模型选择.Text = ""
             _view.MCB_模型选择.WaterText = "正在获取模型"
             Dim modelResult As AgentClientResult(Of List(Of AgentModelInfo))
             Dim endpointModelError As String = ""

@@ -57,7 +57,7 @@ Partial Public Class 预设管理_v6
     End Function
 
     Public Shared Function 生成命令行展示文本(a As 预设数据_v6, 输入文件 As String, 输出文件 As String) As String
-        Dim 阶段列表 = 生成阶段化命令行(a, 输入文件, 输出文件)
+        Dim 阶段列表 = 生成预览步骤(a, 输入文件, 输出文件)
         If 阶段列表.Count = 0 Then Return ""
 
         Dim lines As New List(Of String)
@@ -82,6 +82,23 @@ Partial Public Class 预设管理_v6
         Return processName
     End Function
 
+    ' 只有实际执行时才能探测分段边界。面板、队列与 Agent 共用同一份步骤模板。
+    Friend Shared Function 生成预览步骤(a As 预设数据_v6, 输入文件 As String, 输出文件 As String,
+                                   Optional 帧服务器脚本后缀 As String = "") As List(Of 预设数据_v6.命令行生成结果)
+        If a Is Nothing OrElse a.视频参数_分段分钟 = 0 OrElse 分段冲突(a) <> "" Then
+            Return 生成阶段化命令行(a, 输入文件, 输出文件, 帧服务器脚本后缀:=帧服务器脚本后缀)
+        End If
+        Dim items As New List(Of 预设数据_v6.命令行生成结果)
+        If a.视频参数_分段最低分钟 > 0 Then items.Add(生成命令行(a, 输入文件, 输出文件, 预设数据_v6.命令行阶段.FFprobe获取时长))
+        items.Add(New 预设数据_v6.命令行生成结果 With {
+            .阶段 = 预设数据_v6.命令行阶段.FFprobe获取时长, .命令行 = 分段探测参数(输入文件), .说明 = "检查原片帧时间戳"})
+        items.Add(New 预设数据_v6.命令行生成结果 With {
+            .阶段 = 预设数据_v6.命令行阶段.普通单次, .说明 = "视频分段",
+            .命令行 = 视频分段命令(a, 输入文件, "<分段>.mp4", "<起点秒>", "<帧数>", "<帧率>", "<时间基分母>")})
+        items.Add(生成命令行(a, 输入文件, 输出文件, 分段清单:="<分段清单>.ffconcat"))
+        Return items
+    End Function
+
     Public Shared Function 生成阶段化命令行(a As 预设数据_v6,
                                   输入文件 As String,
                                   输出文件 As String,
@@ -95,7 +112,9 @@ Partial Public Class 预设管理_v6
             Return 结果
         End If
 
-        If (a.剪辑区间_方法 = 预设数据_v6.剪辑方法.掐头去尾 OrElse a.剪辑区间_方法 = 预设数据_v6.剪辑方法.剔除中间) AndAlso String.IsNullOrWhiteSpace(媒体总时长) Then
+        Dim 有剪辑区间 = Not String.IsNullOrWhiteSpace(a.剪辑区间_入点) OrElse Not String.IsNullOrWhiteSpace(a.剪辑区间_出点)
+        If 有剪辑区间 AndAlso String.IsNullOrWhiteSpace(媒体总时长) AndAlso
+           (a.剪辑区间_方法 = 预设数据_v6.剪辑方法.掐头去尾 OrElse a.剪辑区间_方法 = 预设数据_v6.剪辑方法.剔除中间) Then
             结果.Add(生成命令行(a, 输入文件, 输出文件, 预设数据_v6.命令行阶段.FFprobe获取时长, 帧服务器脚本后缀:=帧服务器脚本后缀))
         End If
 
@@ -115,13 +134,14 @@ Partial Public Class 预设管理_v6
                                   Optional 阶段 As 预设数据_v6.命令行阶段 = 预设数据_v6.命令行阶段.普通单次,
                                   Optional 媒体总时长 As String = "",
                                   Optional 帧服务器脚本后缀 As String = "",
-                                  Optional 基准测试视频源 As String = Nothing) As 预设数据_v6.命令行生成结果
+                                  Optional 基准测试视频源 As String = Nothing,
+                                  Optional 分段清单 As String = "") As 预设数据_v6.命令行生成结果
         Dim 基准测试 = 基准测试视频源 IsNot Nothing
         Dim 结果 As New 预设数据_v6.命令行生成结果 With {.阶段 = 阶段}
         If a Is Nothing Then Return 结果
         初始化空集合(a)
 
-        If Not 基准测试 AndAlso a.自定义参数_完全自己写.Trim() <> "" Then
+        If Not 基准测试 AndAlso Not String.IsNullOrWhiteSpace(a.自定义参数_完全自己写) Then
             结果.命令行 = 规范命令行换行(应用自定义参数通配字符串(a.自定义参数_完全自己写, 输入文件, 输出文件))
             Return 结果
         End If
@@ -165,7 +185,7 @@ Partial Public Class 预设管理_v6
             结果.阶段 = 阶段
         End If
 
-        Dim 滤镜图 = 生成滤镜图(a, 仅视频:=(基准测试 OrElse 阶段 = 预设数据_v6.命令行阶段.二次编码第一遍), 输入文件:=输入文件, 输出文件:=输出文件)
+        Dim 滤镜图 = 生成滤镜图(a, 仅视频:=(基准测试 OrElse 阶段 = 预设数据_v6.命令行阶段.二次编码第一遍), 输入文件:=输入文件, 输出文件:=输出文件, 合并分段:=分段清单 <> "")
         结果.滤镜图 = 滤镜图.滤镜图
         结果.映射参数 = 滤镜图.映射参数
         结果.输出滤镜参数 = 滤镜图.输出滤镜参数
@@ -176,7 +196,7 @@ Partial Public Class 预设管理_v6
         AddRaw(输出前, 滤镜图.映射参数)
         AddRaw(输出前, 滤镜图.输出滤镜参数)
 
-        Dim 编码参数 = 生成编码参数(a, 阶段, 滤镜图.编码视频选择器, 滤镜图.编码音频选择器, 滤镜图.请求视频输出, 滤镜图.请求音频输出, 滤镜图.视频输出来自滤镜, 滤镜图.音频输出来自滤镜, 输入文件, 输出文件, 仅视频:=基准测试)
+        Dim 编码参数 = 生成编码参数(a, 阶段, 滤镜图.编码视频选择器, 滤镜图.编码音频选择器, 滤镜图.请求视频输出, 滤镜图.请求音频输出, 滤镜图.视频输出来自滤镜, 滤镜图.音频输出来自滤镜, 输入文件, 输出文件, 仅视频:=基准测试, 合并分段:=分段清单 <> "")
         AddRaw(输出前, 编码参数)
         If 基准测试 OrElse 阶段 = 预设数据_v6.命令行阶段.二次编码第一遍 Then 输出前.Add("-an")
 
@@ -193,6 +213,14 @@ Partial Public Class 预设管理_v6
             End If
             额外输入.AddRange(附加片段.额外输入)
             输出前.AddRange(附加片段.输出前)
+        End If
+        If 分段清单 <> "" Then
+            ' 原片固定为输入 0，附加字幕、章节等的索引也保持不变。
+            Dim index = 1 + 额外输入.Where(Function(x) x = "-i").Count()
+            额外输入.Add("-f concat -safe 0 -i " & Q(应用转译模式路径(分段清单)))
+            Dim pos = 输出前.IndexOf(滤镜图.映射参数)
+            结果.映射参数 = 滤镜图.映射参数.Replace("<分段输入>", index.ToString(Globalization.CultureInfo.InvariantCulture))
+            输出前(pos) = 结果.映射参数
         End If
         Dim 丢弃输出 = 基准测试 OrElse 阶段 = 预设数据_v6.命令行阶段.二次编码第一遍 OrElse a.输出_输出文件参数使用方法 = 预设数据_v6.输出文件参数使用方法.声明丢弃输出
         If Not 丢弃输出 AndAlso a.输出_MP4索引前置 AndAlso If(a.输出容器, "").Trim().ToLowerInvariant() = ".mp4" Then

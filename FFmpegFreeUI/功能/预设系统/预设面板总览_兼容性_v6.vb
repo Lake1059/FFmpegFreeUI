@@ -3,10 +3,11 @@ Imports System.IO
 Imports System.Text
 Imports System.Text.Json
 Imports LakeUI
+Imports 总览流 = FFmpegFreeUI.预设数据_v6.滤镜排序单片结构.流类型
 
 Partial Public Class 预设管理_v6
 
-    Private Shared Sub 添加音频质量控制总览(sb As StringBuilder, 标题 As String, 参数名 As String, 参数值 As String)
+    Private Shared Sub 添加音频质量控制总览(sb As 总览文档, 标题 As String, 参数名 As String, 参数值 As String)
         If Not String.IsNullOrWhiteSpace(参数名) Then
             添加总览文本行(sb, 标题 & "：" & 参数名 & If(参数值 = "", "（未填写值）", "=" & 参数值))
         ElseIf Not String.IsNullOrWhiteSpace(参数值) Then
@@ -14,38 +15,71 @@ Partial Public Class 预设管理_v6
         End If
     End Sub
 
-    Private Shared Sub 添加总览文本行(sb As StringBuilder, 文本 As String)
-        If sb Is Nothing OrElse String.IsNullOrWhiteSpace(文本) Then Exit Sub
+    Private Shared Sub 添加总览文本行(sb As 总览文档, 文本 As String, Optional 类别 As 总览流? = Nothing)
+        If String.IsNullOrWhiteSpace(文本) Then Exit Sub
         文本 = 文本.Trim()
         If 文本.EndsWith("："c) OrElse 文本.EndsWith("="c) Then Exit Sub
-        sb.AppendLine(文本)
+        sb.添加(文本, 类别.GetValueOrDefault(sb.当前类别))
     End Sub
 
-    Private Shared Sub 设置参数总览文本(MTB As ModernTextBox, 文本 As String)
+    ' 在生成时记录项目所属流，避免按标题猜测类别或把多行参数值识别为项目。
+    Private NotInheritable Class 总览文档
+        Implements ModernTextBox.ISyntaxHighlighter
+
+        Public 当前类别 As 总览流
+        Public ReadOnly 文本行 As New List(Of String)
+        Private ReadOnly 样式 As New List(Of (类别 As 总览流, 名称长度 As Integer, 警告 As Boolean))
+
+        Public Sub 添加(文本 As String, 类别 As 总览流)
+            Dim 首行 = True
+            For Each line In 文本.ReplaceLineEndings(vbLf).Split(ChrW(10))
+                文本行.Add(line)
+                Dim 长度 = If(首行, line.IndexOf("："c) + 1, 0)
+                样式.Add((类别, 长度, 首行 AndAlso 是总览警告(line)))
+                首行 = False
+            Next
+        End Sub
+
+        Public Function HighlightLine(lineIndex As Integer, lineText As String, previousLineState As Integer) As ModernTextBox.SyntaxHighlightResult Implements ModernTextBox.ISyntaxHighlighter.HighlightLine
+            Dim tokens As New List(Of ModernTextBox.SyntaxToken)
+            If lineIndex < 0 OrElse lineIndex >= 样式.Count Then Return New ModernTextBox.SyntaxHighlightResult(tokens, 0)
+            Dim item = 样式(lineIndex)
+            Dim 浅色 = 界面主题_v6.当前为浅色模式
+            If item.警告 Then
+                tokens.Add(New ModernTextBox.SyntaxToken(0, lineText.Length, If(浅色, Color.Firebrick, 界面配色_v6.错误文本色)))
+            ElseIf item.名称长度 > 0 AndAlso item.名称长度 <= lineText.Length Then
+                Dim 名称色 As Color
+                Select Case item.类别
+                    Case 总览流.视频 : 名称色 = 界面配色_v6.获取总览视频色(浅色)
+                    Case 总览流.音频 : 名称色 = 界面配色_v6.获取总览音频色(浅色)
+                    Case Else : 名称色 = 界面配色_v6.获取总览其他色(浅色)
+                End Select
+                tokens.Add(New ModernTextBox.SyntaxToken(0, item.名称长度, 名称色))
+            End If
+            Return New ModernTextBox.SyntaxHighlightResult(tokens, 0)
+        End Function
+    End Class
+
+    Private Shared Sub 设置参数总览文本(MTB As ModernTextBox, 文档 As 总览文档)
         If MTB Is Nothing Then Exit Sub
         Dim oldPreserveScrollPosition = MTB.PreserveScrollPosition
         MTB.PreserveScrollPosition = True
         Try
-            MTB.Clear()
-            Dim 内容 = If(文本, "").Trim()
-            If 内容 = "" Then 内容 = "未设置参数"
-            For Each line In 内容.Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Split({vbLf}, StringSplitOptions.None)
-                MTB.AppendLine(line, 获取参数总览行颜色(line))
-            Next
+            MTB.EnableSyntaxHighlight = False
+            MTB.Text = If(文档.文本行.Count = 0, "未设置参数", String.Join(vbCrLf, 文档.文本行))
+            MTB.SyntaxHighlighter = 文档
+            MTB.EnableSyntaxHighlight = True
         Finally
             MTB.PreserveScrollPosition = oldPreserveScrollPosition
             MTB.ScrollToTop()
         End Try
     End Sub
 
-    Private Shared Function 获取参数总览行颜色(文本 As String) As Color
-        Dim line = If(文本, "")
-        If line.StartsWith("警告：", StringComparison.Ordinal) Then Return 界面配色_v6.错误文本色
-        If line.Contains("没有指定输出容器", StringComparison.Ordinal) OrElse line.Contains("没有指定输出后缀", StringComparison.Ordinal) Then Return 界面配色_v6.错误文本色
-        If line.Contains("没有指定 AviSynth 模板", StringComparison.Ordinal) OrElse line.Contains("没有指定 VapourSynth 模板", StringComparison.Ordinal) Then Return 界面配色_v6.错误文本色
-        If line.Contains("必须指定解码硬件的参数", StringComparison.Ordinal) Then Return 界面配色_v6.错误文本色
-        If line.Contains("要出事", StringComparison.Ordinal) Then Return 界面配色_v6.错误文本色
-        Return Color.Empty
+    Private Shared Function 是总览警告(line As String) As Boolean
+        Return line.StartsWith("警告：", StringComparison.Ordinal) OrElse
+               line.StartsWith("没有指定 AviSynth 模板", StringComparison.Ordinal) OrElse
+               line.StartsWith("没有指定 VapourSynth 模板", StringComparison.Ordinal) OrElse
+               line.StartsWith("必须指定解码硬件的参数", StringComparison.Ordinal)
     End Function
 
     Private Shared Function 已设置(ParamArray 值() As String) As Boolean
@@ -226,7 +260,7 @@ Partial Public Class 预设管理_v6
         Return String.Join("；", 片段)
     End Function
 
-    Private Shared Sub 添加附件容器兼容性总览(sb As StringBuilder, a As 预设数据_v6)
+    Private Shared Sub 添加附件容器兼容性总览(sb As 总览文档, a As 预设数据_v6)
         If a Is Nothing OrElse String.IsNullOrWhiteSpace(a.输出容器) Then Exit Sub
 
         Dim 支持常规附件 = 输出容器支持附件(a, 输出占位符)
@@ -260,7 +294,7 @@ Partial Public Class 预设管理_v6
         End Select
     End Function
 
-    Private Shared Sub 添加字幕容器兼容性总览(sb As StringBuilder, a As 预设数据_v6)
+    Private Shared Sub 添加字幕容器兼容性总览(sb As 总览文档, a As 预设数据_v6)
         If a Is Nothing OrElse String.IsNullOrWhiteSpace(a.输出容器) Then Exit Sub
 
         Dim ext = 获取输出容器扩展名(a, 输出占位符)
@@ -290,7 +324,7 @@ Partial Public Class 预设管理_v6
         Return 输出容器支持MovText字幕(a, 输出文件) OrElse 输出容器支持WebVtt字幕(a, 输出文件)
     End Function
 
-    Private Shared Sub 添加复制流兼容性总览(sb As StringBuilder, a As 预设数据_v6)
+    Private Shared Sub 添加复制流兼容性总览(sb As 总览文档, a As 预设数据_v6)
         If a Is Nothing Then Exit Sub
         Dim 视频编码器 = 视频编码器数据库_v6.获取编码器数据(a.视频参数_编码器_具体编码)
         If 视频编码器 IsNot Nothing AndAlso 视频编码器.是否复制流 AndAlso 视频滤镜参数已设置(a) Then
@@ -309,7 +343,7 @@ Partial Public Class 预设管理_v6
         End If
     End Sub
 
-    Private Shared Sub 添加CUDA滤镜兼容性总览(sb As StringBuilder, a As 预设数据_v6)
+    Private Shared Sub 添加CUDA滤镜兼容性总览(sb As 总览文档, a As 预设数据_v6)
         If a Is Nothing Then Exit Sub
         Dim 滤镜 = 获取CUDA视频滤镜名称(a)
         If 滤镜.Count = 0 Then Exit Sub
@@ -430,7 +464,7 @@ Partial Public Class 预设管理_v6
                If(a.滤镜排序系统, Array.Empty(Of 预设数据_v6.滤镜排序单片结构)()).Any(Function(x) x IsNot Nothing AndAlso x.滤镜目标流类型 = 预设数据_v6.滤镜排序单片结构.流类型.音频 AndAlso Not String.IsNullOrWhiteSpace(x.自定义滤镜内容))
     End Function
 
-    Private Shared Sub 添加音视频容器兼容性总览(sb As StringBuilder, a As 预设数据_v6)
+    Private Shared Sub 添加音视频容器兼容性总览(sb As 总览文档, a As 预设数据_v6)
         If a Is Nothing Then Exit Sub
         Dim ext = 获取输出容器扩展名(a, 输出占位符)
         If ext <> "webm" Then Exit Sub

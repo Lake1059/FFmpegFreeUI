@@ -413,7 +413,7 @@ Partial Public Class 编码队列_v6
             task.预设数据 = Nothing
             Return
         End If
-        If Not presetTable.TryGetValue(task.预设ID, task.预设数据) Then Throw New InvalidDataException("队列任务引用了不存在的预设")
+        If Not presetTable.TryGetValue(task.预设ID, task.预设数据) OrElse task.预设数据 Is Nothing Then Throw New InvalidDataException("队列任务引用了不存在的预设")
     End Sub
 
     Private Shared Function 尝试读取队列快照(文件路径 As String, 读取错误 As List(Of String), ByRef 需要修复 As Boolean) As 队列持久化文件_v6
@@ -481,7 +481,10 @@ Partial Public Class 编码队列_v6
         Dim restored As New List(Of 编码任务_v6)(snapshot.任务.Count)
         Dim 已结束的进程 As New List(Of 编码任务_v6)
         For Each item In snapshot.任务
-            If item.预设数据 IsNot Nothing Then 预设管理_v6.初始化空集合(item.预设数据)
+            If item.预设数据 IsNot Nothing AndAlso Not item.预设数据.是队列快照 Then
+                预设管理_v6.初始化空集合(item.预设数据)
+                item.预设数据.是队列快照 = True
+            End If
             Dim task As New 编码任务_v6 With {
                 .ID = item.ID, .任务名称 = If(item.任务名称, ""), .输入文件 = If(item.输入文件, ""), .输出文件 = If(item.输出文件, ""),
                 .输出文件由自动命名生成 = item.输出文件由自动命名生成,
@@ -494,7 +497,7 @@ Partial Public Class 编码队列_v6
                     .输出滤镜参数 = If(stepItem.输出滤镜参数, ""), .需要媒体总时长 = stepItem.需要媒体总时长,
                     .说明 = If(stepItem.说明, ""), .状态 = stepItem.状态
                 }).ToList(),
-                .当前步骤索引 = item.当前步骤索引, .允许自动启动 = item.允许自动启动,
+                .当前步骤索引 = item.当前步骤索引, .允许自动启动 = item.允许自动启动 AndAlso item.完成后自动调度队列,
                 .手动停止 = item.手动停止, .进度 = If(item.进度, New 编码进度_v6),
                 .输入文件大小 = item.输入文件大小, .媒体总时长 = If(item.媒体总时长, ""),
                 .AviSynthCachePath = If(item.AviSynthCachePath, ""), .VapourSynthCachePath = If(item.VapourSynthCachePath, ""),
@@ -502,10 +505,11 @@ Partial Public Class 编码队列_v6
                 .恢复输出大小KB = item.恢复输出大小KB
             }
             If task.状态 = 编码任务状态_v6.正在处理 OrElse task.状态 = 编码任务状态_v6.已暂停 Then
-                task.恢复进程仍在运行 = task.恢复进程ID > 0
-                task.恢复进程仍在运行 = task.检查恢复进程()
-                If Not task.恢复进程仍在运行 Then
-                    task.状态 = 编码任务状态_v6.已停止
+                ' 即使快照恰好写在两个进程之间，也要把中断的步骤一并收尾。
+                task.恢复进程仍在运行 = True
+                If task.检查恢复进程() Then
+                    If task.状态 = 编码任务状态_v6.正在处理 Then task.任务耗时计时器.Start()
+                Else
                     已结束的进程.Add(task)
                 End If
             Else
@@ -514,6 +518,7 @@ Partial Public Class 编码队列_v6
             restored.Add(task)
         Next
         SyncLock 队列锁
+            If restored.Any(Function(item) 任务索引.ContainsKey(item.ID)) Then Throw New InvalidOperationException("当前队列已包含要恢复的任务。")
             队列项目.AddRange(restored)
             For Each task In restored
                 任务索引.Add(task.ID, task)

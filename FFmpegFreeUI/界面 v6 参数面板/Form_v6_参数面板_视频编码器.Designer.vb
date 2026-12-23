@@ -27,8 +27,14 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_基准测试详情 = New LakeUI.HtmlColorLabel()
         ModernPanel2 = New LakeUI.ModernPanel()
         HCL_基准测试结果评价 = New LakeUI.HtmlColorLabel()
+        MCB_选择分辨率以开始测试 = New LakeUI.ModernComboBox()
         HCL_当前配置显示 = New LakeUI.HtmlColorLabel()
         HCL_基准测试 = New LakeUI.HtmlColorLabel()
+        ModernPanel3 = New LakeUI.ModernPanel()
+        MCB_分段编码的输入要求 = New LakeUI.ModernComboBox()
+        JustEmptyControl3 = New LakeUI.JustEmptyControl()
+        MCB_分段编码的时长 = New LakeUI.ModernComboBox()
+        HtmlColorLabel1 = New LakeUI.HtmlColorLabel()
         Panel5 = New LakeUI.ModernPanel()
         HCL_GPU编号说明 = New LakeUI.HtmlColorLabel()
         MTB_编码线程数 = New LakeUI.ModernTextBox()
@@ -56,9 +62,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器类型 = New LakeUI.ModernComboBox()
         HCL_视频编码器 = New LakeUI.HtmlColorLabel()
         HCL_视频编码器2 = New LakeUI.HtmlColorLabel()
-        MCB_选择分辨率以开始测试 = New LakeUI.ModernComboBox()
         ModernPanel1.SuspendLayout()
         ModernPanel2.SuspendLayout()
+        ModernPanel3.SuspendLayout()
         Panel5.SuspendLayout()
         Panel4.SuspendLayout()
         Panel3.SuspendLayout()
@@ -76,6 +82,8 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel1.Controls.Add(ModernPanel2)
         ModernPanel1.Controls.Add(HCL_当前配置显示)
         ModernPanel1.Controls.Add(HCL_基准测试)
+        ModernPanel1.Controls.Add(ModernPanel3)
+        ModernPanel1.Controls.Add(HtmlColorLabel1)
         ModernPanel1.Controls.Add(Panel5)
         ModernPanel1.Controls.Add(HCL_性能选项)
         ModernPanel1.Controls.Add(Panel4)
@@ -91,7 +99,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel1.Name = "ModernPanel1"
         ModernPanel1.Padding = New Padding(20)
         ModernPanel1.ScrollBarMode = LakeUI.ModernPanel.ScrollMode.Vertical
-        ModernPanel1.Size = New Size(704, 625)
+        ModernPanel1.Size = New Size(704, 684)
         ModernPanel1.TabIndex = 0
         ' 
         ' HCL_基准测试详情
@@ -100,7 +108,7 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_基准测试详情.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_基准测试详情.Dock = DockStyle.Top
         HCL_基准测试详情.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_基准测试详情.Location = New Point(20, 510)
+        HCL_基准测试详情.Location = New Point(20, 595)
         HCL_基准测试详情.Margin = New Padding(2)
         HCL_基准测试详情.Name = "HCL_基准测试详情"
         HCL_基准测试详情.Padding = New Padding(0, 10, 0, 0)
@@ -117,7 +125,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel2.Controls.Add(HCL_基准测试结果评价)
         ModernPanel2.Controls.Add(MCB_选择分辨率以开始测试)
         ModernPanel2.Dock = DockStyle.Top
-        ModernPanel2.Location = New Point(20, 468)
+        ModernPanel2.Location = New Point(20, 553)
         ModernPanel2.Name = "ModernPanel2"
         ModernPanel2.Padding = New Padding(0, 10, 0, 0)
         ModernPanel2.Size = New Size(664, 42)
@@ -138,13 +146,48 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_基准测试结果评价.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         HCL_基准测试结果评价.Visible = False
         ' 
+        ' MCB_选择分辨率以开始测试
+        ' 
+        MCB_选择分辨率以开始测试.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.BorderRadius = 10
+        MCB_选择分辨率以开始测试.BorderSize = 0
+        MCB_选择分辨率以开始测试.Dock = DockStyle.Left
+        MCB_选择分辨率以开始测试.DropDownBackdropBlurPasses = 2
+        MCB_选择分辨率以开始测试.DropDownBackdropBlurRadius = 30
+        MCB_选择分辨率以开始测试.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_选择分辨率以开始测试.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_选择分辨率以开始测试.DropDownPadding = New Padding(10)
+        MCB_选择分辨率以开始测试.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.DropDownSelectedForeColor = Color.White
+        MCB_选择分辨率以开始测试.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.Items.Add("720P")
+        MCB_选择分辨率以开始测试.Items.Add("900P")
+        MCB_选择分辨率以开始测试.Items.Add("1080P")
+        MCB_选择分辨率以开始测试.Items.Add("1440P")
+        MCB_选择分辨率以开始测试.Items.Add("2160P")
+        MCB_选择分辨率以开始测试.Items.Add("4320P")
+        MCB_选择分辨率以开始测试.Location = New Point(0, 10)
+        MCB_选择分辨率以开始测试.Margin = New Padding(2)
+        MCB_选择分辨率以开始测试.Name = "MCB_选择分辨率以开始测试"
+        MCB_选择分辨率以开始测试.Padding = New Padding(10, 0, 10, 0)
+        MCB_选择分辨率以开始测试.PrefixForeColor = Color.Violet
+        MCB_选择分辨率以开始测试.PrefixGap = 10
+        MCB_选择分辨率以开始测试.PrefixText = "测试分辨率"
+        MCB_选择分辨率以开始测试.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_选择分辨率以开始测试.Size = New Size(180, 32)
+        MCB_选择分辨率以开始测试.TabIndex = 3
+        MCB_选择分辨率以开始测试.ToolTipMaxWidth = 350
+        MCB_选择分辨率以开始测试.ToolTipPadding = New Padding(15)
+        MCB_选择分辨率以开始测试.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
         ' HCL_当前配置显示
         ' 
         HCL_当前配置显示.AutoSize = True
         HCL_当前配置显示.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_当前配置显示.Dock = DockStyle.Top
         HCL_当前配置显示.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_当前配置显示.Location = New Point(20, 446)
+        HCL_当前配置显示.Location = New Point(20, 531)
         HCL_当前配置显示.Margin = New Padding(2)
         HCL_当前配置显示.Name = "HCL_当前配置显示"
         HCL_当前配置显示.Padding = New Padding(0, 5, 0, 0)
@@ -158,13 +201,127 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_基准测试.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_基准测试.Dock = DockStyle.Top
         HCL_基准测试.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_基准测试.Location = New Point(20, 403)
+        HCL_基准测试.Location = New Point(20, 488)
         HCL_基准测试.Margin = New Padding(2)
         HCL_基准测试.Name = "HCL_基准测试"
         HCL_基准测试.Padding = New Padding(0, 20, 0, 0)
         HCL_基准测试.Size = New Size(664, 43)
         HCL_基准测试.TabIndex = 15
         HCL_基准测试.Text = "<span style=""font-size:13; color:Silver"">基准测试</span>   使用 testsrc2 和当前所有视频参数进行 10 秒测试"
+        ' 
+        ' ModernPanel3
+        ' 
+        ModernPanel3.BackColor = Color.Transparent
+        ModernPanel3.BackColor1 = Color.Transparent
+        ModernPanel3.BorderSize = 0
+        ModernPanel3.Controls.Add(MCB_分段编码的输入要求)
+        ModernPanel3.Controls.Add(JustEmptyControl3)
+        ModernPanel3.Controls.Add(MCB_分段编码的时长)
+        ModernPanel3.Dock = DockStyle.Top
+        ModernPanel3.Location = New Point(20, 446)
+        ModernPanel3.Name = "ModernPanel3"
+        ModernPanel3.Padding = New Padding(0, 10, 0, 0)
+        ModernPanel3.Size = New Size(664, 42)
+        ModernPanel3.TabIndex = 22
+        ' 
+        ' MCB_分段编码的输入要求
+        ' 
+        MCB_分段编码的输入要求.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的输入要求.BorderRadius = 10
+        MCB_分段编码的输入要求.BorderSize = 0
+        MCB_分段编码的输入要求.Dock = DockStyle.Left
+        MCB_分段编码的输入要求.DropDownBackdropBlurPasses = 2
+        MCB_分段编码的输入要求.DropDownBackdropBlurRadius = 30
+        MCB_分段编码的输入要求.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_分段编码的输入要求.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的输入要求.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_分段编码的输入要求.DropDownPadding = New Padding(10)
+        MCB_分段编码的输入要求.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的输入要求.DropDownSelectedForeColor = Color.White
+        MCB_分段编码的输入要求.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的输入要求.Items.Add("")
+        MCB_分段编码的输入要求.Items.Add("任何长度都使用")
+        MCB_分段编码的输入要求.Items.Add("原片 ≥ 10 分钟")
+        MCB_分段编码的输入要求.Items.Add("原片 ≥ 20 分钟")
+        MCB_分段编码的输入要求.Items.Add("原片 ≥ 30 分钟")
+        MCB_分段编码的输入要求.Items.Add("原片 ≥ 1 小时")
+        MCB_分段编码的输入要求.Location = New Point(230, 10)
+        MCB_分段编码的输入要求.Margin = New Padding(2)
+        MCB_分段编码的输入要求.Name = "MCB_分段编码的输入要求"
+        MCB_分段编码的输入要求.Padding = New Padding(10, 0, 10, 0)
+        MCB_分段编码的输入要求.PrefixForeColor = Color.Orange
+        MCB_分段编码的输入要求.PrefixGap = 10
+        MCB_分段编码的输入要求.PrefixText = "输入要求"
+        MCB_分段编码的输入要求.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的输入要求.Size = New Size(220, 32)
+        MCB_分段编码的输入要求.TabIndex = 8
+        MCB_分段编码的输入要求.ToolTipGap = -1
+        MCB_分段编码的输入要求.ToolTipMaxWidth = 350
+        MCB_分段编码的输入要求.ToolTipPadding = New Padding(15)
+        MCB_分段编码的输入要求.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' JustEmptyControl3
+        ' 
+        JustEmptyControl3.Dock = DockStyle.Left
+        JustEmptyControl3.Location = New Point(220, 10)
+        JustEmptyControl3.Name = "JustEmptyControl3"
+        JustEmptyControl3.Size = New Size(10, 32)
+        JustEmptyControl3.TabIndex = 7
+        ' 
+        ' MCB_分段编码的时长
+        ' 
+        MCB_分段编码的时长.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的时长.BorderRadius = 10
+        MCB_分段编码的时长.BorderSize = 0
+        MCB_分段编码的时长.Dock = DockStyle.Left
+        MCB_分段编码的时长.DropDownBackdropBlurPasses = 2
+        MCB_分段编码的时长.DropDownBackdropBlurRadius = 30
+        MCB_分段编码的时长.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
+        MCB_分段编码的时长.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的时长.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
+        MCB_分段编码的时长.DropDownPadding = New Padding(10)
+        MCB_分段编码的时长.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的时长.DropDownSelectedForeColor = Color.White
+        MCB_分段编码的时长.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的时长.Items.Add("关闭")
+        MCB_分段编码的时长.Items.Add("每 1 分钟")
+        MCB_分段编码的时长.Items.Add("每 2 分钟")
+        MCB_分段编码的时长.Items.Add("每 3 分钟")
+        MCB_分段编码的时长.Items.Add("每 5 分钟")
+        MCB_分段编码的时长.Items.Add("每 10 分钟")
+        MCB_分段编码的时长.Items.Add("每 15 分钟")
+        MCB_分段编码的时长.Items.Add("每 20 分钟")
+        MCB_分段编码的时长.Items.Add("每 30 分钟")
+        MCB_分段编码的时长.Items.Add("每 1 小时")
+        MCB_分段编码的时长.Location = New Point(0, 10)
+        MCB_分段编码的时长.Margin = New Padding(2)
+        MCB_分段编码的时长.Name = "MCB_分段编码的时长"
+        MCB_分段编码的时长.Padding = New Padding(10, 0, 10, 0)
+        MCB_分段编码的时长.PrefixForeColor = Color.Orange
+        MCB_分段编码的时长.PrefixGap = 10
+        MCB_分段编码的时长.PrefixText = "分段时长"
+        MCB_分段编码的时长.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MCB_分段编码的时长.Size = New Size(220, 32)
+        MCB_分段编码的时长.TabIndex = 6
+        MCB_分段编码的时长.ToolTipGap = -1
+        MCB_分段编码的时长.ToolTipMaxWidth = 350
+        MCB_分段编码的时长.ToolTipPadding = New Padding(15)
+        MCB_分段编码的时长.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        ' 
+        ' HtmlColorLabel1
+        ' 
+        HtmlColorLabel1.AutoSize = True
+        HtmlColorLabel1.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel1.Dock = DockStyle.Top
+        HtmlColorLabel1.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel1.InfoIconTextGap = 10
+        HtmlColorLabel1.Location = New Point(20, 403)
+        HtmlColorLabel1.Margin = New Padding(2)
+        HtmlColorLabel1.Name = "HtmlColorLabel1"
+        HtmlColorLabel1.Padding = New Padding(0, 20, 0, 0)
+        HtmlColorLabel1.Size = New Size(664, 43)
+        HtmlColorLabel1.TabIndex = 21
+        HtmlColorLabel1.Text = "<span style=""font-size:13; color:Silver"">分段编码 & 断点续编</span>   仅支持标准编码任务 + 恒定帧率，不支持剪辑区间"
         ' 
         ' Panel5
         ' 
@@ -310,7 +467,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_场景优化.DropDownSelectedForeColor = Color.White
         MCB_场景优化.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_场景优化.Location = New Point(0, 10)
-        MCB_场景优化.Margin = New Padding(2, 2, 2, 2)
+        MCB_场景优化.Margin = New Padding(2)
         MCB_场景优化.Name = "MCB_场景优化"
         MCB_场景优化.Padding = New Padding(10, 0, 10, 0)
         MCB_场景优化.PrefixForeColor = Color.Orange
@@ -367,7 +524,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_配置文件.DropDownSelectedForeColor = Color.White
         MCB_配置文件.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_配置文件.Location = New Point(0, 10)
-        MCB_配置文件.Margin = New Padding(2, 2, 2, 2)
+        MCB_配置文件.Margin = New Padding(2)
         MCB_配置文件.Name = "MCB_配置文件"
         MCB_配置文件.Padding = New Padding(10, 0, 10, 0)
         MCB_配置文件.PrefixForeColor = Color.Orange
@@ -410,6 +567,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_编码预设
         ' 
+        MCB_编码预设.AllowSmoothScroll = True
         MCB_编码预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_编码预设.BorderRadius = 10
         MCB_编码预设.BorderSize = 0
@@ -424,7 +582,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_编码预设.DropDownSelectedForeColor = Color.White
         MCB_编码预设.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_编码预设.Location = New Point(0, 10)
-        MCB_编码预设.Margin = New Padding(2, 2, 2, 2)
+        MCB_编码预设.Margin = New Padding(2)
         MCB_编码预设.Name = "MCB_编码预设"
         MCB_编码预设.Padding = New Padding(10, 0, 10, 0)
         MCB_编码预设.PrefixForeColor = Color.Orange
@@ -519,6 +677,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_具体编码器
         ' 
+        MCB_具体编码器.AllowSmoothScroll = True
         MCB_具体编码器.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_具体编码器.BorderRadius = 10
         MCB_具体编码器.BorderSize = 0
@@ -533,7 +692,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_具体编码器.DropDownSelectedForeColor = Color.White
         MCB_具体编码器.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_具体编码器.Location = New Point(400, 10)
-        MCB_具体编码器.Margin = New Padding(2, 2, 2, 2)
+        MCB_具体编码器.Margin = New Padding(2)
         MCB_具体编码器.MaxDropDownItems = 20
         MCB_具体编码器.Name = "MCB_具体编码器"
         MCB_具体编码器.Padding = New Padding(10, 0, 10, 0)
@@ -559,6 +718,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_视频编码器分类
         ' 
+        MCB_视频编码器分类.AllowSmoothScroll = True
         MCB_视频编码器分类.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_视频编码器分类.BorderRadius = 10
         MCB_视频编码器分类.BorderSize = 0
@@ -573,7 +733,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器分类.DropDownSelectedForeColor = Color.White
         MCB_视频编码器分类.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         MCB_视频编码器分类.Location = New Point(190, 10)
-        MCB_视频编码器分类.Margin = New Padding(2, 2, 2, 2)
+        MCB_视频编码器分类.Margin = New Padding(2)
         MCB_视频编码器分类.MaxDropDownItems = 15
         MCB_视频编码器分类.Name = "MCB_视频编码器分类"
         MCB_视频编码器分类.Padding = New Padding(10, 0, 10, 0)
@@ -615,7 +775,7 @@ Partial Class Form_v6_参数面板_视频编码器
         MCB_视频编码器类型.Items.Add("视频")
         MCB_视频编码器类型.Items.Add("图片")
         MCB_视频编码器类型.Location = New Point(0, 10)
-        MCB_视频编码器类型.Margin = New Padding(2, 2, 2, 2)
+        MCB_视频编码器类型.Margin = New Padding(2)
         MCB_视频编码器类型.Name = "MCB_视频编码器类型"
         MCB_视频编码器类型.Padding = New Padding(10, 0, 10, 0)
         MCB_视频编码器类型.PrefixForeColor = Color.Orange
@@ -656,47 +816,12 @@ Partial Class Form_v6_参数面板_视频编码器
         HCL_视频编码器2.Text = "<span style=""font-size:13; color:Silver"">视频编码器</span>   依次选择类别，再选具体；可编辑设置文件添加自定义"
         HCL_视频编码器2.ToolTipText = "新手扫盲：分清标准和实际编码器，所谓的 GPU 加速其实就是换一个编码器，并不是真的帮着加速，每个编码器都有自己的特色，没有适合所有人的万金油。3FUI 的收录按照 ffmpeg 源码支持，而不是公开发布的版本，要使用某些编码器请到群获取自编译版本"
         ' 
-        ' MCB_选择分辨率以开始测试
-        ' 
-        MCB_选择分辨率以开始测试.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_选择分辨率以开始测试.BorderRadius = 10
-        MCB_选择分辨率以开始测试.BorderSize = 0
-        MCB_选择分辨率以开始测试.Dock = DockStyle.Left
-        MCB_选择分辨率以开始测试.DropDownBackdropBlurPasses = 2
-        MCB_选择分辨率以开始测试.DropDownBackdropBlurRadius = 30
-        MCB_选择分辨率以开始测试.DropDownBackdropMode = LakeUI.PopupBackdropMode.Auto
-        MCB_选择分辨率以开始测试.DropDownHoverColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
-        MCB_选择分辨率以开始测试.DropDownMode = LakeUI.ModernComboBox.DropDownDisplayMode.Overlay
-        MCB_选择分辨率以开始测试.DropDownPadding = New Padding(10)
-        MCB_选择分辨率以开始测试.DropDownSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_选择分辨率以开始测试.DropDownSelectedForeColor = Color.White
-        MCB_选择分辨率以开始测试.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
-        MCB_选择分辨率以开始测试.Items.Add("720P")
-        MCB_选择分辨率以开始测试.Items.Add("900P")
-        MCB_选择分辨率以开始测试.Items.Add("1080P")
-        MCB_选择分辨率以开始测试.Items.Add("1440P")
-        MCB_选择分辨率以开始测试.Items.Add("2160P")
-        MCB_选择分辨率以开始测试.Items.Add("4320P")
-        MCB_选择分辨率以开始测试.Location = New Point(0, 10)
-        MCB_选择分辨率以开始测试.Margin = New Padding(2, 2, 2, 2)
-        MCB_选择分辨率以开始测试.Name = "MCB_选择分辨率以开始测试"
-        MCB_选择分辨率以开始测试.Padding = New Padding(10, 0, 10, 0)
-        MCB_选择分辨率以开始测试.PrefixForeColor = Color.Violet
-        MCB_选择分辨率以开始测试.PrefixGap = 10
-        MCB_选择分辨率以开始测试.PrefixText = "测试分辨率"
-        MCB_选择分辨率以开始测试.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MCB_选择分辨率以开始测试.Size = New Size(180, 32)
-        MCB_选择分辨率以开始测试.TabIndex = 3
-        MCB_选择分辨率以开始测试.ToolTipMaxWidth = 350
-        MCB_选择分辨率以开始测试.ToolTipPadding = New Padding(15)
-        MCB_选择分辨率以开始测试.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        ' 
         ' Form_v6_参数面板_视频编码器
         ' 
         AutoScaleDimensions = New SizeF(96F, 96F)
         AutoScaleMode = AutoScaleMode.Dpi
         BackColor = Color.FromArgb(CByte(24), CByte(24), CByte(24))
-        ClientSize = New Size(704, 625)
+        ClientSize = New Size(704, 684)
         Controls.Add(ModernPanel1)
         Font = New Font("Microsoft YaHei UI", 10F)
         ForeColor = Color.Silver
@@ -705,6 +830,7 @@ Partial Class Form_v6_参数面板_视频编码器
         ModernPanel1.ResumeLayout(False)
         ModernPanel1.PerformLayout()
         ModernPanel2.ResumeLayout(False)
+        ModernPanel3.ResumeLayout(False)
         Panel5.ResumeLayout(False)
         Panel4.ResumeLayout(False)
         Panel3.ResumeLayout(False)
@@ -750,4 +876,8 @@ Partial Class Form_v6_参数面板_视频编码器
     Friend WithEvents MCB_NVGPU索引 As LakeUI.ModernComboBox
     Friend WithEvents MTB_图片编码器主要质量参数简短说明 As LakeUI.ModernTextBox
     Friend WithEvents MCB_选择分辨率以开始测试 As LakeUI.ModernComboBox
+    Friend WithEvents MCB_分段编码的输入要求 As LakeUI.ModernComboBox
+    Friend WithEvents JustEmptyControl3 As LakeUI.JustEmptyControl
+    Friend WithEvents MCB_分段编码的时长 As LakeUI.ModernComboBox
+    Friend WithEvents HtmlColorLabel1 As LakeUI.HtmlColorLabel
 End Class
