@@ -87,6 +87,9 @@ Partial Class Form_v6_社区_浏览内容
         UDLV_元数据列表.Margin = New Padding(2, 2, 2, 2)
         UDLV_元数据列表.Name = "UDLV_元数据列表"
         UDLV_元数据列表.Padding = New Padding(10, 0, 10, 10)
+        UDLV_元数据列表.ScrollBarThumbColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        UDLV_元数据列表.ScrollBarThumbHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        UDLV_元数据列表.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         UDLV_元数据列表.SelectionRectFillColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         UDLV_元数据列表.SelectionRectBorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         UDLV_元数据列表.Size = New Size(762, 513)
@@ -122,6 +125,9 @@ Partial Class Form_v6_社区_浏览内容
         MTB_搜索.Margin = New Padding(2)
         MTB_搜索.Name = "MTB_搜索"
         MTB_搜索.Padding = New Padding(10, 0, 10, 0)
+        MTB_搜索.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_搜索.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_搜索.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_搜索.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_搜索.Size = New Size(222, 32)
         MTB_搜索.TabIndex = 8

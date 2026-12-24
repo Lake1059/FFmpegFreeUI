@@ -227,6 +227,9 @@ Partial Class Form_v6_设置_性能调度
         ModernTextBox2.Margin = New Padding(2)
         ModernTextBox2.Name = "ModernTextBox2"
         ModernTextBox2.Padding = New Padding(10, 0, 10, 0)
+        ModernTextBox2.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        ModernTextBox2.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        ModernTextBox2.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         ModernTextBox2.Size = New Size(100, 32)
         ModernTextBox2.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         ModernTextBox2.TabIndex = 8
@@ -251,6 +254,9 @@ Partial Class Form_v6_设置_性能调度
         MTB_处理器线程.Margin = New Padding(2)
         MTB_处理器线程.Name = "MTB_处理器线程"
         MTB_处理器线程.Padding = New Padding(10, 0, 10, 0)
+        MTB_处理器线程.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_处理器线程.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_处理器线程.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_处理器线程.Size = New Size(200, 32)
         MTB_处理器线程.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_处理器线程.TabIndex = 6

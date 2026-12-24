@@ -116,7 +116,6 @@ Partial Class Form_v6_性能监控_LHM
         EasyStatesPanel1.Location = New Point(0, 260)
         EasyStatesPanel1.Name = "EasyStatesPanel1"
         EasyStatesPanel1.Size = New Size(598, 338)
-        EasyStatesPanel1.SmoothScroll = False
         EasyStatesPanel1.TabIndex = 1
         ' 
         ' JustEmptyControl9

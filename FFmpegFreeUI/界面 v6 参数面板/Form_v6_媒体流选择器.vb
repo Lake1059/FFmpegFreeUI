@@ -372,8 +372,7 @@ Public Class Form_v6_媒体流选择器
             自有字体.Add(key, ownedFont)
         End If
         control.Font = ownedFont
-        control.GetType().GetProperty("AnimationFPS")?.SetValue(control, 设置_v6.实例对象.图形动画帧率)
-        control.GetType().GetProperty("DropDownAnimationFPS")?.SetValue(control, 设置_v6.实例对象.图形动画帧率)
+        应用控件动画设置(control)
         For Each child As Control In control.Controls
             设置选择器字体(child, fontName)
         Next

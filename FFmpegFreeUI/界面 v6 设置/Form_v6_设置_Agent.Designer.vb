@@ -28,6 +28,7 @@ Partial Class Form_v6_设置_Agent
         ModernPanel1 = New LakeUI.ModernPanel()
         UltraDetailListView1 = New LakeUI.UltraDetailListView()
         Panel1 = New LakeUI.ModernPanel()
+        HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
         MB_移除端点 = New LakeUI.ModernButton()
         JustEmptyControl1 = New LakeUI.JustEmptyControl()
         MB_添加新端点 = New LakeUI.ModernButton()
@@ -57,7 +58,6 @@ Partial Class Form_v6_设置_Agent
         ' 
         ' UltraDetailListView1
         ' 
-        UltraDetailListView1.AllowSmoothScroll = True
         UltraDetailListView1.BackgroundColor = Color.Transparent
         UltraDetailListView1.BorderSize = 0
         ListColumn1.AllowLabelEdit = True
@@ -66,6 +66,7 @@ Partial Class Form_v6_设置_Agent
         ListColumn2.Text = "base_url"
         ListColumn3.AllowLabelEdit = True
         ListColumn3.Text = "api_key"
+        ListColumn3.WordWrapHeightFixed = True
         UltraDetailListView1.Columns.Add(ListColumn1)
         UltraDetailListView1.Columns.Add(ListColumn2)
         UltraDetailListView1.Columns.Add(ListColumn3)
@@ -99,6 +100,7 @@ Partial Class Form_v6_设置_Agent
         Panel1.BackColor = Color.Transparent
         Panel1.BackColor1 = Color.Transparent
         Panel1.BorderSize = 0
+        Panel1.Controls.Add(HtmlColorLabel2)
         Panel1.Controls.Add(MB_移除端点)
         Panel1.Controls.Add(JustEmptyControl1)
         Panel1.Controls.Add(MB_添加新端点)
@@ -108,6 +110,21 @@ Partial Class Form_v6_设置_Agent
         Panel1.Padding = New Padding(0, 10, 0, 0)
         Panel1.Size = New Size(769, 42)
         Panel1.TabIndex = 37
+        ' 
+        ' HtmlColorLabel2
+        ' 
+        HtmlColorLabel2.AutoSize = True
+        HtmlColorLabel2.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        HtmlColorLabel2.Dock = DockStyle.Fill
+        HtmlColorLabel2.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        HtmlColorLabel2.Location = New Point(210, 10)
+        HtmlColorLabel2.Margin = New Padding(2)
+        HtmlColorLabel2.Name = "HtmlColorLabel2"
+        HtmlColorLabel2.Padding = New Padding(10, 0, 0, 0)
+        HtmlColorLabel2.Size = New Size(559, 32)
+        HtmlColorLabel2.TabIndex = 27
+        HtmlColorLabel2.Text = "选中后在对应列的位置单击来显示编辑文本框"
+        HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
         ' 
         ' MB_移除端点
         ' 
@@ -204,6 +221,7 @@ Partial Class Form_v6_设置_Agent
         ModernPanel1.ResumeLayout(False)
         ModernPanel1.PerformLayout()
         Panel1.ResumeLayout(False)
+        Panel1.PerformLayout()
         ResumeLayout(False)
     End Sub
 
@@ -216,4 +234,5 @@ Partial Class Form_v6_设置_Agent
     Friend WithEvents JustEmptyControl1 As LakeUI.JustEmptyControl
     Friend WithEvents MB_添加新端点 As LakeUI.ModernButton
     Friend WithEvents UltraDetailListView1 As LakeUI.UltraDetailListView
+    Friend WithEvents HtmlColorLabel2 As LakeUI.HtmlColorLabel
 End Class

@@ -89,6 +89,9 @@ Partial Class Form_v6_参数面板_动态模糊
         MTB_处理哪些颜色平面.Margin = New Padding(2)
         MTB_处理哪些颜色平面.Name = "MTB_处理哪些颜色平面"
         MTB_处理哪些颜色平面.Padding = New Padding(10, 0, 10, 0)
+        MTB_处理哪些颜色平面.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_处理哪些颜色平面.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_处理哪些颜色平面.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_处理哪些颜色平面.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_处理哪些颜色平面.Size = New Size(100, 32)
         MTB_处理哪些颜色平面.TabIndex = 6
@@ -135,6 +138,9 @@ Partial Class Form_v6_参数面板_动态模糊
         MTB_输出缩放系数.Margin = New Padding(2)
         MTB_输出缩放系数.Name = "MTB_输出缩放系数"
         MTB_输出缩放系数.Padding = New Padding(10, 0, 10, 0)
+        MTB_输出缩放系数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_输出缩放系数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_输出缩放系数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_输出缩放系数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_输出缩放系数.Size = New Size(100, 32)
         MTB_输出缩放系数.TabIndex = 6
@@ -180,6 +186,9 @@ Partial Class Form_v6_参数面板_动态模糊
         MTB_每帧的权重.Margin = New Padding(2)
         MTB_每帧的权重.Name = "MTB_每帧的权重"
         MTB_每帧的权重.Padding = New Padding(10, 0, 10, 0)
+        MTB_每帧的权重.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_每帧的权重.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_每帧的权重.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_每帧的权重.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_每帧的权重.Size = New Size(300, 32)
         MTB_每帧的权重.TabIndex = 6
@@ -225,6 +234,9 @@ Partial Class Form_v6_参数面板_动态模糊
         MTB_连续混合帧数.Margin = New Padding(2)
         MTB_连续混合帧数.Name = "MTB_连续混合帧数"
         MTB_连续混合帧数.Padding = New Padding(10, 0, 10, 0)
+        MTB_连续混合帧数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_连续混合帧数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_连续混合帧数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_连续混合帧数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_连续混合帧数.Size = New Size(100, 32)
         MTB_连续混合帧数.TabIndex = 6

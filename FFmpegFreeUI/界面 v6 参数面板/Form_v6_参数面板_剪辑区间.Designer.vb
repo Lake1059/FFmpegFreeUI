@@ -158,6 +158,9 @@ Partial Class Form_v6_参数面板_剪辑区间
         MTB_出点.Margin = New Padding(2)
         MTB_出点.Name = "MTB_出点"
         MTB_出点.Padding = New Padding(10, 0, 10, 0)
+        MTB_出点.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_出点.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_出点.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_出点.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_出点.Size = New Size(150, 32)
         MTB_出点.TabIndex = 6
@@ -184,6 +187,9 @@ Partial Class Form_v6_参数面板_剪辑区间
         MTB_入点.Margin = New Padding(2)
         MTB_入点.Name = "MTB_入点"
         MTB_入点.Padding = New Padding(10, 0, 10, 0)
+        MTB_入点.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_入点.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_入点.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_入点.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_入点.Size = New Size(150, 32)
         MTB_入点.TabIndex = 5

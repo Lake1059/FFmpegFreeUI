@@ -171,6 +171,9 @@ Partial Class Form_v6_集成工具_混流
         MTB_字幕流索引.Margin = New Padding(2)
         MTB_字幕流索引.Name = "MTB_字幕流索引"
         MTB_字幕流索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_字幕流索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_字幕流索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_字幕流索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_字幕流索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_字幕流索引.Size = New Size(200, 32)
         MTB_字幕流索引.TabIndex = 16
@@ -197,6 +200,9 @@ Partial Class Form_v6_集成工具_混流
         MTB_音频流索引.Margin = New Padding(2)
         MTB_音频流索引.Name = "MTB_音频流索引"
         MTB_音频流索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_音频流索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_音频流索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_音频流索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_音频流索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_音频流索引.Size = New Size(200, 32)
         MTB_音频流索引.TabIndex = 14
@@ -223,6 +229,9 @@ Partial Class Form_v6_集成工具_混流
         MTB_视频流索引.Margin = New Padding(2)
         MTB_视频流索引.Name = "MTB_视频流索引"
         MTB_视频流索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_视频流索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_视频流索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_视频流索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_视频流索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_视频流索引.Size = New Size(200, 32)
         MTB_视频流索引.TabIndex = 12
@@ -631,6 +640,9 @@ Partial Class Form_v6_集成工具_混流
         MTB_输出目标文件.Margin = New Padding(2)
         MTB_输出目标文件.Name = "MTB_输出目标文件"
         MTB_输出目标文件.Padding = New Padding(10, 0, 10, 0)
+        MTB_输出目标文件.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_输出目标文件.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_输出目标文件.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_输出目标文件.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_输出目标文件.Size = New Size(561, 32)
         MTB_输出目标文件.TabIndex = 3

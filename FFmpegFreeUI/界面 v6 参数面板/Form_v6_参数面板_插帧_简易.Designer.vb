@@ -117,6 +117,9 @@ Partial Class Form_v6_参数面板_插帧_简易
         MTB_场景变化检测强度.Margin = New Padding(2)
         MTB_场景变化检测强度.Name = "MTB_场景变化检测强度"
         MTB_场景变化检测强度.Padding = New Padding(10, 0, 10, 0)
+        MTB_场景变化检测强度.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_场景变化检测强度.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_场景变化检测强度.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_场景变化检测强度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_场景变化检测强度.Size = New Size(150, 32)
         MTB_场景变化检测强度.TabIndex = 19
@@ -143,6 +146,9 @@ Partial Class Form_v6_参数面板_插帧_简易
         MTB_搜索范围.Margin = New Padding(2)
         MTB_搜索范围.Name = "MTB_搜索范围"
         MTB_搜索范围.Padding = New Padding(10, 0, 10, 0)
+        MTB_搜索范围.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_搜索范围.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_搜索范围.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_搜索范围.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_搜索范围.Size = New Size(150, 32)
         MTB_搜索范围.TabIndex = 17
@@ -169,6 +175,9 @@ Partial Class Form_v6_参数面板_插帧_简易
         MTB_块大小.Margin = New Padding(2)
         MTB_块大小.Name = "MTB_块大小"
         MTB_块大小.Padding = New Padding(10, 0, 10, 0)
+        MTB_块大小.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_块大小.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_块大小.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_块大小.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_块大小.Size = New Size(150, 32)
         MTB_块大小.TabIndex = 15
@@ -554,6 +563,9 @@ Partial Class Form_v6_参数面板_插帧_简易
         MTB_目标帧率.Margin = New Padding(2)
         MTB_目标帧率.Name = "MTB_目标帧率"
         MTB_目标帧率.Padding = New Padding(10, 0, 10, 0)
+        MTB_目标帧率.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_目标帧率.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_目标帧率.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_目标帧率.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_目标帧率.Size = New Size(100, 32)
         MTB_目标帧率.TabIndex = 6

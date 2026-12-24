@@ -564,6 +564,9 @@ Partial Class Form_v6_参数面板_画面帧
         MTB_画面裁剪参数.Margin = New Padding(2)
         MTB_画面裁剪参数.Name = "MTB_画面裁剪参数"
         MTB_画面裁剪参数.Padding = New Padding(10, 0, 10, 0)
+        MTB_画面裁剪参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_画面裁剪参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_画面裁剪参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_画面裁剪参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_画面裁剪参数.Size = New Size(150, 32)
         MTB_画面裁剪参数.TabIndex = 5

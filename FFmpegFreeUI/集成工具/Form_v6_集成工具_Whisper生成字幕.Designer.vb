@@ -228,6 +228,9 @@ Partial Class Form_v6_集成工具_Whisper生成字幕
         MTB_音频流索引.Margin = New Padding(2)
         MTB_音频流索引.Name = "MTB_音频流索引"
         MTB_音频流索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_音频流索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_音频流索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_音频流索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_音频流索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_音频流索引.Size = New Size(120, 32)
         MTB_音频流索引.TabIndex = 12
@@ -322,6 +325,9 @@ Partial Class Form_v6_集成工具_Whisper生成字幕
         MTB_GPU设备索引.Margin = New Padding(2)
         MTB_GPU设备索引.Name = "MTB_GPU设备索引"
         MTB_GPU设备索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_GPU设备索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_GPU设备索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_GPU设备索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_GPU设备索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_GPU设备索引.Size = New Size(120, 32)
         MTB_GPU设备索引.TabIndex = 12
@@ -902,6 +908,9 @@ Partial Class Form_v6_集成工具_Whisper生成字幕
         MTB_输出文件.Margin = New Padding(2)
         MTB_输出文件.Name = "MTB_输出文件"
         MTB_输出文件.Padding = New Padding(10, 0, 10, 0)
+        MTB_输出文件.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_输出文件.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_输出文件.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_输出文件.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_输出文件.Size = New Size(594, 32)
         MTB_输出文件.TabIndex = 13

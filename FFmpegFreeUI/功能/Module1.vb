@@ -422,6 +422,14 @@ Module Module1
         Return New IntPtr(mask)
     End Function
 
+    Friend Sub 应用控件动画设置(ctrl As Control)
+        Dim 控件类型 = ctrl.GetType()
+        Dim 设置 = 设置_v6.实例对象
+        控件类型.GetProperty("AnimationFPS")?.SetValue(ctrl, 设置.图形动画帧率)
+        控件类型.GetProperty("DropDownAnimationFPS")?.SetValue(ctrl, 设置.图形动画帧率)
+        控件类型.GetProperty("AllowSmoothScroll")?.SetValue(ctrl, 设置.图形平滑滚动)
+    End Sub
+
     Public Sub SetControlFont(FontName As String, c As Control, Optional ExcludeContorl As Control() = Nothing, Optional Self As Boolean = False)
         If Self Then c.Font = New Font(FontName, c.Font.Size)
         For Each ctrl As Control In c.Controls
@@ -435,8 +443,7 @@ Module Module1
                 Catch ex As Exception
                 End Try
             End If
-            ctrl.GetType().GetProperty("AnimationFPS", BindingFlags.Public Or BindingFlags.NonPublic)?.SetValue(ctrl, 设置_v6.实例对象.图形动画帧率)
-            ctrl.GetType().GetProperty("DropDownAnimationFPS", BindingFlags.Public Or BindingFlags.NonPublic)?.SetValue(ctrl, 设置_v6.实例对象.图形动画帧率)
+            应用控件动画设置(ctrl)
             If ctrl.HasChildren Then SetControlFont(FontName, ctrl, ExcludeContorl)
         Next
     End Sub

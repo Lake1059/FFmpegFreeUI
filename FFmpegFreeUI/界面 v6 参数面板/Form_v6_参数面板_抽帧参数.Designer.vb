@@ -136,6 +136,9 @@ Partial Class Form_v6_参数面板_抽帧参数
         MTB_最大变化占比.Margin = New Padding(2)
         MTB_最大变化占比.Name = "MTB_最大变化占比"
         MTB_最大变化占比.Padding = New Padding(10, 0, 10, 0)
+        MTB_最大变化占比.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_最大变化占比.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_最大变化占比.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_最大变化占比.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_最大变化占比.Size = New Size(100, 32)
         MTB_最大变化占比.TabIndex = 6
@@ -385,6 +388,9 @@ Partial Class Form_v6_参数面板_抽帧参数
         MTB_连续相似要求.Margin = New Padding(2)
         MTB_连续相似要求.Name = "MTB_连续相似要求"
         MTB_连续相似要求.Padding = New Padding(10, 0, 10, 0)
+        MTB_连续相似要求.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_连续相似要求.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_连续相似要求.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_连续相似要求.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_连续相似要求.Size = New Size(100, 32)
         MTB_连续相似要求.TabIndex = 6
@@ -439,6 +445,9 @@ Partial Class Form_v6_参数面板_抽帧参数
         MTB_连续丢帧数量.Margin = New Padding(2)
         MTB_连续丢帧数量.Name = "MTB_连续丢帧数量"
         MTB_连续丢帧数量.Padding = New Padding(10, 0, 10, 0)
+        MTB_连续丢帧数量.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_连续丢帧数量.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_连续丢帧数量.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_连续丢帧数量.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_连续丢帧数量.Size = New Size(100, 32)
         MTB_连续丢帧数量.TabIndex = 6

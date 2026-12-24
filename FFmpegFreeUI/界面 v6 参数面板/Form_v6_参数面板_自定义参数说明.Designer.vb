@@ -29,7 +29,6 @@ Partial Class Form_v6_参数面板_自定义参数说明
         ' 
         ' MDV_自定义参数说明
         ' 
-        MDV_自定义参数说明.AllowSmoothScroll = True
         MDV_自定义参数说明.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MDV_自定义参数说明.BasePath = Nothing
         MDV_自定义参数说明.BlockQuoteForeColor = Color.FromArgb(CByte(160), CByte(160), CByte(160))

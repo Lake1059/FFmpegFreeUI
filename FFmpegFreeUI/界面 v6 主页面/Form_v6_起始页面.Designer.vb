@@ -219,7 +219,6 @@ Partial Class Form_v6_起始页面
         ' 
         ' MarkDownViewer2
         ' 
-        MarkDownViewer2.AllowSmoothScroll = True
         MarkDownViewer2.BackColor1 = Color.Empty
         MarkDownViewer2.BasePath = Nothing
         MarkDownViewer2.BlockQuoteBarColor = Color.DarkGoldenrod
@@ -384,7 +383,6 @@ Partial Class Form_v6_起始页面
         ' 
         ' MarkDownViewer1
         ' 
-        MarkDownViewer1.AllowSmoothScroll = True
         MarkDownViewer1.BackColor1 = Color.Empty
         MarkDownViewer1.BasePath = Nothing
         MarkDownViewer1.BlockQuoteBarColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
@@ -435,7 +433,6 @@ Partial Class Form_v6_起始页面
         ' 
         ' MarkDownViewer3
         ' 
-        MarkDownViewer3.AllowSmoothScroll = True
         MarkDownViewer3.BackColor1 = Color.Empty
         MarkDownViewer3.BasePath = Nothing
         MarkDownViewer3.BlockQuoteBarColor = Color.DarkOliveGreen

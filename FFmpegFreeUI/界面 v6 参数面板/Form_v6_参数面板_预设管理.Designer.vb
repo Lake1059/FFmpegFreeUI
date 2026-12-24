@@ -94,7 +94,6 @@ Partial Class Form_v6_参数面板_预设管理
         ' 
         ' MTB_预设命令行预览
         ' 
-        MTB_预设命令行预览.AllowSmoothScroll = True
         MTB_预设命令行预览.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设命令行预览.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设命令行预览.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -125,7 +124,6 @@ Partial Class Form_v6_参数面板_预设管理
         ' 
         ' MTB_预设参数总览
         ' 
-        MTB_预设参数总览.AllowSmoothScroll = True
         MTB_预设参数总览.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设参数总览.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设参数总览.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -157,7 +155,6 @@ Partial Class Form_v6_参数面板_预设管理
         ' MLB_预设列表
         ' 
         MLB_预设列表.AllowDragReorder = True
-        MLB_预设列表.AllowSmoothScroll = True
         MLB_预设列表.AnimationDuration = 300
         MLB_预设列表.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MLB_预设列表.BorderRadius = 10
@@ -209,6 +206,9 @@ Partial Class Form_v6_参数面板_预设管理
         MTB_预设名称.Margin = New Padding(2)
         MTB_预设名称.Name = "MTB_预设名称"
         MTB_预设名称.Padding = New Padding(10, 0, 10, 0)
+        MTB_预设名称.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_预设名称.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_预设名称.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_预设名称.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设名称.Size = New Size(506, 32)
         MTB_预设名称.TabIndex = 5
@@ -464,6 +464,9 @@ Partial Class Form_v6_参数面板_预设管理
         MTB_预设备注.Margin = New Padding(2)
         MTB_预设备注.Name = "MTB_预设备注"
         MTB_预设备注.Padding = New Padding(10, 0, 10, 0)
+        MTB_预设备注.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_预设备注.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_预设备注.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_预设备注.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_预设备注.Size = New Size(666, 32)
         MTB_预设备注.TabIndex = 5

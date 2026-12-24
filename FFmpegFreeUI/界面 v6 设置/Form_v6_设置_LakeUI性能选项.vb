@@ -92,7 +92,12 @@ Public Class Form_v6_设置_LakeUI性能选项
         设置_v6.设置图形性能选项(设置_v6.图形性能选项.DX12Atlas并行命令录制, MCB_DX12Atlas并行命令录制.SelectedIndex)
     End Sub
 
-    Private Sub MCB_动画帧率_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_动画帧率.SelectedIndexChanged
-        设置_v6.实例对象.图形动画帧率 = MCB_动画帧率.Text
+    Private Sub MCB_动画帧率_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_全局动画帧率.SelectedIndexChanged
+        设置_v6.实例对象.图形动画帧率 = MCB_全局动画帧率.Text
+    End Sub
+
+    Private Sub MCB_全局平滑滚动_SelectedIndexChanged(sender As Object, e As EventArgs) Handles MCB_全局平滑滚动.SelectedIndexChanged
+        If MCB_全局平滑滚动.SelectedIndex < 0 Then Return
+        设置_v6.实例对象.图形平滑滚动 = (MCB_全局平滑滚动.SelectedIndex = 0)
     End Sub
 End Class

@@ -64,6 +64,12 @@ Public Class Form_v6_设置_Agent
         UltraDetailListView1.开始标签编辑(index, 0)
     End Sub
 
+    Private Sub 端点列表_KeyDown(sender As Object, e As KeyEventArgs) Handles UltraDetailListView1.KeyDown
+        If e.KeyData <> Keys.Delete Then Return
+        e.SuppressKeyPress = True
+        移除端点(sender, e)
+    End Sub
+
     Private Sub 移除端点(sender As Object, e As EventArgs) Handles MB_移除端点.Click
         Dim 选中 = UltraDetailListView1.SelectedItems
         If 选中.Count = 0 Then Return

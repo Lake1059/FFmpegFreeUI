@@ -579,6 +579,9 @@ Partial Class Form_v6_参数面板_流控制
         MTB_字幕流选择.Margin = New Padding(2)
         MTB_字幕流选择.Name = "MTB_字幕流选择"
         MTB_字幕流选择.Padding = New Padding(10, 0, 10, 0)
+        MTB_字幕流选择.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_字幕流选择.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_字幕流选择.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_字幕流选择.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_字幕流选择.Size = New Size(200, 32)
         MTB_字幕流选择.TabIndex = 4
@@ -669,6 +672,9 @@ Partial Class Form_v6_参数面板_流控制
         MTB_音频流选择.Margin = New Padding(2)
         MTB_音频流选择.Name = "MTB_音频流选择"
         MTB_音频流选择.Padding = New Padding(10, 0, 10, 0)
+        MTB_音频流选择.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_音频流选择.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_音频流选择.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_音频流选择.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_音频流选择.Size = New Size(200, 32)
         MTB_音频流选择.TabIndex = 4
@@ -759,6 +765,9 @@ Partial Class Form_v6_参数面板_流控制
         MTB_视频流选择.Margin = New Padding(2)
         MTB_视频流选择.Name = "MTB_视频流选择"
         MTB_视频流选择.Padding = New Padding(10, 0, 10, 0)
+        MTB_视频流选择.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_视频流选择.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_视频流选择.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_视频流选择.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_视频流选择.Size = New Size(200, 32)
         MTB_视频流选择.TabIndex = 4

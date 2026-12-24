@@ -50,7 +50,6 @@ Partial Class Form_v6_参数面板_完全自己写模式
         ' 
         ' MTB_完整命令行参数
         ' 
-        MTB_完整命令行参数.AllowSmoothScroll = True
         MTB_完整命令行参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_完整命令行参数.BorderColor = Color.Transparent
         MTB_完整命令行参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -64,7 +63,7 @@ Partial Class Form_v6_参数面板_完全自己写模式
         MTB_完整命令行参数.Name = "MTB_完整命令行参数"
         MTB_完整命令行参数.Padding = New Padding(10, 8, 10, 8)
         MTB_完整命令行参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_完整命令行参数.ScrollBarHoverColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MTB_完整命令行参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
         MTB_完整命令行参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_完整命令行参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_完整命令行参数.ShowLineNumbers = True

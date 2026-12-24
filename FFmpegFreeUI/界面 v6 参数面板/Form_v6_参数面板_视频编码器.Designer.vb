@@ -369,6 +369,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_编码线程数.PrefixForeColor = Color.MediumPurple
         MTB_编码线程数.PrefixGap = 10
         MTB_编码线程数.PrefixText = "-threads"
+        MTB_编码线程数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_编码线程数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_编码线程数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_编码线程数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_编码线程数.Size = New Size(120, 32)
         MTB_编码线程数.TabIndex = 8
@@ -404,6 +407,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_GPU编号.PrefixForeColor = Color.YellowGreen
         MTB_GPU编号.PrefixGap = 10
         MTB_GPU编号.PrefixText = "-gpu"
+        MTB_GPU编号.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_GPU编号.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_GPU编号.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_GPU编号.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_GPU编号.Size = New Size(100, 32)
         MTB_GPU编号.TabIndex = 4
@@ -567,7 +573,6 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_编码预设
         ' 
-        MCB_编码预设.AllowSmoothScroll = True
         MCB_编码预设.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_编码预设.BorderRadius = 10
         MCB_编码预设.BorderSize = 0
@@ -636,6 +641,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_图片编码器主要质量参数简短说明.Name = "MTB_图片编码器主要质量参数简短说明"
         MTB_图片编码器主要质量参数简短说明.Padding = New Padding(10, 0, 10, 0)
         MTB_图片编码器主要质量参数简短说明.ReadOnly = True
+        MTB_图片编码器主要质量参数简短说明.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器主要质量参数简短说明.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器主要质量参数简短说明.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_图片编码器主要质量参数简短说明.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_图片编码器主要质量参数简短说明.Size = New Size(484, 32)
         MTB_图片编码器主要质量参数简短说明.TabIndex = 6
@@ -653,6 +661,9 @@ Partial Class Form_v6_参数面板_视频编码器
         MTB_图片编码器质量值.Margin = New Padding(2)
         MTB_图片编码器质量值.Name = "MTB_图片编码器质量值"
         MTB_图片编码器质量值.Padding = New Padding(10, 0, 10, 0)
+        MTB_图片编码器质量值.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器质量值.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_图片编码器质量值.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_图片编码器质量值.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_图片编码器质量值.Size = New Size(180, 32)
         MTB_图片编码器质量值.TabIndex = 5
@@ -677,7 +688,6 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_具体编码器
         ' 
-        MCB_具体编码器.AllowSmoothScroll = True
         MCB_具体编码器.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_具体编码器.BorderRadius = 10
         MCB_具体编码器.BorderSize = 0
@@ -718,7 +728,6 @@ Partial Class Form_v6_参数面板_视频编码器
         ' 
         ' MCB_视频编码器分类
         ' 
-        MCB_视频编码器分类.AllowSmoothScroll = True
         MCB_视频编码器分类.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_视频编码器分类.BorderRadius = 10
         MCB_视频编码器分类.BorderSize = 0

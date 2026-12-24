@@ -115,6 +115,9 @@ Partial Class Form_v6_参数面板_超分
         MLB_超分滤镜叠加策略列表.ItemSelectedColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MLB_超分滤镜叠加策略列表.Location = New Point(20, 432)
         MLB_超分滤镜叠加策略列表.Name = "MLB_超分滤镜叠加策略列表"
+        MLB_超分滤镜叠加策略列表.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MLB_超分滤镜叠加策略列表.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MLB_超分滤镜叠加策略列表.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MLB_超分滤镜叠加策略列表.SelectionRectFillColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MLB_超分滤镜叠加策略列表.SelectionRectBorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         MLB_超分滤镜叠加策略列表.Size = New Size(644, 109)
@@ -329,6 +332,9 @@ Partial Class Form_v6_参数面板_超分
         MTB_抗振铃强度.Margin = New Padding(2)
         MTB_抗振铃强度.Name = "MTB_抗振铃强度"
         MTB_抗振铃强度.Padding = New Padding(10, 0, 10, 0)
+        MTB_抗振铃强度.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_抗振铃强度.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_抗振铃强度.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_抗振铃强度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_抗振铃强度.Size = New Size(150, 32)
         MTB_抗振铃强度.TabIndex = 18
@@ -565,6 +571,9 @@ Partial Class Form_v6_参数面板_超分
         MTB_高度.Margin = New Padding(2)
         MTB_高度.Name = "MTB_高度"
         MTB_高度.Padding = New Padding(10, 0, 10, 0)
+        MTB_高度.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_高度.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_高度.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_高度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_高度.Size = New Size(80, 32)
         MTB_高度.TabIndex = 8
@@ -596,6 +605,9 @@ Partial Class Form_v6_参数面板_超分
         MTB_宽度.Margin = New Padding(2)
         MTB_宽度.Name = "MTB_宽度"
         MTB_宽度.Padding = New Padding(10, 0, 10, 0)
+        MTB_宽度.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_宽度.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_宽度.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_宽度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_宽度.Size = New Size(80, 32)
         MTB_宽度.TabIndex = 6

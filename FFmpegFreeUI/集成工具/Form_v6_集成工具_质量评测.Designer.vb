@@ -668,6 +668,9 @@ Partial Class Form_v6_集成工具_质量评测
         MTB_从头开始.Margin = New Padding(2)
         MTB_从头开始.Name = "MTB_从头开始"
         MTB_从头开始.Padding = New Padding(10, 0, 10, 0)
+        MTB_从头开始.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_从头开始.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_从头开始.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_从头开始.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_从头开始.Size = New Size(150, 32)
         MTB_从头开始.TabIndex = 15
@@ -699,6 +702,9 @@ Partial Class Form_v6_集成工具_质量评测
         MTB_评测时长.Margin = New Padding(2)
         MTB_评测时长.Name = "MTB_评测时长"
         MTB_评测时长.Padding = New Padding(10, 0, 10, 0)
+        MTB_评测时长.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_评测时长.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_评测时长.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_评测时长.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_评测时长.Size = New Size(150, 32)
         MTB_评测时长.TabIndex = 13
@@ -746,6 +752,9 @@ Partial Class Form_v6_集成工具_质量评测
         MTB_原视频文件路径.Margin = New Padding(2)
         MTB_原视频文件路径.Name = "MTB_原视频文件路径"
         MTB_原视频文件路径.Padding = New Padding(10, 0, 10, 0)
+        MTB_原视频文件路径.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_原视频文件路径.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_原视频文件路径.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_原视频文件路径.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_原视频文件路径.Size = New Size(517, 32)
         MTB_原视频文件路径.TabIndex = 14

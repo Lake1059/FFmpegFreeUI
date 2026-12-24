@@ -57,7 +57,6 @@ Partial Class Form_v6_参数面板_参数总览
         ' 
         ' MTB_参数总览
         ' 
-        MTB_参数总览.AllowSmoothScroll = True
         MTB_参数总览.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -142,7 +141,6 @@ Partial Class Form_v6_参数面板_参数总览
         ' 
         ' MTB_命令行模板
         ' 
-        MTB_命令行模板.AllowSmoothScroll = True
         MTB_命令行模板.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_命令行模板.BorderColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_命令行模板.BorderColorFocus = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))

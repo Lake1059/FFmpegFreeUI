@@ -624,6 +624,9 @@ Partial Class Form_v6_参数面板_音频参数
         MTB_质量值2.Margin = New Padding(2)
         MTB_质量值2.Name = "MTB_质量值2"
         MTB_质量值2.Padding = New Padding(10, 0, 10, 0)
+        MTB_质量值2.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_质量值2.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_质量值2.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_质量值2.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_质量值2.Size = New Size(80, 32)
         MTB_质量值2.TabIndex = 9
@@ -686,6 +689,9 @@ Partial Class Form_v6_参数面板_音频参数
         MTB_质量值.Margin = New Padding(2)
         MTB_质量值.Name = "MTB_质量值"
         MTB_质量值.Padding = New Padding(10, 0, 10, 0)
+        MTB_质量值.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_质量值.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_质量值.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_质量值.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_质量值.Size = New Size(80, 32)
         MTB_质量值.TabIndex = 5
@@ -809,7 +815,6 @@ Partial Class Form_v6_参数面板_音频参数
         ' 
         ' MCB_音频编码器
         ' 
-        MCB_音频编码器.AllowSmoothScroll = True
         MCB_音频编码器.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MCB_音频编码器.BorderRadius = 10
         MCB_音频编码器.BorderSize = 0

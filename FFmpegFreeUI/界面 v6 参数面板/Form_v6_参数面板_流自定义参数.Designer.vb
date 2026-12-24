@@ -61,6 +61,9 @@ Partial Class Form_v6_参数面板_流自定义参数
         MTB_视频流自定义参数.MultiLine = True
         MTB_视频流自定义参数.Name = "MTB_视频流自定义参数"
         MTB_视频流自定义参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_视频流自定义参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_视频流自定义参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_视频流自定义参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_视频流自定义参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_视频流自定义参数.ShowLineNumbers = True
         MTB_视频流自定义参数.Size = New Size(722, 256)
@@ -110,6 +113,9 @@ Partial Class Form_v6_参数面板_流自定义参数
         MTB_音频流自定义参数.MultiLine = True
         MTB_音频流自定义参数.Name = "MTB_音频流自定义参数"
         MTB_音频流自定义参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_音频流自定义参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_音频流自定义参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_音频流自定义参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_音频流自定义参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_音频流自定义参数.ShowLineNumbers = True
         MTB_音频流自定义参数.Size = New Size(722, 192)

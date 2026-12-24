@@ -81,6 +81,9 @@ Partial Class Form_v6_编码队列_查看参数
         MTB_命令行模板.Name = "MTB_命令行模板"
         MTB_命令行模板.Padding = New Padding(12, 10, 12, 10)
         MTB_命令行模板.ReadOnly = True
+        MTB_命令行模板.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_命令行模板.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_命令行模板.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_命令行模板.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_命令行模板.Size = New Size(357, 475)
         MTB_命令行模板.TabIndex = 3
@@ -145,6 +148,9 @@ Partial Class Form_v6_编码队列_查看参数
         MTB_参数总览.Name = "MTB_参数总览"
         MTB_参数总览.Padding = New Padding(12, 10, 12, 10)
         MTB_参数总览.ReadOnly = True
+        MTB_参数总览.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_参数总览.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_参数总览.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_参数总览.ShowLineNumbers = True
         MTB_参数总览.Size = New Size(355, 475)

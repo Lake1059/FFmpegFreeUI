@@ -183,6 +183,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_自己写整个滤镜.MultiLine = True
         MTB_自己写整个滤镜.Name = "MTB_自己写整个滤镜"
         MTB_自己写整个滤镜.Padding = New Padding(10, 6, 10, 6)
+        MTB_自己写整个滤镜.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_自己写整个滤镜.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_自己写整个滤镜.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_自己写整个滤镜.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_自己写整个滤镜.Size = New Size(304, 250)
         MTB_自己写整个滤镜.TabIndex = 31
@@ -217,6 +220,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_补充样式.MultiLine = True
         MTB_补充样式.Name = "MTB_补充样式"
         MTB_补充样式.Padding = New Padding(10, 6, 10, 6)
+        MTB_补充样式.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_补充样式.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_补充样式.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_补充样式.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_补充样式.Size = New Size(304, 191)
         MTB_补充样式.TabIndex = 29
@@ -286,6 +292,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_行距.Margin = New Padding(2)
         MTB_行距.Name = "MTB_行距"
         MTB_行距.Padding = New Padding(10, 0, 10, 0)
+        MTB_行距.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_行距.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_行距.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_行距.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_行距.Size = New Size(130, 32)
         MTB_行距.TabIndex = 6
@@ -330,6 +339,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_字距.Margin = New Padding(2)
         MTB_字距.Name = "MTB_字距"
         MTB_字距.Padding = New Padding(10, 0, 10, 0)
+        MTB_字距.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_字距.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_字距.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_字距.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_字距.Size = New Size(130, 32)
         MTB_字距.TabIndex = 6
@@ -388,6 +400,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_右边距.Margin = New Padding(2)
         MTB_右边距.Name = "MTB_右边距"
         MTB_右边距.Padding = New Padding(10, 0, 10, 0)
+        MTB_右边距.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_右边距.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_右边距.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_右边距.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_右边距.Size = New Size(130, 32)
         MTB_右边距.TabIndex = 6
@@ -432,6 +447,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_左边距.Margin = New Padding(2)
         MTB_左边距.Name = "MTB_左边距"
         MTB_左边距.Padding = New Padding(10, 0, 10, 0)
+        MTB_左边距.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_左边距.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_左边距.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_左边距.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_左边距.Size = New Size(130, 32)
         MTB_左边距.TabIndex = 6
@@ -476,6 +494,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_垂直边距.Margin = New Padding(2)
         MTB_垂直边距.Name = "MTB_垂直边距"
         MTB_垂直边距.Padding = New Padding(10, 0, 10, 0)
+        MTB_垂直边距.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_垂直边距.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_垂直边距.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_垂直边距.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_垂直边距.Size = New Size(130, 32)
         MTB_垂直边距.TabIndex = 6
@@ -931,6 +952,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_描边宽度.Margin = New Padding(2)
         MTB_描边宽度.Name = "MTB_描边宽度"
         MTB_描边宽度.Padding = New Padding(10, 0, 10, 0)
+        MTB_描边宽度.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_描边宽度.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_描边宽度.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_描边宽度.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_描边宽度.Size = New Size(64, 32)
         MTB_描边宽度.TabIndex = 19
@@ -956,6 +980,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_阴影距离.Margin = New Padding(2)
         MTB_阴影距离.Name = "MTB_阴影距离"
         MTB_阴影距离.Padding = New Padding(10, 0, 10, 0)
+        MTB_阴影距离.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_阴影距离.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_阴影距离.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_阴影距离.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_阴影距离.Size = New Size(64, 32)
         MTB_阴影距离.TabIndex = 18
@@ -1138,6 +1165,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_内嵌的流索引.Margin = New Padding(2)
         MTB_内嵌的流索引.Name = "MTB_内嵌的流索引"
         MTB_内嵌的流索引.Padding = New Padding(10, 0, 10, 0)
+        MTB_内嵌的流索引.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_内嵌的流索引.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_内嵌的流索引.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_内嵌的流索引.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_内嵌的流索引.Size = New Size(100, 32)
         MTB_内嵌的流索引.TabIndex = 6
@@ -1253,6 +1283,9 @@ Partial Class Form_v6_参数面板_烧录字幕
         MTB_字幕文件多余字符.Margin = New Padding(2)
         MTB_字幕文件多余字符.Name = "MTB_字幕文件多余字符"
         MTB_字幕文件多余字符.Padding = New Padding(10, 0, 10, 0)
+        MTB_字幕文件多余字符.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_字幕文件多余字符.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_字幕文件多余字符.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_字幕文件多余字符.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_字幕文件多余字符.Size = New Size(320, 32)
         MTB_字幕文件多余字符.TabIndex = 6

@@ -71,7 +71,6 @@ Partial Class Form_v6_设置_FFmpeg版本管理
         ' UltraDetailListView1
         ' 
         UltraDetailListView1.AllowDrop = True
-        UltraDetailListView1.AllowSmoothScroll = True
         UltraDetailListView1.BackgroundColor = Color.Empty
         UltraDetailListView1.BorderSize = 0
         ListColumn1.AllowLabelEdit = True

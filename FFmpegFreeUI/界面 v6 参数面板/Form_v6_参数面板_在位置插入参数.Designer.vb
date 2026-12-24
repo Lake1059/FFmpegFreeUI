@@ -50,7 +50,6 @@ Partial Class Form_v6_参数面板_在位置插入参数
         ' 
         ' MTB_开头参数
         ' 
-        MTB_开头参数.AllowSmoothScroll = True
         MTB_开头参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_开头参数.BorderColor = Color.Transparent
         MTB_开头参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -64,6 +63,9 @@ Partial Class Form_v6_参数面板_在位置插入参数
         MTB_开头参数.MultiLine = True
         MTB_开头参数.Name = "MTB_开头参数"
         MTB_开头参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_开头参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_开头参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_开头参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_开头参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_开头参数.ShowLineNumbers = True
         MTB_开头参数.Size = New Size(726, 89)
@@ -86,7 +88,6 @@ Partial Class Form_v6_参数面板_在位置插入参数
         ' 
         ' MTB_之前参数
         ' 
-        MTB_之前参数.AllowSmoothScroll = True
         MTB_之前参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_之前参数.BorderColor = Color.Transparent
         MTB_之前参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -100,6 +101,9 @@ Partial Class Form_v6_参数面板_在位置插入参数
         MTB_之前参数.MultiLine = True
         MTB_之前参数.Name = "MTB_之前参数"
         MTB_之前参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_之前参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_之前参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_之前参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_之前参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_之前参数.ShowLineNumbers = True
         MTB_之前参数.Size = New Size(726, 89)
@@ -122,7 +126,6 @@ Partial Class Form_v6_参数面板_在位置插入参数
         ' 
         ' MTB_之后参数
         ' 
-        MTB_之后参数.AllowSmoothScroll = True
         MTB_之后参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_之后参数.BorderColor = Color.Transparent
         MTB_之后参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -136,6 +139,9 @@ Partial Class Form_v6_参数面板_在位置插入参数
         MTB_之后参数.MultiLine = True
         MTB_之后参数.Name = "MTB_之后参数"
         MTB_之后参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_之后参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_之后参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_之后参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_之后参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_之后参数.ShowLineNumbers = True
         MTB_之后参数.Size = New Size(726, 89)
@@ -144,7 +150,6 @@ Partial Class Form_v6_参数面板_在位置插入参数
         ' 
         ' MTB_最后参数
         ' 
-        MTB_最后参数.AllowSmoothScroll = True
         MTB_最后参数.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_最后参数.BorderColor = Color.Transparent
         MTB_最后参数.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
@@ -158,6 +163,9 @@ Partial Class Form_v6_参数面板_在位置插入参数
         MTB_最后参数.MultiLine = True
         MTB_最后参数.Name = "MTB_最后参数"
         MTB_最后参数.Padding = New Padding(10, 8, 10, 8)
+        MTB_最后参数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_最后参数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_最后参数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_最后参数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_最后参数.ShowLineNumbers = True
         MTB_最后参数.Size = New Size(726, 89)

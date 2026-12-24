@@ -20,6 +20,7 @@ Public Class 设置_v6
     Public Property 图形DX12Atlas并行命令录制 As Integer = 0
 
     Public Property 图形动画帧率 As Integer = 60
+    Public Property 图形平滑滚动 As Boolean = True
 
     Public Property 图形DX_HDR启用 As Integer = 0
     Public Property 图形DX_HDR显示档位 As Integer = 2
@@ -491,7 +492,8 @@ Public Class 设置_v6
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_SSAA分桶粒度, 实例对象.图形DX_SSAA缓存分桶粒度, 1)
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_渲染任务后台并发, 实例对象.图形DX渲染任务后台并发, 3)
         设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_DX12Atlas并行命令录制, 实例对象.图形DX12Atlas并行命令录制, 0)
-        Form_v6_设置_LakeUI性能选项.MCB_动画帧率.Text = 实例对象.图形动画帧率
+        Form_v6_设置_LakeUI性能选项.MCB_全局动画帧率.Text = 实例对象.图形动画帧率
+        设置组合框选中索引(Form_v6_设置_LakeUI性能选项.MCB_全局平滑滚动, If(实例对象.图形平滑滚动, 0, 1))
 
         设置组合框选中索引(Form_v6_设置_LakeUIHDR.MCB_HDR启用, 实例对象.图形DX_HDR启用, 0)
         设置组合框选中索引(Form_v6_设置_LakeUIHDR.MCB_HDR显示档位, 实例对象.图形DX_HDR显示档位, 2)

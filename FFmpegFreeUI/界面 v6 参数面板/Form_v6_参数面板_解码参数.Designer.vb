@@ -129,6 +129,9 @@ Partial Class Form_v6_参数面板_解码参数
         MTB_硬件解码设备参数值.Margin = New Padding(2)
         MTB_硬件解码设备参数值.Name = "MTB_硬件解码设备参数值"
         MTB_硬件解码设备参数值.Padding = New Padding(10, 0, 10, 0)
+        MTB_硬件解码设备参数值.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_硬件解码设备参数值.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_硬件解码设备参数值.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_硬件解码设备参数值.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_硬件解码设备参数值.Size = New Size(220, 32)
         MTB_硬件解码设备参数值.TabIndex = 4
@@ -295,6 +298,9 @@ Partial Class Form_v6_参数面板_解码参数
         MTB_CPU解码线程数.Margin = New Padding(2)
         MTB_CPU解码线程数.Name = "MTB_CPU解码线程数"
         MTB_CPU解码线程数.Padding = New Padding(10, 0, 10, 0)
+        MTB_CPU解码线程数.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_CPU解码线程数.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_CPU解码线程数.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
         MTB_CPU解码线程数.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
         MTB_CPU解码线程数.Size = New Size(100, 32)
         MTB_CPU解码线程数.TabIndex = 4
