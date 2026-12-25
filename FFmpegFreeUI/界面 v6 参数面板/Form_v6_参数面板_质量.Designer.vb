@@ -443,7 +443,7 @@ Partial Class Form_v6_参数面板_质量
         HtmlColorLabel2.Size = New Size(457, 32)
         HtmlColorLabel2.TabIndex = 16
         HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
-        HtmlColorLabel2.ToolTipText = "每个编码器（仅 crf/cq/global_quality）都有自己的质量值基准，要自己针对不同类型的内容慢慢调整，没有万金油的值；某些不支持 crf 的CPU编码器只能用 qp，qp 基本上对有编码器通用质量，如果编码器没有做特殊优化的话。可以在文本框里使用鼠标滚轮来快捷微调。"
+        HtmlColorLabel2.ToolTipText = "每个编码器（仅 crf/cq/global_quality）都有自己的质量值基准，要自己针对不同类型的内容慢慢调整，没有万金油的值；某些不支持 crf 的CPU编码器只能用 qp，qp 对所有编码器的基准几乎相同，如果编码器没有做特殊优化的话。"
         ' 
         ' MTB_质量值
         ' 
@@ -495,7 +495,7 @@ Partial Class Form_v6_参数面板_质量
         MCB_质量参数名称.Items.Add("-global_quality")
         MCB_质量参数名称.Items.Add("-qp")
         MCB_质量参数名称.Location = New Point(0, 10)
-        MCB_质量参数名称.Margin = New Padding(2, 2, 2, 2)
+        MCB_质量参数名称.Margin = New Padding(2)
         MCB_质量参数名称.Name = "MCB_质量参数名称"
         MCB_质量参数名称.Padding = New Padding(10, 0, 10, 0)
         MCB_质量参数名称.PrefixForeColor = Color.Orange
@@ -560,7 +560,7 @@ Partial Class Form_v6_参数面板_质量
         MCB_全局质量控制方式.Items.Add("恒定速率 CBR - 仅旧场景")
         MCB_全局质量控制方式.Items.Add("二次编码 TPE - 使用基础码率")
         MCB_全局质量控制方式.Location = New Point(0, 10)
-        MCB_全局质量控制方式.Margin = New Padding(2, 2, 2, 2)
+        MCB_全局质量控制方式.Margin = New Padding(2)
         MCB_全局质量控制方式.Name = "MCB_全局质量控制方式"
         MCB_全局质量控制方式.Padding = New Padding(10, 0, 10, 0)
         MCB_全局质量控制方式.PrefixForeColor = Color.Orange
@@ -581,7 +581,6 @@ Partial Class Form_v6_参数面板_质量
         HCL_质量.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HCL_质量.Dock = DockStyle.Top
         HCL_质量.ForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
-        HCL_质量.InfoIconColor = Color.DarkKhaki
         HCL_质量.InfoIconTextGap = 5
         HCL_质量.Location = New Point(20, 48)
         HCL_质量.Margin = New Padding(2)

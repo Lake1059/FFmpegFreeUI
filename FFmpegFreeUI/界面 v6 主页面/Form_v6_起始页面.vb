@@ -67,6 +67,9 @@ Public Class Form_v6_起始页面
 "
 
     Friend Const 动态剧场Markdown As String = "
+#### 2026/12/25   [全新官网](https://ffmpegfreeui.top/) 现已上线
+大肥鱼吃掉了2亿token喵~
+-----
 #### 2026/12   AOM 已发布 [SVT-AV2](https://github.com/AOMediaCodec/SVT-AV2)
 目前 ffmpeg 尚未提供支持，但此次新编码的推进速度远超历史，也许我们能够在 2027 年内方便地用上~
 -----
