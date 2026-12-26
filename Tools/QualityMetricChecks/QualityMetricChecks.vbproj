@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <OptionStrict>On</OptionStrict>
+    <RootNamespace>QualityMetricChecks</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FFmpegFreeUI\集成工具\画质评测统计.vb" Link="画质评测统计.vb" />
+  </ItemGroup>
+</Project>

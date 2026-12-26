@@ -10,6 +10,7 @@ Public Class Form_v6_集成工具_质量评测图表
         Public Property 每帧帧号 As New List(Of Integer)
         Public Property 评测帧率 As Double
         Public Property 评测起始秒数 As Double
+        Public Property 原始首帧号 As Integer
     End Class
 
     Private 数据提供器 As Func(Of String, Dictionary(Of String, 图表序列数据)) = Nothing
@@ -87,9 +88,8 @@ Public Class Form_v6_集成工具_质量评测图表
         Dim data = TryCast(series.Tag, 图表序列数据)
         If data Is Nothing OrElse categoryIndex < 0 OrElse categoryIndex >= series.Points.Count Then Return Nothing
         Dim frameNumber = CInt(series.Points(categoryIndex).Tag)
-        Dim timestamp = 格式化帧时间戳(frameNumber, data.评测帧率, data.评测起始秒数)
-        Dim scoreFormat = If(String.Equals(获取当前指标(), "SSIM", StringComparison.OrdinalIgnoreCase), "0.00000000", "0.000")
-        Return $"文件：{series.Name}{vbLf}第 {frameNumber + 1} 帧 - 时间戳：{timestamp}{vbLf}评测分数：{value.ToString(scoreFormat, CultureInfo.InvariantCulture)}"
+        Dim timestamp = 格式化帧时间戳(frameNumber - data.原始首帧号, data.评测帧率, data.评测起始秒数)
+        Return $"文件：{series.Name}{vbLf}第 {frameNumber + 1} 帧 - 时间戳：{timestamp}{vbLf}评测分数：{取有效位(value, 5)}"
     End Function
 
     Private Shared Function 格式化帧时间戳(frameNumber As Integer, frameRate As Double, startSeconds As Double) As String
@@ -148,7 +148,7 @@ Public Class Form_v6_集成工具_质量评测图表
 
             ' 按实际帧号合并分类；不同子采样间隔的成绩仍在同一帧上对齐。
             Dim frameNumbers = seriesData.Values.Where(Function(data) data IsNot Nothing).
-                SelectMany(Function(data) data.每帧帧号).Distinct().OrderBy(Function(i) i).ToArray()
+                SelectMany(Function(data) data.每帧帧号.Select(Function(i) data.原始首帧号 + i)).Distinct().OrderBy(Function(i) i).ToArray()
             Dim categoryIndices = frameNumbers.Select(Function(frame, index) (Frame:=frame, Index:=index)).
                 ToDictionary(Function(pair) pair.Frame, Function(pair) pair.Index)
             Ultra2DChart1.SetCategories(frameNumbers.Select(Function(i) (i + 1).ToString(CultureInfo.InvariantCulture)).ToArray())
@@ -158,7 +158,7 @@ Public Class Form_v6_集成工具_质量评测图表
                 If entry.Value Is Nothing Then Continue For
                 Dim values = Enumerable.Repeat(Double.NaN, frameNumbers.Length).ToArray()
                 For i = 0 To Math.Min(entry.Value.每帧数据.Count, entry.Value.每帧帧号.Count) - 1
-                    values(categoryIndices(entry.Value.每帧帧号(i))) = 转换图表值(entry.Value.每帧数据(i))
+                    values(categoryIndices(entry.Value.原始首帧号 + entry.Value.每帧帧号(i))) = 转换图表值(entry.Value.每帧数据(i))
                 Next
                 Dim series = Ultra2DChart1.AddSeries(entry.Key, Ultra2DChart.ChartSeriesTypeEnum.Line, values)
                 series.Tag = entry.Value
@@ -236,10 +236,7 @@ Public Class Form_v6_集成工具_质量评测图表
         For i = values.Count - 1 To 0 Step -1
             Dim value = values(i)
             If Double.IsNaN(value) OrElse Double.IsInfinity(value) Then Continue For
-            If String.Equals(metric, "SSIM", StringComparison.OrdinalIgnoreCase) Then
-                Return value.ToString("0.00000000", CultureInfo.InvariantCulture)
-            End If
-            Return value.ToString("0.000", CultureInfo.InvariantCulture)
+            Return 取有效位(value, 5)
         Next
         Return ""
     End Function
