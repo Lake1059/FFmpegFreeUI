@@ -35,6 +35,7 @@ Public NotInheritable Class 比特率可视化数据核心
         Public Property 时长秒 As Double = Double.NaN
         Public Property 字节数 As Long
         Public Property 关键帧 As Boolean
+        Public Property 用解码时间 As Boolean
     End Class
 
     Public Class 采样点
@@ -116,6 +117,15 @@ Public NotInheritable Class 比特率可视化数据核心
         Return result
     End Function
 
+    ' 评测只需要第一条视频流，不保留音频包。沿用当前功能指定的 ffprobe。
+    Friend Shared Function 逐包读取视频Async(path As String, probe As String, consume As Action(Of 包信息), token As CancellationToken) As Task
+        Return 执行逐行探测Async({"-v", "error", "-select_streams", "v:0", "-show_packets",
+            "-show_entries", "packet=stream_index,pts_time,dts_time,duration_time,size,flags", "-of", "compact=p=0:nk=0", path},
+            Sub(line)
+                If line.StartsWith("stream_index=", StringComparison.Ordinal) Then consume(解析包(line))
+            End Sub, token, Nothing, Nothing, probe)
+    End Function
+
     Private Shared Function 解析紧凑字段(line As String) As Dictionary(Of String, String)
         Dim fields As New Dictionary(Of String, String)(StringComparer.Ordinal)
         For Each part In line.Split("|"c)
@@ -133,11 +143,13 @@ Public NotInheritable Class 比特率可视化数据核心
         Dim raw As String = Nothing
         If Not fields.TryGetValue("stream_index", raw) OrElse Not Integer.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, index) Then Return Nothing
         If Not fields.TryGetValue("size", raw) OrElse Not Long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, bytes) OrElse bytes < 0 Then Return Nothing
+        Dim usedDts = False
         If Not fields.TryGetValue("pts_time", raw) OrElse Not Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, timestamp) Then
+            usedDts = True
             If Not fields.TryGetValue("dts_time", raw) OrElse Not Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, timestamp) Then Return Nothing
         End If
         If Not Double.IsFinite(timestamp) Then Return Nothing
-        Dim packet As New 包信息 With {.流索引 = index, .字节数 = bytes, .时间秒 = timestamp}
+        Dim packet As New 包信息 With {.用解码时间 = usedDts, .流索引 = index, .字节数 = bytes, .时间秒 = timestamp}
         If fields.TryGetValue("duration_time", raw) Then
             Dim duration As Double
             If Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, duration) AndAlso Double.IsFinite(duration) AndAlso duration > 0 Then packet.时长秒 = duration
@@ -239,16 +251,19 @@ Public NotInheritable Class 比特率可视化数据核心
     End Function
 
     Private Shared Async Function 执行逐行探测Async(arguments As IEnumerable(Of String), onLine As Action(Of String), token As CancellationToken,
-                                                progress As IProgress(Of Long), getCount As Func(Of Long)) As Task
+                                                progress As IProgress(Of Long), getCount As Func(Of Long), Optional probe As String = Nothing) As Task
         Dim lastReport = Environment.TickCount64
-        Using process As New Process With {.StartInfo = 创建进程(arguments)}
+        Dim startInfo = 创建进程(arguments)
+        If Not String.IsNullOrEmpty(probe) Then startInfo.FileName = probe
+        Using process As New Process With {.StartInfo = startInfo}
             token.ThrowIfCancellationRequested()
             process.Start()
             Using registration = token.Register(Sub() 终止进程(process))
-                Dim stderrTask = process.StandardError.ReadToEndAsync(token)
+                Dim stderrTask = process.StandardError.ReadToEndAsync()
                 Try
                     While True
-                        Dim line = Await process.StandardOutput.ReadLineAsync(token).ConfigureAwait(False)
+                        Dim line = Await process.StandardOutput.ReadLineAsync().ConfigureAwait(False)
+                        token.ThrowIfCancellationRequested()
                         If line Is Nothing Then Exit While
                         onLine(line)
                         If progress IsNot Nothing AndAlso Environment.TickCount64 - lastReport >= 250 Then
@@ -256,12 +271,14 @@ Public NotInheritable Class 比特率可视化数据核心
                             progress.Report(getCount())
                         End If
                     End While
-                    Await process.WaitForExitAsync(token).ConfigureAwait(False)
+                    Await process.WaitForExitAsync().ConfigureAwait(False)
                     Dim errorText = Await stderrTask.ConfigureAwait(False)
+                    token.ThrowIfCancellationRequested()
                     If process.ExitCode <> 0 Then Throw New InvalidOperationException(If(String.IsNullOrWhiteSpace(errorText), "ffprobe 读取数据失败", errorText.Trim()))
                     progress?.Report(getCount())
                 Catch
                     终止进程(process)
+                    process.WaitForExit()
                     Throw
                 End Try
             End Using
