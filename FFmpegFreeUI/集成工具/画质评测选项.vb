@@ -4,7 +4,7 @@ Imports LakeUI
 Partial Public Class Form_v6_集成工具_质量评测
     Private Shared ReadOnly 默认上限 As String() = {"0.1", "0.001", "0.1", "0.1"}
     Private ReadOnly 阈值框 As New Dictionary(Of 指标类型, ModernTextBox)
-    Private ReadOnly 抽样项目 As New HashSet(Of 指标类型)
+    Private ReadOnly 抽样项目 As New HashSet(Of 指标类型) From {指标类型.SSIM, 指标类型.VMAF, 指标类型.XPSNR}
     Private ReadOnly 横线 As New Dictionary(Of 指标类型, ExcellentProgressBar)
     Private ReadOnly 上限标签 As New HtmlColorLabel With {.Name = "上限标签", .TextAlign = HtmlColorLabel.TextAlignEnum.MiddleRight}
     Private ReadOnly 去头尾 As New ModernCheckBox With {.Name = "MCB_掐头去尾", .Text = "掐头去尾"}
@@ -57,6 +57,9 @@ Partial Public Class Form_v6_集成工具_质量评测
         For Each metric In 全部指标
             Dim current = metric
             Dim box = 获取指标复选框(current)
+            ' 对勾仅表示全量，横线由抽样项目集合控制。
+            box.Checked = False
+            box.ClickAnywhere = True
             box.Dock = DockStyle.None
             box.AutoSize = False
             box.Padding = Padding.Empty
@@ -78,9 +81,7 @@ Partial Public Class Form_v6_集成工具_质量评测
             AddHandler box.CheckedChanged, Sub() 切换评测状态(current)
             AddHandler box.MouseMove, Sub(sender, e) 显示指标说明(current, box.PointToScreen(e.Location))
             AddHandler box.MouseLeave, Sub() 指标提示窗?.Hide()
-            AddHandler input.Leave, Sub()
-                                        If 整理阈值(input) Then 选项已更改()
-                                    End Sub
+            AddHandler input.Leave, Sub() 整理阈值(input)
         Next
         For Each opt In {去头尾, 去极值}
             opt.AutoSize = False
@@ -94,7 +95,6 @@ Partial Public Class Form_v6_集成工具_质量评测
             opt.BoxCheckedBackColor = MCB_PSNR.BoxCheckedBackColor
             opt.BoxUncheckedBackColor = MCB_PSNR.BoxUncheckedBackColor
             Panel3.Controls.Add(opt)
-            AddHandler opt.CheckedChanged, Sub() 选项已更改()
         Next
         头尾说明.ToolTipText = "原片满 30 分钟时，开头和结尾各略过 5 分钟，并排除切点所在且短于 360 秒的关键帧组。片头、片尾独立判断，手填的一端直接按时间戳评测。取消勾选后，留空的一端保留到文件边界。"
         极值说明.ToolTipText = "原片满 10 分钟时，每项成绩分别按分数排序，去除最高和最低各 5% 的权重。全量和抽样均适用，不改变区间码率。"
@@ -105,8 +105,6 @@ Partial Public Class Form_v6_集成工具_质量评测
             helpLabel.InfoIconTextGap = 0
             Panel3.Controls.Add(helpLabel)
         Next
-        AddHandler MTB_片头时间戳.TextChanged, Sub() 选项已更改()
-        AddHandler MTB_片尾时间戳.TextChanged, Sub() 选项已更改()
         AddHandler Panel3.SizeChanged, Sub() 排列评测选项()
         For Each ctrl As Control In Panel2.Controls
             ctrl.Dock = DockStyle.None
@@ -114,7 +112,12 @@ Partial Public Class Form_v6_集成工具_质量评测
         AddHandler Panel2.SizeChanged, Sub() 排列时间戳()
         排列时间戳()
         排列评测选项()
+        For Each metric In 全部指标
+            更新指标外观(metric, False)
+        Next
+        刷新Vmaf附加状态()
         Panel3.ResumeLayout()
+        正在同步选项 = False
     End Sub
 
     ' 时间戳与评测选项共用文字右边界和输入列，只有前两行在文字后放说明图标。
@@ -198,18 +201,6 @@ Partial Public Class Form_v6_集成工具_质量评测
         mark.Value = If(sample, mark.Maximum, mark.Minimum)
     End Sub
 
-    Private Sub 恢复选项完成()
-        上次汇总方式 = 获取下拉框文本(MCB_Pooling, "mean")
-        上次抽帧间隔 = 获取下拉框文本(MCB_SubSample, "1")
-        For Each metric In 全部指标
-            Dim sample = 抽样项目.Contains(metric)
-            If sample Then 获取指标复选框(metric).Checked = False
-            更新指标外观(metric, False)
-        Next
-        刷新Vmaf附加状态()
-        正在同步选项 = False
-    End Sub
-
     Private Sub 切换评测状态(metric As 指标类型)
         If 正在同步选项 OrElse 正在评测 Then Return
         Dim box = 获取指标复选框(metric)
@@ -235,7 +226,6 @@ Partial Public Class Form_v6_集成工具_质量评测
         Finally
             正在同步选项 = False
         End Try
-        选项已更改()
     End Sub
 
     Private Sub 刷新Vmaf附加状态()
@@ -246,10 +236,6 @@ Partial Public Class Form_v6_集成工具_质量评测
         End If
         MCB_Pooling.Enabled = Not locked AndAlso Not 正在评测
         MCB_SubSample.Enabled = MCB_Pooling.Enabled
-    End Sub
-
-    Private Sub 选项已更改()
-        If Not 正在同步选项 AndAlso Not 正在评测 Then 原视频路径已更改(Me, EventArgs.Empty)
     End Sub
 
     Private Shared Function 整理阈值(input As ModernTextBox) As Boolean

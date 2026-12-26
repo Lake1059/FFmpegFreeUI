@@ -21,8 +21,6 @@ Public Class Form_v6_集成工具_质量评测
 
     Private 取消令牌源 As CancellationTokenSource = Nothing
     Private 正在评测 As Boolean = False
-    Private 页面状态保存计时器 As System.Windows.Forms.Timer
-    Private 页面宿主窗体 As Form
     Private 最后动态图表刷新Tick As Long = 0
     Private ReadOnly 评测记录锁 As New Object()
     Private 当前评测记录 As StringBuilder = Nothing
@@ -92,7 +90,7 @@ Public Class Form_v6_集成工具_质量评测
         Public Property 帧间隔 As Integer = 1
         Public Property 已处理帧数 As Integer = 0
         Public Property 错误信息 As String = ""
-        ' 仅供运行中已打开的图表读取，失败、取消或发布最终数据时释放，不写入会话。
+        ' 仅供运行中已打开的图表读取，失败、取消或发布最终数据时释放。
         Public Property 预览帧 As List(Of 帧成绩)
         Public ReadOnly Property 数据锁 As New Object()
         Public Property 实际模型 As String = ""
@@ -130,47 +128,6 @@ Public Class Form_v6_集成工具_质量评测
         Public Property 汇总值 As Double = Double.NaN
     End Class
 
-    Private Class 页面状态结果
-        Public Property 成功 As Boolean
-        Public Property 误差 As Double?
-        Public Property 总帧数 As Integer
-        Public Property 抽样 As Boolean
-        <System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals)>
-        Public Property 汇总值 As Double
-        Public Property 每帧数据 As New List(Of Double)
-        Public Property 每帧帧号 As New List(Of Integer)
-        Public Property 评测帧率 As Double = 0
-        Public Property 评测起始秒数 As Double = 0
-        Public Property 原始首帧号 As Integer
-        Public Property 帧间隔 As Integer = 0
-        Public Property 已处理帧数 As Integer
-        Public Property 错误信息 As String = ""
-        Public Property 实际模型 As String = ""
-        Public Property 模型说明 As String = ""
-    End Class
-    Private Class 页面状态文件
-        Public Property 文件路径 As String = ""
-        Public Property 体积或码率 As String = ""
-        Public Property 状态 As String = "未评测"
-        Public Property 最近错误 As String = ""
-        Public Property 指标结果 As New Dictionary(Of String, 页面状态结果)
-    End Class
-    Private Class 页面状态
-        Public Property 原视频 As String = ""
-        Public Property Vmaf模型 As String = ""
-        Public Property Pooling As String = ""
-        Public Property SubSample As String = ""
-        Public Property VmafCuda As Boolean
-        Public Property 抽样上限 As New Dictionary(Of String, String)
-        Public Property 抽样 As New HashSet(Of String)
-        Public Property 掐头去尾 As Boolean = True
-        Public Property 去极值 As Boolean = True
-        Public Property 片头 As String = ""
-        Public Property 片尾 As String = ""
-        Public Property 指标 As New Dictionary(Of String, Boolean)
-        Public Property 文件 As New List(Of 页面状态文件)
-    End Class
-
     Private Sub Form_v6_集成工具_质量评测_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         最后评测记录 = ""
         初始化控件()
@@ -183,16 +140,6 @@ Public Class Form_v6_集成工具_质量评测
         绑定文件拖入(Panel6, False)
         调整列宽()
         调整底部按钮布局()
-        Dim parentControl = Parent
-        While parentControl IsNot Nothing
-            If TypeOf parentControl Is Form Then 页面宿主窗体 = DirectCast(parentControl, Form)
-            parentControl = parentControl.Parent
-        End While
-        If 页面宿主窗体 IsNot Nothing Then
-            AddHandler 页面宿主窗体.FormClosing, AddressOf 页面宿主窗体_FormClosing
-        End If
-        恢复页面状态()
-        恢复选项完成()
         AddHandler 界面主题_v6.主题已更改, AddressOf 刷新全部评分颜色
         AddHandler 界面主题_v6.主题已更改, AddressOf 刷新评测配色
     End Sub
@@ -201,10 +148,6 @@ Public Class Form_v6_集成工具_质量评测
         指标提示窗?.Dispose()
         RemoveHandler 界面主题_v6.主题已更改, AddressOf 刷新全部评分颜色
         RemoveHandler 界面主题_v6.主题已更改, AddressOf 刷新评测配色
-        If 页面宿主窗体 IsNot Nothing Then
-            RemoveHandler 页面宿主窗体.FormClosing, AddressOf 页面宿主窗体_FormClosing
-            页面宿主窗体 = Nothing
-        End If
     End Sub
 
     <CodeAnalysis.SuppressMessage("Performance", "CA1861:不要将常量数组作为参数", Justification:="<挂起>")>
@@ -221,13 +164,6 @@ Public Class Form_v6_集成工具_质量评测
             "VMAF（视频多方法评估融合）：通过模型融合多种画质特征来预测主观观感，通常为 0～100 分，越高越好。经验参考：低于 70 较差；70～80 一般；80～90 良好；90～95 高质量；95 分及以上通常接近视觉无损。分数会受模型、Pooling、抽样比例、内容类型和观看条件影响；比较多个文件时应使用相同模型与设置，100 分也不代表所有场景下绝对无差异。",
             "XPSNR（扩展感知峰值信噪比）：在 PSNR 基础上按局部纹理和人眼可见度对误差加权，以 dB 表示，数值越高越好，完全一致时为无穷大。经验参考：低于 30 dB 通常较差；30～35 dB 尚可；35～40 dB 良好；40～50 dB 优秀；高于 50 dB 接近无损。它通常比普通 PSNR 更符合感知质量，但没有跨内容通用的绝对门槛，应主要用于同一原片、相同处理条件下的方案对比。"
         })
-
-        For Each metric In 全部指标
-            Dim checkBox = 获取指标复选框(metric)
-            If checkBox Is Nothing Then Continue For
-            checkBox.Checked = True
-            checkBox.ClickAnywhere = True
-        Next
 
         可用Vmaf模型 = 构建Vmaf模型显示项(Nothing, False)
         MCB_模型选择.ReplaceDisplayItems(可用Vmaf模型)
@@ -1074,172 +1010,6 @@ Public Class Form_v6_集成工具_质量评测
             最后评测记录 = 当前评测记录.ToString()
             当前评测记录 = Nothing
         End SyncLock
-        ' 每轮评测结束即保存当前列表状态，与是否手动导出无关。
-        保存页面状态()
-    End Sub
-
-    Private Sub 原视频路径已更改(sender As Object, e As EventArgs) Handles MTB_原视频文件路径.TextChanged
-        If 页面状态保存计时器 Is Nothing Then
-            页面状态保存计时器 = New System.Windows.Forms.Timer With {.Interval = 600}
-            AddHandler 页面状态保存计时器.Tick, AddressOf 页面状态保存计时器_Tick
-        End If
-
-        页面状态保存计时器.Stop()
-        页面状态保存计时器.Start()
-    End Sub
-
-    Private Sub 页面状态保存计时器_Tick(sender As Object, e As EventArgs)
-        页面状态保存计时器.Stop()
-        保存页面状态()
-    End Sub
-
-    Private Sub 页面宿主窗体_FormClosing(sender As Object, e As FormClosingEventArgs)
-        保存待处理页面状态()
-    End Sub
-
-    Private Sub 保存待处理页面状态()
-        If 页面状态保存计时器 Is Nothing OrElse Not 页面状态保存计时器.Enabled Then Return
-        页面状态保存计时器.Stop()
-        保存页面状态()
-    End Sub
-
-    Private Sub 保存页面状态()
-        Try
-            Dim state As New 页面状态 With {
-                .原视频 = MTB_原视频文件路径.Text,
-                .Vmaf模型 = MCB_模型选择.SelectedModelValue,
-                .Pooling = If(抽样项目.Contains(指标类型.VMAF), 上次汇总方式, MCB_Pooling.Text),
-                .SubSample = If(抽样项目.Contains(指标类型.VMAF), 上次抽帧间隔, MCB_SubSample.Text),
-                .片头 = MTB_片头时间戳.Text,
-                .片尾 = MTB_片尾时间戳.Text,
-                .掐头去尾 = 去头尾.Checked,
-                .去极值 = 去极值.Checked,
-                .VmafCuda = MCB_模型选择.SelectedUsesCuda
-            }
-
-            For Each metric In 全部指标
-                state.指标(获取指标名称(metric)) = 获取指标复选框(metric).Checked
-                state.抽样上限(metric.ToString()) = 阈值框(metric).Text
-                If 抽样项目.Contains(metric) Then state.抽样.Add(metric.ToString())
-            Next
-
-            For Each item In UltraDetailListView1.Items
-                Dim data = 获取项数据(item)
-                Dim savedFile As New 页面状态文件 With {
-                    .文件路径 = data.文件路径,
-                    .体积或码率 = data.体积或码率,
-                    .状态 = data.状态,
-                    .最近错误 = data.最近错误
-                }
-
-                For Each entry In data.指标结果
-                    Dim result = entry.Value
-                    If result Is Nothing Then Continue For
-
-                    ' 未成功的结果没有可保存的分数，避免 NaN 阻断错误记录的序列化。
-                    Dim savedResult As New 页面状态结果 With {
-                        .成功 = result.成功,
-                        .汇总值 = If(result.成功, result.汇总值, 0.0),
-                        .误差 = result.误差, .总帧数 = result.总帧数, .抽样 = result.抽样,
-                        .已处理帧数 = result.已处理帧数,
-                        .错误信息 = result.错误信息,
-                        .实际模型 = result.实际模型,
-                        .模型说明 = result.模型说明
-                    }
-
-                    SyncLock result.数据锁
-                        ' 每项完成后一次性发布整组帧数据，后续覆盖会新建结果对象。
-                        savedResult.每帧数据 = result.每帧数据
-                        savedResult.每帧帧号 = result.每帧帧号
-                        savedResult.原始首帧号 = result.原始首帧号
-                        savedResult.评测帧率 = result.评测帧率
-                        savedResult.评测起始秒数 = result.评测起始秒数
-                        savedResult.帧间隔 = result.帧间隔
-                    End SyncLock
-
-                    savedFile.指标结果(获取指标名称(entry.Key)) = savedResult
-                Next
-
-                state.文件.Add(savedFile)
-            Next
-
-            设置_v6.实例对象.质量评测页面状态 = JsonSerializer.Serialize(state, JsonSO)
-            设置_v6.后台保存设置()
-        Catch
-        End Try
-    End Sub
-
-    Private Sub 恢复页面状态()
-        Try
-            Dim raw = 设置_v6.实例对象?.质量评测页面状态
-            If String.IsNullOrWhiteSpace(raw) Then Exit Sub
-            Dim state = JsonSerializer.Deserialize(Of 页面状态)(raw, JsonSO)
-            If state Is Nothing Then Exit Sub
-            MTB_原视频文件路径.Text = state.原视频
-            ' 每次打开页面均使用 AUTO；旧设置中的具体模型不能覆盖默认值。
-            MCB_模型选择.SelectedIndex = MCB_模型选择.FirstModelIndex
-            MCB_Pooling.Text = state.Pooling
-            MCB_SubSample.Text = state.SubSample
-            MTB_片头时间戳.Text = state.片头
-            MTB_片尾时间戳.Text = state.片尾
-            去头尾.Checked = state.掐头去尾
-            去极值.Checked = state.去极值
-            For Each metric In 全部指标
-                Dim isChecked As Boolean
-                If state.指标 IsNot Nothing AndAlso state.指标.TryGetValue(获取指标名称(metric), isChecked) Then
-                    获取指标复选框(metric).Checked = isChecked
-                End If
-                Dim threshold As String = Nothing
-                If state.抽样上限 IsNot Nothing AndAlso state.抽样上限.TryGetValue(metric.ToString(), threshold) Then
-                    阈值框(metric).Text = threshold
-                    If Not 整理阈值(阈值框(metric)) Then 阈值框(metric).Text = 默认上限(metric)
-                End If
-                If state.抽样 IsNot Nothing AndAlso state.抽样.Contains(metric.ToString()) Then 抽样项目.Add(metric)
-            Next
-            For Each savedFile In If(state.文件, New List(Of 页面状态文件))
-                If savedFile Is Nothing OrElse Not File.Exists(savedFile.文件路径) Then Continue For
-
-                Dim item = 创建文件项(savedFile.文件路径)
-                Dim data = 获取项数据(item)
-                data.状态 = savedFile.状态
-                If Not String.IsNullOrWhiteSpace(savedFile.体积或码率) Then
-                    data.体积或码率 = savedFile.体积或码率
-                    item.SubItems(码率列).Text = data.体积或码率
-                End If
-                data.最近错误 = savedFile.最近错误
-
-                For Each entry In If(savedFile.指标结果, New Dictionary(Of String, 页面状态结果))
-                    Dim metric As 指标类型
-                    If entry.Value Is Nothing OrElse Not [Enum].TryParse(entry.Key, metric) Then Continue For
-
-                    Dim savedResult = entry.Value
-                    Dim result As New 指标结果数据 With {
-                        .成功 = savedResult.成功,
-                        .汇总值 = If(savedResult.成功, savedResult.汇总值, Double.NaN),
-                        .误差 = savedResult.误差, .总帧数 = savedResult.总帧数, .抽样 = savedResult.抽样,
-                        .已处理帧数 = savedResult.已处理帧数,
-                        .错误信息 = savedResult.错误信息,
-                        .每帧数据 = If(savedResult.每帧数据, New List(Of Double)),
-                        .实际模型 = savedResult.实际模型,
-                        .模型说明 = savedResult.模型说明,
-                        .每帧帧号 = If(savedResult.每帧帧号, New List(Of Integer)),
-                        .评测帧率 = savedResult.评测帧率,
-                        .评测起始秒数 = savedResult.评测起始秒数,
-                        .原始首帧号 = savedResult.原始首帧号,
-                        .帧间隔 = If(savedResult.帧间隔 > 0,
-                                     savedResult.帧间隔,
-                                     If(metric = 指标类型.VMAF, 获取Vmaf帧间隔(state.SubSample), 1))
-                    }
-
-                    data.指标结果(metric) = result
-                    设置指标文本(item, metric, 获取指标文本(metric, result, "未评测"))
-                Next
-
-                UltraDetailListView1.Items.Add(item)
-            Next
-            刷新列表布局和图表()
-        Catch
-        End Try
     End Sub
 
     Private Async Function 开始评测Async(token As CancellationToken, metrics As List(Of 指标类型), itemsToRun As List(Of UltraDetailListView.ListItem), overwriteDecision As 覆盖已有成绩决策) As Task
@@ -1870,7 +1640,6 @@ Public Class Form_v6_集成工具_质量评测
             If d.ShowDialog(Me) <> DialogResult.OK Then Exit Sub
             File.WriteAllText(d.FileName, report, New UTF8Encoding(False))
             最后评测记录 = report
-            保存页面状态()
             ExFloatingTip(MB_导出记录, "已导出记录", 1200)
         End Using
     End Sub
@@ -2243,11 +2012,6 @@ Public Class Form_v6_集成工具_质量评测
     End Function
 
     Private Sub Form_v6_集成工具_质量评测_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
-        If 页面状态保存计时器 IsNot Nothing Then
-            保存待处理页面状态()
-            页面状态保存计时器.Dispose()
-            页面状态保存计时器 = Nothing
-        End If
         取消当前评测()
         Form_v6_集成工具_质量评测图表.关闭当前图表()
     End Sub
