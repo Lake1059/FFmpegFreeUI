@@ -67,11 +67,10 @@
     <Reference Include="LakeUI" Condition="Exists('$(LakeUIAssembly)')">
       <HintPath>$(LakeUIAssembly)</HintPath>
     </Reference>
-    <Reference Include="LakeUI">
+    <Reference Include="LakeUI" Condition="!Exists('$(LakeUIAssembly)') And Exists('$(LakeUIProject)')">
       <HintPath>..\..\LakeUI\LakeUI\bin\Debug\net11.0-windows10.0.17763.0\LakeUI.dll</HintPath>
     </Reference>
-    <PackageReference Include="Vortice.Direct3D12" Version="3.8.3" Condition="Exists('$(LakeUIAssembly)')" />
-    <PackageReference Include="LakeUI" Version="5.501" Condition="!Exists('$(LakeUIAssembly)') And !Exists('$(LakeUIProject)')" />
+    <PackageReference Include="LakeUI" Version="5.606" Condition="!Exists('$(LakeUIAssembly)') And !Exists('$(LakeUIProject)')" />
   </ItemGroup>
 
   <ItemGroup>

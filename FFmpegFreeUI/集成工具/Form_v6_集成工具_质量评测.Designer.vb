@@ -23,6 +23,7 @@ Partial Class Form_v6_集成工具_质量评测
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim ListColumn1 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
+        Dim SizeColumn As New LakeUI.UltraDetailListView.ListColumn()
         Dim ListColumn2 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
         Dim ListColumn3 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
         Dim ListColumn4 As LakeUI.UltraDetailListView.ListColumn = New LakeUI.UltraDetailListView.ListColumn()
@@ -63,9 +64,9 @@ Partial Class Form_v6_集成工具_质量评测
         MCB_PSNR = New LakeUI.ModernCheckBox()
         HtmlColorLabel4 = New LakeUI.HtmlColorLabel()
         Panel2 = New LakeUI.ModernPanel()
-        MTB_从头开始 = New LakeUI.ModernTextBox()
+        MTB_片尾时间戳 = New LakeUI.ModernTextBox()
         HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
-        MTB_评测时长 = New LakeUI.ModernTextBox()
+        MTB_片头时间戳 = New LakeUI.ModernTextBox()
         HtmlColorLabel3 = New LakeUI.HtmlColorLabel()
         Panel1 = New LakeUI.ModernPanel()
         MTB_原视频文件路径 = New LakeUI.ModernTextBox()
@@ -93,8 +94,8 @@ Partial Class Form_v6_集成工具_质量评测
         ModernPanel1.Controls.Add(HtmlColorLabel8)
         ModernPanel1.Controls.Add(Panel4)
         ModernPanel1.Controls.Add(Panel5)
-        ModernPanel1.Controls.Add(Panel3)
         ModernPanel1.Controls.Add(Panel2)
+        ModernPanel1.Controls.Add(Panel3)
         ModernPanel1.Controls.Add(Panel1)
         ModernPanel1.Controls.Add(HtmlColorLabel1)
         ModernPanel1.Dock = DockStyle.Fill
@@ -112,6 +113,8 @@ Partial Class Form_v6_集成工具_质量评测
         UltraDetailListView1.BorderSize = 0
         ListColumn1.Text = "文件"
         ListColumn1.Width = 350
+        SizeColumn.Text = "码率/体积"
+        SizeColumn.Width = 110
         ListColumn2.Text = "PSNR"
         ListColumn2.Width = 80
         ListColumn3.Text = "SSIM"
@@ -121,6 +124,7 @@ Partial Class Form_v6_集成工具_质量评测
         ListColumn5.Text = "XPSNR"
         ListColumn5.Width = 80
         UltraDetailListView1.Columns.Add(ListColumn1)
+        UltraDetailListView1.Columns.Add(SizeColumn)
         UltraDetailListView1.Columns.Add(ListColumn2)
         UltraDetailListView1.Columns.Add(ListColumn3)
         UltraDetailListView1.Columns.Add(ListColumn4)
@@ -547,10 +551,10 @@ Partial Class Form_v6_集成工具_质量评测
         Panel3.Controls.Add(MCB_PSNR)
         Panel3.Controls.Add(HtmlColorLabel4)
         Panel3.Dock = DockStyle.Top
-        Panel3.Location = New Point(20, 127)
+        Panel3.Location = New Point(20, 85)
         Panel3.Name = "Panel3"
         Panel3.Padding = New Padding(0, 10, 0, 0)
-        Panel3.Size = New Size(777, 42)
+        Panel3.Size = New Size(777, 84)
         Panel3.TabIndex = 7
         ' 
         ' MCB_XPSNR
@@ -630,14 +634,14 @@ Partial Class Form_v6_集成工具_质量评测
         HtmlColorLabel4.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HtmlColorLabel4.Dock = DockStyle.Left
         HtmlColorLabel4.InfoIconSizeRatio = 0.8F
-        HtmlColorLabel4.InfoIconTextGap = 8
+        HtmlColorLabel4.InfoIconTextGap = 6
         HtmlColorLabel4.Location = New Point(0, 10)
         HtmlColorLabel4.Margin = New Padding(2)
         HtmlColorLabel4.Name = "HtmlColorLabel4"
         HtmlColorLabel4.Size = New Size(130, 32)
         HtmlColorLabel4.TabIndex = 14
         HtmlColorLabel4.Text = "<span style=""font-size:11; color:Silver"">要评测的项目</span>"
-        HtmlColorLabel4.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleLeft
+        HtmlColorLabel4.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleRight
         HtmlColorLabel4.ToolTipMaxWidth = 500
         ' 
         ' Panel2
@@ -645,71 +649,70 @@ Partial Class Form_v6_集成工具_质量评测
         Panel2.BackColor = Color.Transparent
         Panel2.BackColor1 = Color.Transparent
         Panel2.BorderSize = 0
-        Panel2.Controls.Add(MTB_从头开始)
+        Panel2.Controls.Add(MTB_片尾时间戳)
         Panel2.Controls.Add(HtmlColorLabel2)
-        Panel2.Controls.Add(MTB_评测时长)
+        Panel2.Controls.Add(MTB_片头时间戳)
         Panel2.Controls.Add(HtmlColorLabel3)
         Panel2.Dock = DockStyle.Top
-        Panel2.Location = New Point(20, 85)
+        Panel2.Location = New Point(20, 169)
         Panel2.Name = "Panel2"
         Panel2.Padding = New Padding(0, 10, 0, 0)
         Panel2.Size = New Size(777, 42)
-        Panel2.TabIndex = 6
-        ' 
-        ' MTB_从头开始
-        ' 
-        MTB_从头开始.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.BorderColor = Color.Transparent
-        MTB_从头开始.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.BorderRadius = 10
-        MTB_从头开始.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.Dock = DockStyle.Left
-        MTB_从头开始.Location = New Point(470, 10)
-        MTB_从头开始.Margin = New Padding(2)
-        MTB_从头开始.Name = "MTB_从头开始"
-        MTB_从头开始.Padding = New Padding(10, 0, 10, 0)
-        MTB_从头开始.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_从头开始.Size = New Size(150, 32)
-        MTB_从头开始.TabIndex = 15
-        MTB_从头开始.WaterText = "不写 = 从头开始"
-        MTB_从头开始.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        Panel2.TabIndex = 8
+        '
+        ' MTB_片尾时间戳
+        '
+        MTB_片尾时间戳.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.BorderColor = Color.Transparent
+        MTB_片尾时间戳.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.BorderRadius = 10
+        MTB_片尾时间戳.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.Dock = DockStyle.Left
+        MTB_片尾时间戳.Location = New Point(460, 10)
+        MTB_片尾时间戳.Margin = New Padding(2)
+        MTB_片尾时间戳.Name = "MTB_片尾时间戳"
+        MTB_片尾时间戳.Padding = New Padding(10, 0, 10, 0)
+        MTB_片尾时间戳.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片尾时间戳.Size = New Size(200, 32)
+        MTB_片尾时间戳.TabIndex = 15
+        MTB_片尾时间戳.WaterText = "不写=默认结束5分钟"
+        MTB_片尾时间戳.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HtmlColorLabel2
         ' 
         HtmlColorLabel2.AutoSizeMode = AutoSizeMode.GrowAndShrink
         HtmlColorLabel2.Dock = DockStyle.Left
-        HtmlColorLabel2.Location = New Point(280, 10)
+        HtmlColorLabel2.Location = New Point(330, 10)
         HtmlColorLabel2.Margin = New Padding(2)
         HtmlColorLabel2.Name = "HtmlColorLabel2"
-        HtmlColorLabel2.Padding = New Padding(20, 0, 0, 0)
-        HtmlColorLabel2.Size = New Size(190, 32)
+        HtmlColorLabel2.Size = New Size(130, 32)
         HtmlColorLabel2.TabIndex = 14
-        HtmlColorLabel2.Text = "从指定时间开始评测："
+        HtmlColorLabel2.Text = "片尾时间戳"
         HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleRight
-        ' 
-        ' MTB_评测时长
-        ' 
-        MTB_评测时长.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.BorderColor = Color.Transparent
-        MTB_评测时长.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.BorderRadius = 10
-        MTB_评测时长.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.Dock = DockStyle.Left
-        MTB_评测时长.Location = New Point(130, 10)
-        MTB_评测时长.Margin = New Padding(2)
-        MTB_评测时长.Name = "MTB_评测时长"
-        MTB_评测时长.Padding = New Padding(10, 0, 10, 0)
-        MTB_评测时长.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
-        MTB_评测时长.Size = New Size(150, 32)
-        MTB_评测时长.TabIndex = 13
-        MTB_评测时长.WaterText = "不写 = 完整全片"
-        MTB_评测时长.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
+        '
+        ' MTB_片头时间戳
+        '
+        MTB_片头时间戳.BackColor1 = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.BorderColor = Color.Transparent
+        MTB_片头时间戳.BorderColorFocus = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.BorderRadius = 10
+        MTB_片头时间戳.CaretColor = Color.FromArgb(CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.Dock = DockStyle.Left
+        MTB_片头时间戳.Location = New Point(130, 10)
+        MTB_片头时间戳.Margin = New Padding(2)
+        MTB_片头时间戳.Name = "MTB_片头时间戳"
+        MTB_片头时间戳.Padding = New Padding(10, 0, 10, 0)
+        MTB_片头时间戳.ScrollBarColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.ScrollBarHoverColor = Color.FromArgb(CByte(120), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.ScrollBarTrackColor = Color.FromArgb(CByte(20), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
+        MTB_片头时间戳.Size = New Size(200, 32)
+        MTB_片头时间戳.TabIndex = 13
+        MTB_片头时间戳.WaterText = "不写=默认开头5分钟"
+        MTB_片头时间戳.WaterTextForeColor = Color.FromArgb(CByte(120), CByte(255), CByte(255), CByte(255))
         ' 
         ' HtmlColorLabel3
         ' 
@@ -720,7 +723,7 @@ Partial Class Form_v6_集成工具_质量评测
         HtmlColorLabel3.Name = "HtmlColorLabel3"
         HtmlColorLabel3.Size = New Size(130, 32)
         HtmlColorLabel3.TabIndex = 12
-        HtmlColorLabel3.Text = "进行评测的长度："
+        HtmlColorLabel3.Text = "片头时间戳"
         HtmlColorLabel3.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.MiddleRight
         ' 
         ' Panel1
@@ -848,8 +851,8 @@ Partial Class Form_v6_集成工具_质量评测
     Friend WithEvents Panel1 As LakeUI.ModernPanel
     Friend WithEvents Panel2 As LakeUI.ModernPanel
     Friend WithEvents HtmlColorLabel3 As LakeUI.HtmlColorLabel
-    Friend WithEvents MTB_评测时长 As LakeUI.ModernTextBox
-    Friend WithEvents MTB_从头开始 As LakeUI.ModernTextBox
+    Friend WithEvents MTB_片头时间戳 As LakeUI.ModernTextBox
+    Friend WithEvents MTB_片尾时间戳 As LakeUI.ModernTextBox
     Friend WithEvents HtmlColorLabel2 As LakeUI.HtmlColorLabel
     Friend WithEvents Panel3 As LakeUI.ModernPanel
     Friend WithEvents MCB_PSNR As LakeUI.ModernCheckBox
