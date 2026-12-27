@@ -78,7 +78,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         后缀菜单.BackdropBlurRadius = 30
         后缀菜单.BackdropMode = LakeUI.ModernContextMenu.BackdropModeEnum.Auto
         后缀菜单.BackdropNoiseOpacity = CByte(0)
-        后缀菜单.BackdropTintColor = Color.FromArgb(CByte(40), CByte(0), CByte(0), CByte(0))
+        后缀菜单.BackdropTintColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         后缀菜单.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         后缀菜单.DescriptionFont = New Font("Microsoft YaHei UI", 9F)
         后缀菜单.HoverBackColor = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -100,7 +100,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         视频菜单.BackdropBlurRadius = 30
         视频菜单.BackdropMode = LakeUI.ModernContextMenu.BackdropModeEnum.Auto
         视频菜单.BackdropNoiseOpacity = CByte(0)
-        视频菜单.BackdropTintColor = Color.FromArgb(CByte(40), CByte(0), CByte(0), CByte(0))
+        视频菜单.BackdropTintColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         视频菜单.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         视频菜单.DescriptionFont = New Font("Microsoft YaHei UI", 9F)
         视频菜单.HoverBackColor = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -121,7 +121,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         音频菜单.BackdropBlurRadius = 30
         音频菜单.BackdropMode = LakeUI.ModernContextMenu.BackdropModeEnum.Auto
         音频菜单.BackdropNoiseOpacity = CByte(0)
-        音频菜单.BackdropTintColor = Color.FromArgb(CByte(40), CByte(0), CByte(0), CByte(0))
+        音频菜单.BackdropTintColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         音频菜单.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         音频菜单.DescriptionFont = New Font("Microsoft YaHei UI", 9F)
         音频菜单.HoverBackColor = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
@@ -142,7 +142,7 @@ Partial Class Form_v6_参数面板_输出文件设置
         图片菜单.BackdropBlurRadius = 30
         图片菜单.BackdropMode = LakeUI.ModernContextMenu.BackdropModeEnum.Auto
         图片菜单.BackdropNoiseOpacity = CByte(0)
-        图片菜单.BackdropTintColor = Color.FromArgb(CByte(40), CByte(0), CByte(0), CByte(0))
+        图片菜单.BackdropTintColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         图片菜单.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         图片菜单.DescriptionFont = New Font("Microsoft YaHei UI", 9F)
         图片菜单.HoverBackColor = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))

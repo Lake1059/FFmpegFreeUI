@@ -36,6 +36,7 @@ Public NotInheritable Class 比特率可视化数据核心
         Public Property 字节数 As Long
         Public Property 关键帧 As Boolean
         Public Property 用解码时间 As Boolean
+        Public Property 文件位置 As Long = -1
     End Class
 
     Public Class 采样点
@@ -118,12 +119,17 @@ Public NotInheritable Class 比特率可视化数据核心
     End Function
 
     ' 评测只需要第一条视频流，不保留音频包。沿用当前功能指定的 ffprobe。
-    Friend Shared Function 逐包读取视频Async(path As String, probe As String, consume As Action(Of 包信息), token As CancellationToken) As Task
+    Friend Shared Function 逐包读取视频Async(path As String, probe As String, consume As Action(Of 包信息), token As CancellationToken,
+                                         progress As IProgress(Of Long)) As Task
+        Dim position As Long = -1
         Return 执行逐行探测Async({"-v", "error", "-select_streams", "v:0", "-show_packets",
-            "-show_entries", "packet=stream_index,pts_time,dts_time,duration_time,size,flags", "-of", "compact=p=0:nk=0", path},
+            "-show_entries", "packet=stream_index,pts_time,dts_time,duration_time,size,pos,flags", "-of", "compact=p=0:nk=0", path},
             Sub(line)
-                If line.StartsWith("stream_index=", StringComparison.Ordinal) Then consume(解析包(line))
-            End Sub, token, Nothing, Nothing, probe)
+                If Not line.StartsWith("stream_index=", StringComparison.Ordinal) Then Return
+                Dim packet = 解析包(line)
+                If packet IsNot Nothing Then position = Math.Max(position, packet.文件位置)
+                consume(packet)
+            End Sub, token, progress, Function() position, probe)
     End Function
 
     Private Shared Function 解析紧凑字段(line As String) As Dictionary(Of String, String)
@@ -154,6 +160,8 @@ Public NotInheritable Class 比特率可视化数据核心
             Dim duration As Double
             If Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, duration) AndAlso Double.IsFinite(duration) AndAlso duration > 0 Then packet.时长秒 = duration
         End If
+        Dim position As Long
+        If fields.TryGetValue("pos", raw) AndAlso Long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, position) Then packet.文件位置 = position
         If fields.TryGetValue("flags", raw) Then packet.关键帧 = raw.Contains("K"c)
         Return packet
     End Function

@@ -28,48 +28,32 @@ Partial Class Form_v6_性能监控
         CpuMonitor1 = New LakeUI.CpuMonitor()
         ModernPanel1 = New LakeUI.ModernPanel()
         Panel4 = New LakeUI.ModernPanel()
-        Panel4.BackColor = Color.Transparent
-        Panel4.BackColor1 = Color.Transparent
-        Panel4.BorderSize = 0
         ModernPanel内置显卡监控面板 = New LakeUI.ModernPanel()
         EasyStatesPanel1 = New LakeUI.EasyStatesPanel()
         JustEmptyControl5 = New LakeUI.JustEmptyControl()
         Panel1 = New LakeUI.ModernPanel()
-        Panel1.BackColor = Color.Transparent
-        Panel1.BackColor1 = Color.Transparent
-        Panel1.BorderSize = 0
         ModernPanel7 = New LakeUI.ModernPanel()
-        ModernPanel7.BackColor = Color.Transparent
         RoundDashBoard4 = New LakeUI.RoundDashBoard()
         HtmlColorLabel4 = New LakeUI.HtmlColorLabel()
         JustEmptyControl6 = New LakeUI.JustEmptyControl()
         ModernPanel6 = New LakeUI.ModernPanel()
-        ModernPanel6.BackColor = Color.Transparent
         RoundDashBoard3 = New LakeUI.RoundDashBoard()
         HtmlColorLabel3 = New LakeUI.HtmlColorLabel()
         JustEmptyControl3 = New LakeUI.JustEmptyControl()
         ModernPanel5 = New LakeUI.ModernPanel()
-        ModernPanel5.BackColor = Color.Transparent
         RoundDashBoard2 = New LakeUI.RoundDashBoard()
         HtmlColorLabel2 = New LakeUI.HtmlColorLabel()
         JustEmptyControl2 = New LakeUI.JustEmptyControl()
         ModernPanel4 = New LakeUI.ModernPanel()
-        ModernPanel4.BackColor = Color.Transparent
         RoundDashBoard1 = New LakeUI.RoundDashBoard()
         HtmlColorLabel1 = New LakeUI.HtmlColorLabel()
         Panel3 = New LakeUI.ModernPanel()
-        Panel3.BackColor = Color.Transparent
-        Panel3.BackColor1 = Color.Transparent
-        Panel3.BorderSize = 0
         ModernComboBox3 = New LakeUI.ModernComboBox()
         JustEmptyControl4 = New LakeUI.JustEmptyControl()
         ModernComboBox2 = New LakeUI.ModernComboBox()
         RamMonitor1 = New LakeUI.RamMonitor()
         JustEmptyControl7 = New LakeUI.JustEmptyControl()
         Panel2 = New LakeUI.ModernPanel()
-        Panel2.BackColor = Color.Transparent
-        Panel2.BackColor1 = Color.Transparent
-        Panel2.BorderSize = 0
         JustEmptyControl1 = New LakeUI.JustEmptyControl()
         ModernComboBox1 = New LakeUI.ModernComboBox()
         Timer1 = New Timer(components)
@@ -96,6 +80,9 @@ Partial Class Form_v6_性能监控
         CpuMonitor1.Location = New Point(0, 42)
         CpuMonitor1.Name = "CpuMonitor1"
         CpuMonitor1.NormalMaxCores = 36
+        CpuMonitor1.SelectedCellBackColor = Color.FromArgb(CByte(40), CByte(200), CByte(40), CByte(40))
+        CpuMonitor1.SelectedCellBorderColor = Color.Brown
+        CpuMonitor1.SelectionEnabled = True
         CpuMonitor1.Size = New Size(305, 570)
         CpuMonitor1.TabIndex = 3
         CpuMonitor1.TextMode = LakeUI.CpuMonitor.TextModeEnum.PercentOnly
@@ -118,6 +105,9 @@ Partial Class Form_v6_性能监控
         ' 
         ' Panel4
         ' 
+        Panel4.BackColor = Color.Transparent
+        Panel4.BackColor1 = Color.Transparent
+        Panel4.BorderSize = 0
         Panel4.Controls.Add(ModernPanel内置显卡监控面板)
         Panel4.Controls.Add(Panel3)
         Panel4.Dock = DockStyle.Fill
@@ -160,6 +150,9 @@ Partial Class Form_v6_性能监控
         ' 
         ' Panel1
         ' 
+        Panel1.BackColor = Color.Transparent
+        Panel1.BackColor1 = Color.Transparent
+        Panel1.BorderSize = 0
         Panel1.Controls.Add(ModernPanel7)
         Panel1.Controls.Add(JustEmptyControl6)
         Panel1.Controls.Add(ModernPanel6)
@@ -175,6 +168,7 @@ Partial Class Form_v6_性能监控
         ' 
         ' ModernPanel7
         ' 
+        ModernPanel7.BackColor = Color.Transparent
         ModernPanel7.BackColor1 = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         ModernPanel7.BorderRadius = 10
         ModernPanel7.BorderSize = 0
@@ -191,11 +185,11 @@ Partial Class Form_v6_性能监控
         RoundDashBoard4.Dock = DockStyle.Fill
         RoundDashBoard4.FillColor = Color.CornflowerBlue
         RoundDashBoard4.FillGradientColor = Color.IndianRed
-        RoundDashBoard4.Location = New Point(5, 41)
-        RoundDashBoard4.Margin = New Padding(2, 2, 2, 2)
+        RoundDashBoard4.Location = New Point(5, 37)
+        RoundDashBoard4.Margin = New Padding(2)
         RoundDashBoard4.Name = "RoundDashBoard4"
         RoundDashBoard4.Padding = New Padding(10, 10, 10, 15)
-        RoundDashBoard4.Size = New Size(133, 94)
+        RoundDashBoard4.Size = New Size(133, 98)
         RoundDashBoard4.StartAngle = 0F
         RoundDashBoard4.SweepAngle = 360F
         RoundDashBoard4.TabIndex = 3
@@ -211,7 +205,7 @@ Partial Class Form_v6_性能监控
         HtmlColorLabel4.Margin = New Padding(2)
         HtmlColorLabel4.Name = "HtmlColorLabel4"
         HtmlColorLabel4.Padding = New Padding(10, 10, 10, 5)
-        HtmlColorLabel4.Size = New Size(133, 36)
+        HtmlColorLabel4.Size = New Size(133, 32)
         HtmlColorLabel4.TabIndex = 2
         HtmlColorLabel4.Text = "功耗"
         HtmlColorLabel4.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -226,6 +220,7 @@ Partial Class Form_v6_性能监控
         ' 
         ' ModernPanel6
         ' 
+        ModernPanel6.BackColor = Color.Transparent
         ModernPanel6.BackColor1 = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         ModernPanel6.BorderRadius = 10
         ModernPanel6.BorderSize = 0
@@ -242,11 +237,11 @@ Partial Class Form_v6_性能监控
         RoundDashBoard3.Dock = DockStyle.Fill
         RoundDashBoard3.FillColor = Color.CornflowerBlue
         RoundDashBoard3.FillGradientColor = Color.IndianRed
-        RoundDashBoard3.Location = New Point(5, 41)
-        RoundDashBoard3.Margin = New Padding(2, 2, 2, 2)
+        RoundDashBoard3.Location = New Point(5, 37)
+        RoundDashBoard3.Margin = New Padding(2)
         RoundDashBoard3.Name = "RoundDashBoard3"
         RoundDashBoard3.Padding = New Padding(10, 10, 10, 15)
-        RoundDashBoard3.Size = New Size(125, 94)
+        RoundDashBoard3.Size = New Size(125, 98)
         RoundDashBoard3.StartAngle = 0F
         RoundDashBoard3.SweepAngle = 360F
         RoundDashBoard3.TabIndex = 1
@@ -262,7 +257,7 @@ Partial Class Form_v6_性能监控
         HtmlColorLabel3.Margin = New Padding(2)
         HtmlColorLabel3.Name = "HtmlColorLabel3"
         HtmlColorLabel3.Padding = New Padding(10, 10, 10, 5)
-        HtmlColorLabel3.Size = New Size(125, 36)
+        HtmlColorLabel3.Size = New Size(125, 32)
         HtmlColorLabel3.TabIndex = 0
         HtmlColorLabel3.Text = "显存占用"
         HtmlColorLabel3.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -277,6 +272,7 @@ Partial Class Form_v6_性能监控
         ' 
         ' ModernPanel5
         ' 
+        ModernPanel5.BackColor = Color.Transparent
         ModernPanel5.BackColor1 = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         ModernPanel5.BorderRadius = 10
         ModernPanel5.BorderSize = 0
@@ -293,11 +289,11 @@ Partial Class Form_v6_性能监控
         RoundDashBoard2.Dock = DockStyle.Fill
         RoundDashBoard2.FillColor = Color.CornflowerBlue
         RoundDashBoard2.FillGradientColor = Color.IndianRed
-        RoundDashBoard2.Location = New Point(5, 41)
-        RoundDashBoard2.Margin = New Padding(2, 2, 2, 2)
+        RoundDashBoard2.Location = New Point(5, 37)
+        RoundDashBoard2.Margin = New Padding(2)
         RoundDashBoard2.Name = "RoundDashBoard2"
         RoundDashBoard2.Padding = New Padding(10, 10, 10, 15)
-        RoundDashBoard2.Size = New Size(125, 94)
+        RoundDashBoard2.Size = New Size(125, 98)
         RoundDashBoard2.StartAngle = 0F
         RoundDashBoard2.SweepAngle = 360F
         RoundDashBoard2.TabIndex = 1
@@ -313,7 +309,7 @@ Partial Class Form_v6_性能监控
         HtmlColorLabel2.Margin = New Padding(2)
         HtmlColorLabel2.Name = "HtmlColorLabel2"
         HtmlColorLabel2.Padding = New Padding(10, 10, 10, 5)
-        HtmlColorLabel2.Size = New Size(125, 36)
+        HtmlColorLabel2.Size = New Size(125, 32)
         HtmlColorLabel2.TabIndex = 0
         HtmlColorLabel2.Text = "视频编码"
         HtmlColorLabel2.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
@@ -328,6 +324,7 @@ Partial Class Form_v6_性能监控
         ' 
         ' ModernPanel4
         ' 
+        ModernPanel4.BackColor = Color.Transparent
         ModernPanel4.BackColor1 = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         ModernPanel4.BorderRadius = 10
         ModernPanel4.BorderSize = 0
@@ -344,11 +341,11 @@ Partial Class Form_v6_性能监控
         RoundDashBoard1.Dock = DockStyle.Fill
         RoundDashBoard1.FillColor = Color.CornflowerBlue
         RoundDashBoard1.FillGradientColor = Color.IndianRed
-        RoundDashBoard1.Location = New Point(5, 41)
-        RoundDashBoard1.Margin = New Padding(2, 2, 2, 2)
+        RoundDashBoard1.Location = New Point(5, 37)
+        RoundDashBoard1.Margin = New Padding(2)
         RoundDashBoard1.Name = "RoundDashBoard1"
         RoundDashBoard1.Padding = New Padding(10, 10, 10, 15)
-        RoundDashBoard1.Size = New Size(125, 94)
+        RoundDashBoard1.Size = New Size(125, 98)
         RoundDashBoard1.StartAngle = 0F
         RoundDashBoard1.SweepAngle = 360F
         RoundDashBoard1.TabIndex = 1
@@ -364,13 +361,16 @@ Partial Class Form_v6_性能监控
         HtmlColorLabel1.Margin = New Padding(2)
         HtmlColorLabel1.Name = "HtmlColorLabel1"
         HtmlColorLabel1.Padding = New Padding(10, 10, 10, 5)
-        HtmlColorLabel1.Size = New Size(125, 36)
+        HtmlColorLabel1.Size = New Size(125, 32)
         HtmlColorLabel1.TabIndex = 0
         HtmlColorLabel1.Text = "视频解码"
         HtmlColorLabel1.TextAlign = LakeUI.HtmlColorLabel.TextAlignEnum.Center
         ' 
         ' Panel3
         ' 
+        Panel3.BackColor = Color.Transparent
+        Panel3.BackColor1 = Color.Transparent
+        Panel3.BorderSize = 0
         Panel3.Controls.Add(ModernComboBox3)
         Panel3.Controls.Add(JustEmptyControl4)
         Panel3.Controls.Add(ModernComboBox2)
@@ -397,7 +397,7 @@ Partial Class Form_v6_性能监控
         ModernComboBox3.DropDownSelectedForeColor = Color.White
         ModernComboBox3.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         ModernComboBox3.Location = New Point(210, 0)
-        ModernComboBox3.Margin = New Padding(2, 2, 2, 2)
+        ModernComboBox3.Margin = New Padding(2)
         ModernComboBox3.Name = "ModernComboBox3"
         ModernComboBox3.Padding = New Padding(10, 0, 10, 0)
         ModernComboBox3.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -440,7 +440,7 @@ Partial Class Form_v6_性能监控
         ToolTipEntry2.ToolTipText = "LHM 是 GitHub 上的开源项目，使用驱动对接各种硬件，监控覆盖全面；首次切换到此模式时才会初始化。"
         ModernComboBox2.ItemToolTips.AddRange(New LakeUI.ModernComboBox.ToolTipEntry() {ToolTipEntry1, ToolTipEntry2})
         ModernComboBox2.Location = New Point(0, 0)
-        ModernComboBox2.Margin = New Padding(2, 2, 2, 2)
+        ModernComboBox2.Margin = New Padding(2)
         ModernComboBox2.Name = "ModernComboBox2"
         ModernComboBox2.Padding = New Padding(10, 0, 10, 0)
         ModernComboBox2.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))
@@ -476,6 +476,9 @@ Partial Class Form_v6_性能监控
         ' 
         ' Panel2
         ' 
+        Panel2.BackColor = Color.Transparent
+        Panel2.BackColor1 = Color.Transparent
+        Panel2.BorderSize = 0
         Panel2.Controls.Add(CpuMonitor1)
         Panel2.Controls.Add(JustEmptyControl1)
         Panel2.Controls.Add(ModernComboBox1)
@@ -509,7 +512,7 @@ Partial Class Form_v6_性能监控
         ModernComboBox1.DropDownSelectedForeColor = Color.White
         ModernComboBox1.HoverBackColor1 = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         ModernComboBox1.Location = New Point(0, 0)
-        ModernComboBox1.Margin = New Padding(2, 2, 2, 2)
+        ModernComboBox1.Margin = New Padding(2)
         ModernComboBox1.Name = "ModernComboBox1"
         ModernComboBox1.Padding = New Padding(10, 0, 10, 0)
         ModernComboBox1.SelectionColor = Color.FromArgb(CByte(40), CByte(220), CByte(220), CByte(220))

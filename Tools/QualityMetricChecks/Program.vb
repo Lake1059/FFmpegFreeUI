@@ -41,6 +41,14 @@ Module Program
         Next
         Dim trimmed = 汇总成绩(rows, 指标类型.VMAF, 43, 10, 2, True, "mean")
         检查(接近(trimmed.分数, 148.0 / 39), "按全局权重截尾并保留跨边界的部分权重")
+        ' 两层各 4 帧，每层抽 2 帧。层内样本方差均为 2，有限总体修正后总体均值的方差为 1/4。
+        Dim twoGroups As New List(Of 帧成绩) From {
+            New 帧成绩 With {.帧号 = 0, .值 = 80}, New 帧成绩 With {.帧号 = 2, .值 = 82},
+            New 帧成绩 With {.帧号 = 4, .值 = 90}, New 帧成绩 With {.帧号 = 7, .值 = 92}}
+        Dim estimate = 汇总成绩(twoGroups, 指标类型.VMAF, 8, 4, 2, False, "mean")
+        检查(接近(estimate.分数, 86) AndAlso estimate.误差.HasValue AndAlso 接近(estimate.误差.Value, 1), "分层抽样的有限总体修正与 2SE")
+        检查(Not estimate.可以停止(1) AndAlso estimate.可以停止(1.1), "2SE 必须严格小于上限才提前停止")
+
         Dim flat = rows.Select(Function(r) New 帧成绩 With {.帧号 = r.帧号, .值 = 90}).ToList()
         Dim partialResult = 汇总成绩(flat, 指标类型.VMAF, 43, 10, 2, False, "mean")
         检查(Not partialResult.误差.HasValue AndAlso Not partialResult.可以停止(1), "首轮各层内均无变化时继续补样")

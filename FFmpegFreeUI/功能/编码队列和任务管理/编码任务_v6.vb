@@ -1,4 +1,4 @@
-Imports System.Globalization
+﻿Imports System.Globalization
 Imports System.IO
 Imports System.Text
 
@@ -63,7 +63,7 @@ Partial Public Class 编码任务_v6
     Public Property 完成后自动调度队列 As Boolean = True
     Public Property 步骤 As New List(Of 编码步骤_v6)
     Public Property 当前步骤索引 As Integer = -1
-    Public Property 允许自动启动 As Boolean = 设置_v6.实例对象.自动开始任务选项 = 0
+    Public Property 允许自动启动 As Boolean = 设置_v6.实例对象.自动开始任务数量 > 0
     Public Property 手动停止 As Boolean = False
     Public Property 进度 As New 编码进度_v6
     Public Property 任务耗时计时器 As New Stopwatch
@@ -485,12 +485,22 @@ Partial Public Class 编码任务_v6
         编码队列_v6.触发插件事件(If(isProgress, "task.progress", "task.log"), Me, entry)
     End Sub
 
+    Private 本次物理核心 As Integer()
+
     Public Async Function 开始Async(执行标识 As Long) As Task
         SyncLock 状态锁
             If Not 正在执行标记 OrElse 执行版本 <> 执行标识 Then Exit Function
             If 手动停止 OrElse 状态 = 编码任务状态_v6.已停止 Then Exit Function
             状态 = 编码任务状态_v6.正在处理
         End SyncLock
+        ' 启动前只检查一次，后续探测、分段和多遍编码共用同一份核心选择。
+        本次物理核心 = If(设置_v6.实例对象.选中物理核心, Array.Empty(Of Integer)())
+        If 本次物理核心.Length > 0 Then
+            Await 编码队列新手提示_v6.提示物理核心选择Async().ConfigureAwait(False)
+            SyncLock 状态锁
+                If Not 正在执行标记 OrElse 执行版本 <> 执行标识 OrElse 手动停止 OrElse 状态 = 编码任务状态_v6.已停止 Then Return
+            End SyncLock
+        End If
         Try
             SyncLock 进度锁
                 进度 = New 编码进度_v6
@@ -709,6 +719,15 @@ Partial Public Class 编码任务_v6
                 恢复进程ID = processId
                 进程启动时间Utc = process.StartTime.ToUniversalTime()
             End SyncLock
+            If 本次物理核心.Length > 0 Then
+                Try
+                    物理核心_v6.应用(process, 本次物理核心)
+                Catch ex As InvalidOperationException
+                    ' A short ffprobe step may already have exited.
+                Catch ex As ComponentModel.Win32Exception
+                    记录输出("[3FUI] 设置处理器核心失败：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
+                End Try
+            End If
             process.BeginOutputReadLine()
             process.BeginErrorReadLine()
             编码队列_v6.通知任务更新(Me)
@@ -718,15 +737,6 @@ Partial Public Class 编码任务_v6
                 ' 保存逻辑已预约重试。缓存不可写不能导致刚启动的媒体进程被 Finally 终止。
                 记录输出("[3FUI] 队列自恢复保存失败，将重试：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
             End Try
-            If 设置_v6.实例对象.指定处理器核心 <> "" Then
-                Try
-                    process.ProcessorAffinity = GetAffinityMask(设置_v6.实例对象.指定处理器核心.Split(","c).Select(Function(s) s.Trim()).Where(Function(s) Integer.TryParse(s, Nothing)).Select(Function(s) Integer.Parse(s)).ToArray())
-                Catch ex As InvalidOperationException
-                    ' A short ffprobe step may already have exited.
-                Catch ex As ComponentModel.Win32Exception
-                    记录输出("[3FUI] 设置处理器核心失败：" & ex.Message, 编码任务日志类别_v6.系统, stepItem)
-                End Try
-            End If
             ' WaitForExitAsync also drains both redirected streams before completing.
             Await process.WaitForExitAsync().ConfigureAwait(False)
             Return process.ExitCode
@@ -940,7 +950,7 @@ Partial Public Class 编码任务_v6
             End If
             当前步骤索引 = -1
             手动停止 = False
-            允许自动启动 = 允许自动启动 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0
+            允许自动启动 = 允许自动启动 AndAlso 设置_v6.实例对象.自动开始任务数量 > 0
             已实际开始标记 = False
             启动准备异常 = Nothing
             步骤 = New List(Of 编码步骤_v6)
@@ -1028,7 +1038,7 @@ Partial Public Class 编码任务_v6
 
     ' 探测、第一遍和自定义输出并不一定写入目标文件。禁止在失败时删除已有文件。
     Private Function 获取本阶段清理候选(stepItem As 编码步骤_v6, 覆盖参数传递 As String) As String
-        If 设置_v6.实例对象.任务失败自动删除输出文件 > 1 Then Return Nothing
+        If Not 设置_v6.实例对象.自动删除报废MP4到回收站 Then Return Nothing
         If 预设数据 Is Nothing OrElse 预设数据.输出_输出文件参数使用方法 <> 预设数据_v6.输出文件参数使用方法.正常使用 OrElse
            Not String.IsNullOrWhiteSpace(预设数据.自定义参数_完全自己写) OrElse
            Not String.IsNullOrWhiteSpace(覆盖参数传递) Then Return Nothing
@@ -1048,14 +1058,9 @@ Partial Public Class 编码任务_v6
         If 候选路径 Is Nothing OrElse Not File.Exists(候选路径) Then Return
         If 编码队列_v6.有其他任务使用输出(Me, 候选路径) Then Return
         Try
-            Select Case 设置_v6.实例对象.任务失败自动删除输出文件
-                Case 0
-                    FileIO.FileSystem.DeleteFile(候选路径, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.SendToRecycleBin)
-                    记录输出($"[3FUI] {触发原因}后已将报废 MP4 输出文件删除到回收站", 编码任务日志类别_v6.系统, 当前步骤)
-                Case 1
-                    FileIO.FileSystem.DeleteFile(候选路径, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.DeletePermanently)
-                    记录输出($"[3FUI] {触发原因}后已永久删除报废 MP4 输出文件", 编码任务日志类别_v6.系统, 当前步骤)
-            End Select
+            If Not 设置_v6.实例对象.自动删除报废MP4到回收站 Then Return
+            FileIO.FileSystem.DeleteFile(候选路径, FileIO.UIOption.OnlyErrorDialogs, FileIO.RecycleOption.SendToRecycleBin)
+            记录输出($"[3FUI] {触发原因}后已将报废 MP4 输出文件删除到回收站", 编码任务日志类别_v6.系统, 当前步骤)
         Catch ex As Exception
             记录输出($"[3FUI] {触发原因}后删除报废 MP4 输出文件失败：" & ex.Message, 编码任务日志类别_v6.错误, 当前步骤)
         End Try

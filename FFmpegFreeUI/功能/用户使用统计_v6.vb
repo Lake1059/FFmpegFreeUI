@@ -8,11 +8,7 @@ Public NotInheritable Class 用户使用统计_v6
     Private Shared ReadOnly 时长里程碑Ticks As Long = TimeSpan.FromHours(240).Ticks
     Private Shared ReadOnly 后台调度器 As TaskScheduler =
         New ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 1).ExclusiveScheduler
-    Private Const 统计保存间隔毫秒 As Integer = 2000
     Private Shared ReadOnly 统计锁 As New Object()
-    Private Shared 统计待保存 As Boolean
-    Private Shared 统计保存已预约 As Boolean
-    Private Shared 统计保存计时器 As System.Threading.Timer
     Private Shared ReadOnly 提示队列锁 As New Object()
     Private Shared 提示队列尾 As Task = Task.CompletedTask
     Private Shared ReadOnly ButtonTexts As String() = {"当然", "现在不"}
@@ -32,36 +28,8 @@ Public NotInheritable Class 用户使用统计_v6
                     显示首次提示 = True
                 End If
             End If
-            请求保存统计核心()
         End SyncLock
         If 显示首次提示 Then 显示首次成功提示Async()
-    End Sub
-
-    Private Shared Sub 请求保存统计核心()
-        统计待保存 = True
-        If 统计保存已预约 Then Return
-        统计保存已预约 = True
-        If 统计保存计时器 Is Nothing Then 统计保存计时器 = New System.Threading.Timer(AddressOf 统计保存计时到期)
-        统计保存计时器.Change(统计保存间隔毫秒, Timeout.Infinite)
-    End Sub
-
-    Private Shared Sub 统计保存计时到期(state As Object)
-        SyncLock 统计锁
-            统计待保存 = False
-        End SyncLock
-        Try
-            设置_v6.后台保存设置()
-        Catch ex As Exception When TypeOf ex Is IO.IOException OrElse TypeOf ex Is UnauthorizedAccessException
-            Trace.TraceWarning("保存任务统计失败：" & ex.Message)
-            SyncLock 统计锁
-                统计待保存 = True
-            End SyncLock
-        Finally
-            SyncLock 统计锁
-                统计保存已预约 = False
-                If 统计待保存 Then 请求保存统计核心()
-            End SyncLock
-        End Try
     End Sub
 
     Public Shared Sub 启动时后台检查(所属窗体 As Form)
@@ -110,7 +78,6 @@ Public NotInheritable Class 用户使用统计_v6
                 提示项目.Add($"累计 {任务时长240小时档位 * 240} 小时的任务执行")
             End If
         End SyncLock
-        If 提示项目.Count > 0 Then 设置_v6.后台保存设置()
         Return 提示项目
     End Function
 

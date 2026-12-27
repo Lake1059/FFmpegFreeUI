@@ -117,4 +117,21 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="HCL_极值说明.ToolTipText" xml:space="preserve">
+    <value>2SE 是估计分数的两倍标准误，与分数单位相同。比如 VMAF 为 95.2 ± 0.08，其中 0.08 是本轮的 2SE，不是百分比，也不保证实际偏差一定小于它。
+
+程序先在每个时间段随机抽取两帧（不足两帧则全部取用），再按需补抽。各指标独立判断：当有效的 2SE 严格小于上限，或已评完全部帧时停止。上限越小，通常需要的帧越多。填 0 表示逐帧计分。
+
+剔除极值：原视频满 10 分钟时，每项指标单独排序，剔除最高、最低各 5% 的帧权重后再汇总。只影响评分统计，不删除图表中的帧，也不改变码率。</value>
+  </data>
+  <data name="HCL_评测项目和掐头去尾说明.ToolTipText" xml:space="preserve">
+    <value>点击指标，在关闭（空框）、自适应抽样（横线）和常规评测（对勾）之间切换。常规评测默认逐帧计分，VMAF 可另设 SubSample。
+
+PSNR：根据逐像素误差衡量失真，单位为 dB。
+SSIM：比较亮度、对比度和结构，越接近 1 越相似。
+VMAF：用模型估计主观画质，分数受模型和观看条件影响。
+XPSNR：根据纹理和运动对像素误差加权，单位为 dB。
+
+掐头去尾：原视频满 30 分钟时，开头和结尾各跳过 5 分钟。切点所在的关键帧组若短于 6 分钟，也会跳过。手填的时间戳优先，只自动处理留空的一端。所有文件使用共同的评测区间。</value>
+  </data>
 </root>

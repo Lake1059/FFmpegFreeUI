@@ -28,20 +28,36 @@ Friend NotInheritable Class 评测时间轴
     Public Property 时长 As Long
     Public Property 图片 As Boolean
     Public Property 可抽样 As Boolean = True
+    Public ReadOnly Property 仅元数据 As Boolean
+        Get
+            Return 包.Count = 0
+        End Get
+    End Property
+
+    ' 仅用于图表横坐标及内存预算；不能用估算值选帧或限制解码帧数。
+    Public Function 估算帧号(us As Long) As Integer
+        If us = Long.MaxValue OrElse 帧率 <= 0 Then Return 0
+        Return CInt(Math.Min(Integer.MaxValue, Math.Ceiling(us / 1000000.0 * 帧率)))
+    End Function
+
+    Public Sub 添加切点关键帧(stamp As Long)
+        Dim index = 关键帧.BinarySearch(stamp)
+        If index < 0 Then 关键帧.Insert(Not index, stamp)
+    End Sub
 
     Public Sub New(file As String, rate As Double)
         路径 = file
         帧率 = rate
     End Sub
 
-    Public Shared Async Function 探测Async(file As String, rate As Double, probe As String, token As CancellationToken) As Task(Of 评测时间轴)
+    Public Shared Async Function 探测Async(file As String, rate As Double, probe As String, token As CancellationToken, progress As IProgress(Of Long)) As Task(Of 评测时间轴)
         Dim timeline As New 评测时间轴(file, rate)
         Dim limit = Math.Min(Integer.MaxValue, Math.Max(1L, CLng(My.Computer.Info.AvailablePhysicalMemory) \ 512L))
         Await 比特率可视化数据核心.逐包读取视频Async(file, probe,
             Sub(p)
                 If timeline.数量 >= limit Then Throw New InvalidOperationException("可用内存不足，无法继续读取视频包索引")
                 timeline.添加(p)
-            End Sub, token).ConfigureAwait(False)
+            End Sub, token, progress).ConfigureAwait(False)
         timeline.完成()
         Return timeline
     End Function
@@ -124,7 +140,7 @@ Friend NotInheritable Class 评测时间轴
             If Not first.HasValue Then startUs = inputs.Max(Function(t) t.自动切点(300000000L, True))
             If Not last.HasValue Then endUs = Math.Min(endUs, inputs.Min(Function(t) t.自动切点(source.时长 - 300000000L, False)))
         End If
-        If endUs <= startUs OrElse source.下界(endUs) <= source.下界(startUs) Then Throw New InvalidDataException("片头与片尾之间没有可评测的公共画面")
+        If endUs <= startUs OrElse (Not source.仅元数据 AndAlso source.下界(endUs) <= source.下界(startUs)) Then Throw New InvalidDataException("片头与片尾之间没有可评测的公共画面")
         Return (startUs, endUs)
     End Function
 End Class

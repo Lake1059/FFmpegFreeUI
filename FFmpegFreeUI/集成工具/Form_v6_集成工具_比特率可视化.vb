@@ -499,17 +499,23 @@ Public Class Form_v6_集成工具_比特率可视化
         Dim scale = LakeUI.D3D_D2DInterop.GetCurrentDpiScale(UltraDetailListView1)
         UltraDetailListView1.Height = 列表设计高度
         Dim available = 获取内容像素宽度(UltraDetailListView1) - CInt(30 * scale)
-        If available <= 280 OrElse UltraDetailListView1.Columns.Count < 7 Then Return
+        If available <= CInt(280 * scale) OrElse UltraDetailListView1.Columns.Count < 7 Then Return
+        ' scale 已包含系统 DPI 和 LakeUI 全局倍率，按实际绘制的像素字号测量文本。
+        Dim listFont = UltraDetailListView1.Font
+        Dim fontSizePx = LakeUI.D3D_D2DInterop.GetDWriteFontSizePx(listFont, scale)
+        Dim flags = TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine
         Dim total = 0
-        For column = 1 To 6
-            Dim width = TextRenderer.MeasureText(UltraDetailListView1.Columns(column).Text, UltraDetailListView1.Font, Size.Empty, TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine).Width + CInt(20 * scale)
-            For Each item In UltraDetailListView1.Items
-                width = Math.Max(width, TextRenderer.MeasureText(item.SubItems(column).Text, UltraDetailListView1.Font, Size.Empty, TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine).Width + CInt(20 * scale))
+        Using measureFont As New Font(listFont.FontFamily, fontSizePx, listFont.Style, GraphicsUnit.Pixel)
+            For column = 1 To 6
+                Dim width = TextRenderer.MeasureText(UltraDetailListView1.Columns(column).Text, measureFont, Size.Empty, flags).Width
+                For Each item In UltraDetailListView1.Items
+                    width = Math.Max(width, TextRenderer.MeasureText(item.SubItems(column).Text, measureFont, Size.Empty, flags).Width)
+                Next
+                width = Math.Clamp(width + CInt(20 * scale), CInt(48 * scale), CInt(150 * scale))
+                UltraDetailListView1.Columns(column).Width = width
+                total += width
             Next
-            width = Math.Clamp(width, CInt(48 * scale), CInt(150 * scale))
-            UltraDetailListView1.Columns(column).Width = width
-            total += width
-        Next
+        End Using
         UltraDetailListView1.Columns(0).Width = Math.Max(CInt(180 * scale), available - total)
     End Sub
     Private Sub 关闭中(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing

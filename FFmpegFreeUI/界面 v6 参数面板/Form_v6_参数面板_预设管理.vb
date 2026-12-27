@@ -25,6 +25,8 @@ Public Class Form_v6_参数面板_预设管理
 
     Private Sub Form_v6_参数面板_预设管理_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         MTB_预设参数总览.Text = ""
+        MTB_预设命令行预览.SyntaxHighlighter = FFmpeg输出语法高亮器_v6.默认实例
+        MTB_预设命令行预览.EnableSyntaxHighlight = True
         MTB_预设命令行预览.Text = ""
         MTB_预设名称.Text = ""
         MTB_预设备注.Text = ""

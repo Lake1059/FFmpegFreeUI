@@ -341,7 +341,7 @@ Partial Public Class 编码队列_v6
             .任务名称 = 应用任务名称混淆(If(String.IsNullOrWhiteSpace(任务名称), If(String.IsNullOrWhiteSpace(输入文件), "命令行任务", Path.GetFileName(输入文件)), 任务名称)),
             .命令行 = 命令行,
             .FFmpeg功能 = 功能,
-            .允许自动启动 = 参与自动调度 AndAlso 设置_v6.实例对象.自动开始任务选项 = 0,
+            .允许自动启动 = 参与自动调度 AndAlso 设置_v6.实例对象.自动开始任务数量 > 0,
             .完成后自动调度队列 = 参与自动调度
         }
         发布任务批量(New List(Of 编码任务_v6) From {task})
@@ -681,7 +681,7 @@ Partial Public Class 编码队列_v6
     Private Shared Sub 调度待启动任务(起始索引 As Integer)
         Dim starting As New List(Of (任务 As 编码任务_v6, 执行标识 As Long))
         SyncLock 队列锁
-            Dim slots = 获取并发上限() - 队列项目.Where(Function(x) 是否进行中任务(x) OrElse x.正在执行).Count()
+            Dim slots = 设置_v6.实例对象.自动开始任务数量 - 队列项目.Where(Function(x) 是否进行中任务(x) OrElse x.正在执行).Count()
             ' 优先扫描完成任务之后的队列；只有并发位仍有空缺时才回绕到前段。
             Dim scanStart = Math.Min(起始索引, 队列项目.Count)
             For pass = 0 To 1
@@ -730,11 +730,6 @@ Partial Public Class 编码队列_v6
                                      End Try
                                  End Function)
     End Sub
-
-    Private Shared Function 获取并发上限() As Integer
-        Dim n = 设置_v6.实例对象.自动同时运行任务数量选项 + 1
-        Return Math.Min(Math.Max(n, 1), 10)
-    End Function
 
     Private Shared Function 获取指定任务(ids As IEnumerable(Of String)) As List(Of 编码任务_v6)
         Dim idSet As New HashSet(Of String)(If(ids, Array.Empty(Of String)()))
@@ -803,7 +798,7 @@ Partial Public Class 编码队列_v6
             完成提示待播放 = False
             全部任务已完成是否有错误 = False
         End SyncLock
-        If shouldPlay AndAlso 设置_v6.实例对象.提示音选项 = 0 Then
+        If shouldPlay AndAlso 设置_v6.实例对象.启用提示音 Then
             Try
                 If hasError Then
                     Sound_Error.Position = 0

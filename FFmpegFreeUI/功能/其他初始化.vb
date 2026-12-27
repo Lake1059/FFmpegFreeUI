@@ -157,6 +157,7 @@ Partial Public Class FormMain_v6
         End Try
         If 退出时清除所有任务 AndAlso 编码队列_v6.获取进行中任务数量() > 0 Then 编码队列_v6.停止所有进行中任务()
         端口监听_v6.停止客户端()
+        If My.Forms.Form_v6_集成工具_质量评测 IsNot Nothing Then Form_v6_集成工具_质量评测.收集评测设置()
         设置_v6.退出时保存设置()
         If 退出时启动更新器 Then Process.Start(更新器路径)
         If Form_v6_调试播放器.ffplayHandle <> IntPtr.Zero Then Form_v6_调试播放器.停止()

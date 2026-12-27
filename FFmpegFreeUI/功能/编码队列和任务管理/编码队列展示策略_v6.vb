@@ -223,7 +223,7 @@ Public Class 旧版兼容编码队列展示策略_v6
             item.BottomLines.Add(New UltraDetailListView.TextLine("任务还在运行，请耐心等待完成，系统不允许重连进程", Nothing, 状态颜色(task.状态)))
             Return
         End If
-        If 设置_v6.实例对象.编码队列显示最新日志行 <> 0 Then Exit Sub
+        If Not 设置_v6.实例对象.在任务底部显示最新日志 Then Exit Sub
         If Not 应显示底部日志(task.状态) Then Exit Sub
         Dim log = task.读取底部日志()
         If String.IsNullOrWhiteSpace(log.文本) Then Exit Sub

@@ -70,7 +70,7 @@ Partial Class Form_v6_参数面板_质量
         预制条目菜单.BackdropBlurRadius = 30
         预制条目菜单.BackdropMode = LakeUI.ModernContextMenu.BackdropModeEnum.Auto
         预制条目菜单.BackdropNoiseOpacity = CByte(0)
-        预制条目菜单.BackdropTintColor = Color.FromArgb(CByte(40), CByte(0), CByte(0), CByte(0))
+        预制条目菜单.BackdropTintColor = Color.FromArgb(CByte(120), CByte(0), CByte(0), CByte(0))
         预制条目菜单.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         预制条目菜单.HoverBackColor = Color.FromArgb(CByte(60), CByte(220), CByte(220), CByte(220))
         预制条目菜单.HoverRadius = 5

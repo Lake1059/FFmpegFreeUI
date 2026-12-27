@@ -161,7 +161,6 @@ Public Class Form_v6_设置_FFmpeg版本管理
         刷新条目样式()
         更新菜单状态()
         请求调整列宽()
-        保存版本设置()
     End Sub
 
     Private Async Sub 添加版本(sender As Object, e As EventArgs) Handles MB_添加新FFmpeg.Click
@@ -180,7 +179,6 @@ Public Class Form_v6_设置_FFmpeg版本管理
         For Each directory In directories
             FFmpeg版本管理_v6.添加自定义目录(directory)
         Next
-        保存版本设置()
         刷新列表()
         Return directories.Length
     End Function
@@ -209,7 +207,6 @@ Public Class Form_v6_设置_FFmpeg版本管理
         刷新条目样式()
         更新菜单状态()
         请求调整列宽()
-        保存版本设置()
     End Sub
 
     Private Sub 列表开始拖动(sender As Object, e As MouseEventArgs) Handles UltraDetailListView1.MouseDown
@@ -227,7 +224,6 @@ Public Class Form_v6_设置_FFmpeg版本管理
         Dim directories = UltraDetailListView1.Items.Where(Function(item) item.GroupName = "自定义").
             Select(Function(item) DirectCast(item.Tag, FFmpeg版本条目_v6).文件夹路径).ToArray()
         If Not FFmpeg版本管理_v6.设置自定义目录顺序(directories) Then Return
-        保存版本设置()
         ' 覆盖仍在扫描的旧顺序，避免扫描结果随后将刚调整的顺序还原。
         If 扫描取消源 IsNot Nothing Then 刷新列表()
     End Sub
@@ -270,16 +266,7 @@ Public Class Form_v6_设置_FFmpeg版本管理
         If entry Is Nothing OrElse entry.分组 <> "自定义" Then Return
         ' 只移除登记和分配，不操作磁盘上的程序文件。
         FFmpeg版本管理_v6.移除自定义目录(entry.文件夹路径)
-        保存版本设置()
         刷新列表()
-    End Sub
-
-    Private Sub 保存版本设置()
-        Try
-            设置_v6.后台保存设置()
-        Catch ex As Exception
-            ExMsgBox(Me, "版本设置已在本次运行中生效，但写入设置文件失败。" & vbCrLf & ex.Message, MsgBoxStyle.Exclamation)
-        End Try
     End Sub
 
     Private Sub 请求调整列宽() Handles UltraDetailListView1.SizeChanged, UltraDetailListView1.FontChanged, UltraDetailListView1.DpiChangedAfterParent, MyBase.Shown

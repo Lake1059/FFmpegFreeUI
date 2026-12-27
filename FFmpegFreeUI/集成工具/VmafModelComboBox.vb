@@ -1,5 +1,6 @@
 Imports System.Reflection
 Imports LakeUI
+Imports Vortice.Direct2D1
 
 Public NotInheritable Class VmafModelDisplayItem
     Public Const CheckOtherModelsText As String = "本地 FFmpeg 的其他 VMAF 模型"
@@ -60,6 +61,8 @@ Public Class VmafModelComboBox
     Private Const Hdr胶囊宽度逻辑值 As Single = 48.0F
     Private Const Cuda胶囊宽度逻辑值 As Single = 58.0F
     Private Const 胶囊高度逻辑值 As Single = 22.0F
+    Private Const 下拉胶囊总宽度 As Single = 版本胶囊宽度逻辑值 + 分辨率胶囊宽度逻辑值 + 观看距离胶囊宽度逻辑值 +
+                                            Hfr胶囊宽度逻辑值 + Hdr胶囊宽度逻辑值 + Cuda胶囊宽度逻辑值 + 5 * 胶囊间距逻辑值
 
     Private Enum 胶囊类别
         版本
@@ -145,6 +148,7 @@ Public Class VmafModelComboBox
         ' 提前创建隐藏提示窗的句柄，使尺寸约束在首次显示前生效。
         Dim handle = tip.Handle
         Dim width = CInt(Math.Round(ToolTipMaxWidth * DpiScale(), MidpointRounding.AwayFromZero))
+        If tip.MinimumSize.Width = width AndAlso tip.MaximumSize.Width = width Then Return
         tip.MinimumSize = New Size(width, 1)
         ' 只固定宽度，高度仍由 LakeUI 按换行计算；0 会被最小高度钳制。
         tip.MaximumSize = New Size(width, Integer.MaxValue)
@@ -381,18 +385,68 @@ Public Class VmafModelComboBox
         Dim item = _displayItems(modelIndex)
         If Not item.UsesCapsules Then Return False
 
-        Dim scale = DpiScale()
-        Dim gap = 胶囊间距逻辑值 * scale
+        If Not context.IntersectsDirty(itemRect) Then Return True
+
+        Dim scale = context.DpiScale
         Dim x = itemRect.X + DropDownPadding.Left + 4.0F
-        Dim capsuleHeight = Math.Min(胶囊高度逻辑值 * scale, Math.Max(1.0F, itemRect.Height - 10.0F * scale))
-        Dim y = itemRect.Y + (itemRect.Height - capsuleHeight) / 2.0F
-        DrawDropDownCapsuleSlot(context, item.VersionLabel, 版本胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, If(item.VersionLabel = "V0", 胶囊类别.旧版, 胶囊类别.版本))
-        DrawDropDownCapsuleSlot(context, If(item.Is4K, "4K", ""), 分辨率胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, 胶囊类别.分辨率)
-        DrawDropDownCapsuleSlot(context, item.ViewingDistanceLabel, 观看距离胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, 获取观看距离胶囊类别(item.ViewingDistanceLabel))
-        DrawDropDownCapsuleSlot(context, If(item.IsHfr, "HFR", ""), Hfr胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, 胶囊类别.Hfr)
-        DrawDropDownCapsuleSlot(context, If(item.IsHdr, "HDR", ""), Hdr胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, 胶囊类别.Hdr)
-        DrawDropDownCapsuleSlot(context, If(item.UseCuda, "CUDA", ""), Cuda胶囊宽度逻辑值 * scale, x, y, capsuleHeight, gap, textColor, 胶囊类别.Cuda)
+        Dim height = Math.Min(胶囊高度逻辑值 * scale, Math.Max(1.0F, itemRect.Height - 10.0F * scale))
+        Dim y = itemRect.Y + (itemRect.Height - height) / 2.0F
+        Dim light = textColor.GetBrightness() < 0.5F
+        Dim size As New Vortice.Mathematics.SizeI(CInt(Math.Ceiling(下拉胶囊总宽度 * scale)), CInt(Math.Ceiling(height)))
+
+        ' 只缓存透明前景，悬停、选中、滚动裁剪仍由 LakeUI 绘制。滚动位置不参与缓存键。
+        Dim content = (item.VersionLabel, item.ViewingDistanceLabel, item.Is4K, item.IsHfr, item.IsHdr, item.UseCuda)
+        Dim palette = (light, Enabled, GlobalOptions.HDR.Enabled, GlobalOptions.HDR.Profile, GlobalOptions.HDR.MapVectorColors)
+        Dim quality = (GlobalOptions.GlobalTextQuality, GlobalOptions.GlobalAntialiasMode)
+        Dim key = (GetType(VmafModelComboBox), content, palette, quality, Font, scale, height)
+        Dim bitmap = context.Compositor.TextureCache.AcquireTexture(Of ID2D1Bitmap)(
+            key, context.DeviceGeneration, 4L * size.Width * size.Height,
+            Function() 创建胶囊行(context, item, size, scale, height, light))
+        If bitmap Is Nothing OrElse bitmap.NativePointer = IntPtr.Zero Then Return False
+        Dim dest As New Vortice.RawRectF(x, y, x + size.Width, y + size.Height)
+        Dim source As New Vortice.RawRectF(0, 0, size.Width, size.Height)
+        context.DeviceContext.DrawBitmap(bitmap, dest, 1.0F, InterpolationMode.Linear, source, Nothing)
         Return True
+    End Function
+
+    Private Function 创建胶囊行(context As D3D_PaintContext, item As VmafModelDisplayItem,
+                             size As Vortice.Mathematics.SizeI, scale As Single, height As Single,
+                             light As Boolean) As ID2D1Bitmap
+        Dim dc = context.DeviceContext
+        Dim pixel As New Vortice.DCommon.PixelFormat(dc.PixelFormat.Format, Vortice.DCommon.AlphaMode.Premultiplied)
+        Using target = dc.CreateCompatibleRenderTarget(size, size, pixel), formats As New D3D_D2DInterop.TextFormatCache()
+            D3D_D2DInterop.ApplyGlobalQuality(target)
+            ' 透明纹理不使用依赖不透明底色的 ClearType。
+            If target.TextAntialiasMode = TextAntialiasMode.Cleartype Then target.TextAntialiasMode = TextAntialiasMode.Grayscale
+            Dim format = formats.Get(Font, D3D_D2DInterop.GetDWriteFontSizePx(Font, scale),
+                                     Vortice.DirectWrite.TextAlignment.Center, Vortice.DirectWrite.ParagraphAlignment.Center, False)
+            Dim x As Single = 0
+            Dim radius = height / 2.0F
+            Dim drawSlot As Action(Of String, Single, 胶囊类别) =
+                Sub(text, width, kind)
+                    If Not String.IsNullOrWhiteSpace(text) Then
+                        Dim colors = 获取胶囊配色(kind, light)
+                        Dim brushes = context.Compositor.BrushCache
+                        Dim bg = brushes.GetSolidBrush(dc, Color.FromArgb(180, colors.背景), context.DeviceGeneration)
+                        Dim fg = brushes.GetSolidBrush(dc, If(Enabled, colors.文字, Color.FromArgb(150, colors.文字)), context.DeviceGeneration)
+                        Dim rect As New Vortice.Mathematics.Rect(x, 0, width, height)
+                        target.FillGeometry(context.GetRoundedRectangleGeometry(New RectangleF(x, 0, width, height), radius), bg)
+                        target.DrawText(text, format, rect, fg, DrawTextOptions.Clip)
+                    End If
+                    x += width + 胶囊间距逻辑值 * scale
+                End Sub
+            target.BeginDraw()
+            target.Clear(New Vortice.Mathematics.Color4(0, 0, 0, 0))
+            drawSlot(item.VersionLabel, 版本胶囊宽度逻辑值 * scale, If(item.VersionLabel = "V0", 胶囊类别.旧版, 胶囊类别.版本))
+            drawSlot(If(item.Is4K, "4K", ""), 分辨率胶囊宽度逻辑值 * scale, 胶囊类别.分辨率)
+            drawSlot(item.ViewingDistanceLabel, 观看距离胶囊宽度逻辑值 * scale, 获取观看距离胶囊类别(item.ViewingDistanceLabel))
+            drawSlot(If(item.IsHfr, "HFR", ""), Hfr胶囊宽度逻辑值 * scale, 胶囊类别.Hfr)
+            drawSlot(If(item.IsHdr, "HDR", ""), Hdr胶囊宽度逻辑值 * scale, 胶囊类别.Hdr)
+            drawSlot(If(item.UseCuda, "CUDA", ""), Cuda胶囊宽度逻辑值 * scale, 胶囊类别.Cuda)
+            target.EndDraw().CheckError()
+            ' Bitmap 属性由临时渲染目标负责释放；给纹理缓存独立的 COM 引用。
+            Return target.Bitmap.QueryInterface(Of ID2D1Bitmap)()
+        End Using
     End Function
 
     Private Sub DrawSelectionCapsule(context As D3D_PaintContext,
@@ -407,21 +461,6 @@ Public Class VmafModelComboBox
                                      kind As 胶囊类别)
         If String.IsNullOrWhiteSpace(text) OrElse x + width > rightLimit Then Return
         DrawCapsule(context, text, New RectangleF(x, y, width, height), textColor, kind)
-        x += width + gap
-    End Sub
-
-    Private Sub DrawDropDownCapsuleSlot(context As D3D_PaintContext,
-                                        text As String,
-                                        width As Single,
-                                        ByRef x As Single,
-                                        y As Single,
-                                        height As Single,
-                                        gap As Single,
-                                        textColor As Color,
-                                        kind As 胶囊类别)
-        If Not String.IsNullOrWhiteSpace(text) Then
-            DrawCapsule(context, text, New RectangleF(x, y, width, height), textColor, kind)
-        End If
         x += width + gap
     End Sub
 

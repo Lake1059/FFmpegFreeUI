@@ -126,7 +126,7 @@ Public Class Form_v6_编码队列_任务日志
     End Sub
 
     Private Sub 应用任务性能计数器可见性()
-        Dim visible = 设置_v6.实例对象.任务日志性能计数器 = 0
+        Dim visible = 设置_v6.实例对象.在日志窗口显示性能计数器
         Panel2.Visible = visible
         If visible AndAlso 当前任务ID <> "" Then
             If Not 性能计数器刷新计时器.Enabled Then 性能计数器刷新计时器.Start()

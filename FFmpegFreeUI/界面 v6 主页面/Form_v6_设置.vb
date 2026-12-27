@@ -11,13 +11,12 @@ Public Class Form_v6_设置
             (7, Form_v6_设置_FFmpeg版本管理, Form_v6_设置_FFmpeg版本管理.ModernPanel1),
             (8, Form_v6_设置_编码队列自恢复, Form_v6_设置_编码队列自恢复.ModernPanel1),
             (9, Form_v6_设置_界面显示, Form_v6_设置_界面显示.ModernPanel1),
-            (10, Form_v6_设置_性能调度, Form_v6_设置_性能调度.ModernPanel1),
-            (11, Form_v6_设置_功能设定, Form_v6_设置_功能设定.ModernPanel1),
-            (12, Form_v6_设置_转译辅助, Form_v6_设置_转译辅助.ModernPanel1),
-            (13, Form_v6_设置_更新选项, Form_v6_设置_更新选项.ModernPanel1),
-            (14, Form_v6_设置_远程调用, Form_v6_设置_远程调用.ModernPanel1),
-            (15, Form_v6_设置_Agent, Form_v6_设置_Agent.ModernPanel1),
-            (18, Form_v6_设置_个性化, Form_v6_设置_个性化.ModernPanel1)
+            (10, Form_v6_设置_功能设定, Form_v6_设置_功能设定.ModernPanel1),
+            (11, Form_v6_设置_转译辅助, Form_v6_设置_转译辅助.ModernPanel1),
+            (12, Form_v6_设置_更新选项, Form_v6_设置_更新选项.ModernPanel1),
+            (13, Form_v6_设置_远程调用, Form_v6_设置_远程调用.ModernPanel1),
+            (14, Form_v6_设置_Agent, Form_v6_设置_Agent.ModernPanel1),
+            (17, Form_v6_设置_个性化, Form_v6_设置_个性化.ModernPanel1)
         }
         For Each 绑定项 In 页面绑定
             ModernTabListControl1.Items(绑定项.索引).BoundControl = 绑定项.页面

@@ -37,21 +37,19 @@ Public Class 设置_v6
 
     Public Property 字体 As String = SystemFonts.DefaultFont.FontFamily.Name
 
-    Public Property 指定处理器核心 As String = ""
-    Public Property 自动同时运行任务数量选项 As Integer = 0
+    Public Property 选中物理核心 As Integer() = Array.Empty(Of Integer)()
+    Public Property 核心选择提示暂停至 As DateOnly?
+    Public Property 自动开始任务数量 As Integer = 1
     Public Property 编码队列刷新速度 As Integer = 2
     Public Property 启用编码队列自恢复 As Boolean = True
 
     Public Property 有任务时系统保持状态选项 As Integer = 0
-    Public Property 提示音选项 As Integer = 0
-    Public Property 自动开始任务选项 As Integer = 0
-    Public Property 自动重置参数面板的页面选择 As Integer = 0
+    Public Property 启用提示音 As Boolean = True
     Public Property 混淆任务名称 As Integer = 0
-    Public Property 打开独立参数面板时自动切到预设管理页面 As Integer = 0
-    Public Property 任务失败自动删除输出文件 As Integer = 0
-    Public Property 编码队列显示最新日志行 As Integer = 0
+    Public Property 自动删除报废MP4到回收站 As Boolean = True
+    Public Property 在任务底部显示最新日志 As Boolean = True
     Public Property 进度日志保留等级 As Integer = 0
-    Public Property 任务日志性能计数器 As Integer = 0
+    Public Property 在日志窗口显示性能计数器 As Boolean = True
 
     Public Property 替代进程文件名 As String = ""
     Public Property 覆盖参数传递 As String = ""
@@ -194,9 +192,9 @@ Public Class 设置_v6
     Public Property 不再提示列表 As New List(Of String)
     Public Property FFmpeg错误退出提示暂停至 As DateOnly?
     Public Property 自定义视频编码器列表 As New List(Of String)
+    Public Property 质量评测 As 质量评测设置
 
     Private Shared ReadOnly 设置文件路径 As String = Path.Combine(Application.StartupPath, "Settings.json")
-    Private Shared ReadOnly 设置文件写入锁 As New Object()
 
     Public Shared Sub 设置界面放大倍率(index As Integer)
         If index < 0 OrElse index >= 界面放大倍率选项.Length Then index = 0
@@ -371,15 +369,17 @@ Public Class 设置_v6
         End Select
     End Sub
 
-    Public Shared Sub 设置自动开始任务(index As Integer)
-        If index < 0 Then Return
-        实例对象.自动开始任务选项 = index
-        编码队列_v6.应用自动开始任务设置(index = 0)
+    Public Shared Sub 设置自动开始任务数量(count As Integer)
+        Dim old = 实例对象.自动开始任务数量
+        count = Math.Clamp(count, 0, 10)
+        If count = old Then Return
+        实例对象.自动开始任务数量 = count
+        If old = 0 OrElse count = 0 Then 编码队列_v6.应用自动开始任务设置(count > 0)
     End Sub
 
-    Public Shared Sub 设置队列最新日志(index As Integer)
-        If index < 0 OrElse index > 1 OrElse 实例对象.编码队列显示最新日志行 = index Then Return
-        实例对象.编码队列显示最新日志行 = index
+    Public Shared Sub 设置队列最新日志(显示 As Boolean)
+        If 实例对象.在任务底部显示最新日志 = 显示 Then Return
+        实例对象.在任务底部显示最新日志 = 显示
         编码队列_v6.刷新显示()
     End Sub
 
@@ -398,15 +398,10 @@ Public Class 设置_v6
         Next
     End Sub
 
-    Public Shared Sub 设置任务日志性能计数器(index As Integer)
-        If index < 0 Then Return
-        实例对象.任务日志性能计数器 = index
+    Public Shared Sub 设置任务日志性能计数器(显示 As Boolean)
+        If 实例对象.在日志窗口显示性能计数器 = 显示 Then Return
+        实例对象.在日志窗口显示性能计数器 = 显示
         Form_v6_编码队列_任务日志.刷新任务性能计数器设置()
-    End Sub
-
-    Public Shared Sub 设置自动同时运行任务数量(index As Integer)
-        If index < 0 Then Return
-        实例对象.自动同时运行任务数量选项 = index
     End Sub
 
     Public Shared Sub 设置远程监听(启用 As Boolean)
@@ -423,30 +418,18 @@ Public Class 设置_v6
         If 实例对象.是否监听端口 AndAlso 端口监听_v6.是否正在运行 Then 端口监听_v6.重启客户端()
     End Sub
 
-    Public Shared Sub 退出时保存设置()
+    Friend Shared Sub 保存不再提示选择(提示标识 As String)
+        Dim 列表 = 实例对象.不再提示列表
+        If Not 列表.Contains(提示标识) Then 列表.Add(提示标识)
+    End Sub
+
+    ' 运行时只更新实例对象，正常退出时统一写入 Settings.json。
+    Friend Shared Sub 退出时保存设置()
         Try
-            保存设置到文件()
+            原子文件写入_v6.写入文本(设置文件路径, JsonSerializer.Serialize(实例对象, JsonSO))
         Catch ex As Exception
             MsgBox($"保存设置失败：{ex.Message}", MsgBoxStyle.Critical)
         End Try
-    End Sub
-
-    Friend Shared Sub 后台保存设置()
-        保存设置到文件()
-    End Sub
-
-    Friend Shared Sub 保存不再提示选择(提示标识 As String)
-        SyncLock 设置文件写入锁
-            Dim 列表 = 实例对象.不再提示列表
-            If Not 列表.Contains(提示标识) Then 列表.Add(提示标识)
-        End SyncLock
-        退出时保存设置()
-    End Sub
-
-    Private Shared Sub 保存设置到文件()
-        SyncLock 设置文件写入锁
-            原子文件写入_v6.写入文本(设置文件路径, JsonSerializer.Serialize(实例对象, JsonSO))
-        End SyncLock
     End Sub
 
     Friend Shared Sub 启动时加载设置文件()
@@ -454,7 +437,6 @@ Public Class 设置_v6
             If FontFamily.Families.Any(Function(f) f.Name = "微软雅黑") Then
                 实例对象.字体 = "微软雅黑"
             End If
-            退出时保存设置()
         Else
             Dim 设置文本 = FileIO.FileSystem.ReadAllText(设置文件路径)
             实例对象 = JsonSerializer.Deserialize(Of 设置_v6)(设置文本)
@@ -462,6 +444,8 @@ Public Class 设置_v6
             迁移旧设置字段(设置文本)
         End If
         With 实例对象
+            .自动开始任务数量 = Math.Clamp(.自动开始任务数量, 0, 10)
+            .选中物理核心 = If(.选中物理核心, Array.Empty(Of Integer)()).Where(Function(i) i >= 0 AndAlso i < 物理核心_v6.数量).Distinct().ToArray()
             If .Agent端点列表 Is Nothing Then .Agent端点列表 = New List(Of Agent端点配置)
             Dim 当前 = .获取当前Agent端点()
             .Agent端点列表.RemoveAll(Function(x) x Is Nothing)
@@ -505,20 +489,7 @@ Public Class 设置_v6
 
         Form_v6_设置_编码队列自恢复.MCB_编码队列自恢复机制.SelectedIndex = If(实例对象.启用编码队列自恢复, 0, 1)
 
-        Form_v6_设置_性能调度.MTB_处理器线程.Text = 实例对象.指定处理器核心
-        Form_v6_设置_性能调度.MCB_自动开始数量.SelectedIndex = 实例对象.自动同时运行任务数量选项
-        Form_v6_设置_性能调度.MCB_编码队列刷新速度.SelectedIndex = 实例对象.编码队列刷新速度
-
-        Form_v6_设置_功能设定.MCB_有任务时系统状态.SelectedIndex = 实例对象.有任务时系统保持状态选项
-        Form_v6_设置_功能设定.MCB_是否启用提示音.SelectedIndex = 实例对象.提示音选项
-        Form_v6_设置_功能设定.MCB_是否自动开始任务.SelectedIndex = 实例对象.自动开始任务选项
-        Form_v6_设置_功能设定.MCB_是否自动重置参数面板到第一个页面.SelectedIndex = 实例对象.自动重置参数面板的页面选择
-        Form_v6_设置_功能设定.MCB_任务名称混淆.SelectedIndex = 实例对象.混淆任务名称
-        Form_v6_设置_功能设定.MCB_独立参数面板自动切预设管理.SelectedIndex = 实例对象.打开独立参数面板时自动切到预设管理页面
-        Form_v6_设置_功能设定.MCB_任务失败删除文件.SelectedIndex = 实例对象.任务失败自动删除输出文件
-        设置组合框选中索引(Form_v6_设置_功能设定.MCB_编码队列显示最新日志行, 实例对象.编码队列显示最新日志行)
-        设置组合框选中索引(Form_v6_设置_功能设定.MCB_进度日志保留等级, 实例对象.进度日志保留等级)
-        Form_v6_设置_功能设定.MCB_任务日志性能计数器.SelectedIndex = Math.Min(Math.Max(实例对象.任务日志性能计数器, 0), 1)
+        Form_v6_设置_功能设定.加载功能设定()
 
         Form_v6_设置_转译辅助.MCB_替代进程的文件名.Text = 实例对象.替代进程文件名
         Form_v6_设置_转译辅助.MTB_覆盖参数传递.Text = 实例对象.覆盖参数传递

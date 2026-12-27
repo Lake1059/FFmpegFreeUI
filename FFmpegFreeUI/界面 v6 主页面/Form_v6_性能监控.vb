@@ -24,7 +24,25 @@ Public Class Form_v6_性能监控
         LHM监控窗体?.StopMonitoring()
     End Sub
 
+    Private 物理核心编号 As Integer()
+
+    Private Sub 核心选择变化(sender As Object, e As EventArgs) Handles CpuMonitor1.SelectedCoresChanged
+        If 物理核心编号 Is Nothing Then Return
+        设置_v6.实例对象.选中物理核心 = CpuMonitor1.SelectedCores.Select(Function(i) 物理核心编号(i)).Distinct().ToArray()
+    End Sub
+
     Private Sub CpuMonitor1_SamplerReady(sender As Object, e As EventArgs) Handles CpuMonitor1.SamplerReady
+        Dim 分组 = 物理核心_v6.获取监控分组()
+        Dim 线程数 = Enumerable.Range(0, CpuMonitor1.ProcessorGroupCount).Sum(Function(i) CpuMonitor1.GetProcessorGroupRange(i).Count)
+        ' 仅在物理核心与采样线程无法对应时禁用，正常情况下遵循设计器设置。
+        If 分组.Length = 0 OrElse 分组.Length <> 线程数 Then CpuMonitor1.SelectionEnabled = False
+        If CpuMonitor1.SelectionEnabled Then
+            CpuMonitor1.SetSelectionGroups(分组)
+            Dim 已选 = 设置_v6.实例对象.选中物理核心.ToHashSet()
+            CpuMonitor1.SelectedCores = Enumerable.Range(0, 分组.Length).Where(Function(i) 已选.Contains(分组(i))).ToArray()
+            物理核心编号 = 分组
+        End If
+
         ModernComboBox1.Items.Clear()
         ModernComboBox1.Items.Add("全部核心")
         For i = 0 To CpuMonitor1.ProcessorGroupCount - 1
