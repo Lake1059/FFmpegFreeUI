@@ -712,7 +712,7 @@ Partial Class Form_v6_集成工具_质量评测
         MCB_去极值.Name = "MCB_去极值"
         MCB_去极值.Size = New Size(217, 32)
         MCB_去极值.TabIndex = 10
-        MCB_去极值.Text = "剔除最高、最低各 5%"
+        MCB_去极值.Text = "剔除最高5%和异常帧"
         ' 
         ' HCL_极值说明
         ' 

@@ -32,6 +32,8 @@ Public NotInheritable Class 质量评测设置
     Public NotInheritable Class 最终成绩
         Public Property 分数 As Double?
         Public Property 状态 As String
+        <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+        Public Property 坏帧占比 As Double?
         Public Property 误差 As Double?
         Public Property 抽样 As Boolean
         Public Property 已处理帧数 As Integer

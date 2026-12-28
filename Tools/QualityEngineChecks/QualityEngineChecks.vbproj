@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <MyType>Console</MyType>
+    <RootNamespace>QualityEngineChecks</RootNamespace>
+    <OptionStrict>On</OptionStrict>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FFmpegFreeUI\集成工具\画质评测*.vb" Link="引擎\%(Filename)%(Extension)" />
+    <Compile Include="..\..\FFmpegFreeUI\集成工具\比特率可视化数据核心.vb" Link="引擎\比特率可视化数据核心.vb" />
+  </ItemGroup>
+</Project>

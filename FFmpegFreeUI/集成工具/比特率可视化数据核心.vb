@@ -258,11 +258,11 @@ Public NotInheritable Class 比特率可视化数据核心
         Return result
     End Function
 
-    Private Shared Async Function 执行逐行探测Async(arguments As IEnumerable(Of String), onLine As Action(Of String), token As CancellationToken,
-                                                progress As IProgress(Of Long), getCount As Func(Of Long), Optional probe As String = Nothing) As Task
+    Friend Shared Async Function 执行逐行探测Async(arguments As IEnumerable(Of String), onLine As Action(Of String), token As CancellationToken,
+                                               progress As IProgress(Of Long), getCount As Func(Of Long), Optional probe As String = Nothing,
+                                               Optional 已读完 As Func(Of Boolean) = Nothing) As Task
         Dim lastReport = Environment.TickCount64
-        Dim startInfo = 创建进程(arguments)
-        If Not String.IsNullOrEmpty(probe) Then startInfo.FileName = probe
+        Dim startInfo = 创建进程(arguments, probe)
         Using process As New Process With {.StartInfo = startInfo}
             token.ThrowIfCancellationRequested()
             process.Start()
@@ -274,6 +274,14 @@ Public NotInheritable Class 比特率可视化数据核心
                         token.ThrowIfCancellationRequested()
                         If line Is Nothing Then Exit While
                         onLine(line)
+                        If 已读完 IsNot Nothing AndAlso 已读完() Then
+                            ' 质量评测只需确认切点两侧的关键帧，不等长 GOP 探测读到文件末尾。
+                            终止进程(process)
+                            Await process.WaitForExitAsync().ConfigureAwait(False)
+                            Await stderrTask.ConfigureAwait(False)
+                            token.ThrowIfCancellationRequested()
+                            Return
+                        End If
                         If progress IsNot Nothing AndAlso Environment.TickCount64 - lastReport >= 250 Then
                             lastReport = Environment.TickCount64
                             progress.Report(getCount())
@@ -314,9 +322,9 @@ Public NotInheritable Class 比特率可视化数据核心
         End Using
     End Function
 
-    Private Shared Function 创建进程(arguments As IEnumerable(Of String)) As ProcessStartInfo
+    Private Shared Function 创建进程(arguments As IEnumerable(Of String), Optional probe As String = Nothing) As ProcessStartInfo
         Dim result As New ProcessStartInfo With {
-            .FileName = 设置_v6.获取FFprobe进程文件名(FFmpeg功能_v6.比特率可视化),
+            .FileName = If(String.IsNullOrEmpty(probe), 设置_v6.获取FFprobe进程文件名(FFmpeg功能_v6.比特率可视化), probe),
             .UseShellExecute = False, .RedirectStandardOutput = True, .RedirectStandardError = True,
             .StandardOutputEncoding = Encoding.UTF8, .StandardErrorEncoding = Encoding.UTF8, .CreateNoWindow = True
         }

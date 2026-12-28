@@ -28,9 +28,16 @@ Friend Module 画质评测统计
         Public 分数 As Double
         Public 误差 As Double?
         Public 全量 As Boolean
+        Public 坏帧占比 As Double
+
+        Public ReadOnly Property 坏帧过多 As Boolean
+            Get
+                Return 坏帧占比 > 0.3
+            End Get
+        End Property
 
         Public Function 可以停止(upper As Double) As Boolean
-            Return 全量 OrElse (误差.HasValue AndAlso 误差.Value > 0 AndAlso 误差.Value < upper)
+            Return 坏帧过多 OrElse 全量 OrElse (误差.HasValue AndAlso 误差.Value > 0 AndAlso 误差.Value < upper)
         End Function
     End Structure
 
@@ -99,6 +106,7 @@ Friend Module 画质评测统计
         Public ReadOnly 层宽 As Integer
         Public ReadOnly 总帧数 As Integer
         Private ReadOnly 顺序 As Integer()
+        Private 首轮目标 As Integer()
 
         Public Sub New(count As Integer, fps As Double, vmafGoal As Double, seed As Integer)
             总帧数 = count
@@ -118,14 +126,22 @@ Friend Module 画质评测统计
         End Sub
 
         Public Function 新增目标(previous As Integer, depth As Integer) As Integer()
-            Dim result As New List(Of Integer)
+            ' 不同组共用同一份只读首轮目标。层与层不交叉，只需对本层抽出的帧排序。
+            If previous = 0 AndAlso depth = 2 AndAlso 首轮目标 IsNot Nothing Then Return 首轮目标
+            Dim perLayer = Math.Min(depth, 层宽) - previous
+            If perLayer <= 0 Then Return Array.Empty(Of Integer)()
+            Dim tail = Math.Max(0, Math.Min(depth, 总帧数 Mod 层宽) - previous)
+            Dim result((总帧数 \ 层宽) * perLayer + tail - 1) As Integer
+            Dim pos = 0
             For offset = 0 To 总帧数 - 1 Step 层宽
-                For i = offset + previous To Math.Min(总帧数, offset + depth) - 1
-                    result.Add(顺序(i))
-                Next
+                Dim count = Math.Min(perLayer, 总帧数 - offset - previous)
+                If count <= 0 Then Exit For
+                Array.Copy(顺序, offset + previous, result, pos, count)
+                If count > 1 Then Array.Sort(result, pos, count)
+                pos += count
             Next
-            result.Sort()
-            Return result.ToArray()
+            If previous = 0 AndAlso depth = 2 Then 首轮目标 = result
+            Return result
         End Function
 
         Public Function 补样深度(depth As Integer, half As Double?, goal As Double) As Integer
@@ -196,14 +212,62 @@ Friend Module 画质评测统计
         End Sub
     End Structure
 
+    Friend Const 坏帧过多提示 As String = "坏帧过多"
+
+    Friend Function 应剔除异常帧(enabled As Boolean, image As Boolean, duration As Long) As Boolean
+        Return enabled AndAlso Not image AndAlso duration <> Long.MaxValue AndAlso duration >= 600000000L
+    End Function
+
+    Private Function 坏帧阈值(metric As 指标类型) As Double
+        Select Case metric
+            Case 指标类型.PSNR, 指标类型.XPSNR
+                Return 20
+            Case 指标类型.SSIM
+                Return 0.5
+            Case 指标类型.VMAF
+                Return 30
+            Case Else
+                Throw New ArgumentOutOfRangeException(NameOf(metric))
+        End Select
+    End Function
+
+    ' 按剔除前的总权重统计。末层可能更短，先合并分子，再除一次，避免 30% 边界累加误差。
+    Private Function 计算坏帧占比(rows As List(Of 帧成绩), population As Integer, width As Integer, depth As Integer, threshold As Double) As Double
+        Dim census = rows.Count = population
+        Dim tail = If(census, 0, population Mod width), fullBad = 0, tailBad = 0
+        For Each row In rows
+            Dim score = row.分数
+            If score >= threshold Then Continue For
+            If Double.IsNaN(score) Then Throw New InvalidDataException("指标帧数据缺失")
+            ' 全量模式可设置 SubSample，原帧号不一定连续。
+            If census OrElse row.帧号 < population - tail Then
+                fullBad += 1
+            Else
+                tailBad += 1
+            End If
+        Next
+        If census Then Return fullBad / population
+        Dim k = Math.Min(width, depth), tailK = Math.Max(1, Math.Min(tail, depth))
+        Dim weighted = CDec(fullBad) * width * tailK + CDec(tailBad) * tail * k
+        Return CDbl(weighted / (CDec(population) * k * tailK))
+    End Function
+
     Friend Function 汇总成绩(rows As List(Of 帧成绩), metric As 指标类型, population As Integer, width As Integer,
                          depth As Integer, trim As Boolean, pool As String) As 统计结果
         If rows.Count = 0 OrElse rows.Count > population Then Throw New InvalidDataException("计分帧数异常")
         Dim census = rows.Count = population
+        Dim threshold = If(trim, 坏帧阈值(metric), Double.NegativeInfinity)
+        Dim result As New 统计结果 With {.分数 = Double.NaN, .全量 = census}
+        If trim Then
+            result.坏帧占比 = 计算坏帧占比(rows, population, width, depth, threshold)
+            If result.坏帧过多 Then Return result
+        End If
         Dim sorted = rows.ToArray()
         Dim cut = If(trim, population \ 20, 0)
-        If cut > 0 OrElse pool = "min" Then Array.Sort(sorted, Function(a, b) a.分数.CompareTo(b.分数))
-        Dim usable = population - 2 * cut
+        If cut > 0 OrElse result.坏帧占比 > 0 OrElse pool = "min" Then Array.Sort(sorted, Function(a, b) a.分数.CompareTo(b.分数))
+        ' 最高 5% 按原区间总权重计算。低端只剔除严格低于本项阈值的帧，XPSNR 按加权帧分判断。
+        Dim upper = population - cut
+        Dim usable = upper - population * result.坏帧占比
         Dim mass As Double = 0
         Dim avg As New 误差向量()
         Dim low = -1, high = -1
@@ -216,7 +280,7 @@ Friend Module 画质评测统计
                 Dim length = Math.Min(width, population - (row.帧号 \ width) * width)
                 weight = length / Math.Min(length, depth)
             End If
-            Dim used = Math.Min(mass + weight, population - cut) - Math.Max(mass, cut)
+            Dim used = If(row.分数 < threshold, 0.0, Math.Min(mass + weight, upper) - mass)
             If used > 0.0000001 Then
                 If low < 0 Then low = i
                 high = i
@@ -224,14 +288,21 @@ Friend Module 画质评测统计
             End If
             mass += weight
         Next
-        If low < 0 OrElse Math.Abs(mass - population) > 0.001 Then Throw New InvalidDataException("分层样本权重与有效帧数不符")
-        Dim result As New 统计结果 With {
-            .分数 = If(pool = "min", sorted(low).分数, 转分数(avg, metric, color, pool)), .全量 = census}
+        If Math.Abs(mass - population) > 0.001 Then Throw New InvalidDataException("分层样本权重与有效帧数不符")
+        If low < 0 Then Throw New InvalidDataException("剔除后无有效计分帧")
+        result.分数 = If(pool = "min", sorted(low).分数, 转分数(avg, metric, color, pool))
         If census OrElse Not Double.IsFinite(result.分数) Then Return result
         Dim groups((population - 1) \ width) As 层方差
+        ' 被剔除的低分帧残差为零，仍计入原抽中数和有限总体校正。上端按截尾边界线性化。
+        ' 有低分帧时按有效权重的比率估计居中，PSNR 和 XPSNR 仍在各自的误差域计算。
+        Dim center = If(low > 0, 线性值(avg, avg, metric, color), 0.0)
         For i = 0 To sorted.Length - 1
-            Dim x = 转换(sorted(Math.Clamp(i, low, high)), metric, pool)
-            groups(sorted(i).帧号 \ width).添加(线性值(x, avg, metric, color))
+            Dim value = 0.0
+            If i >= low Then
+                Dim x = 转换(sorted(Math.Min(i, high)), metric, pool)
+                value = 线性值(x, avg, metric, color) - center
+            End If
+            groups(sorted(i).帧号 \ width).添加(value)
         Next
         Dim variance As Double = 0
         For i = 0 To groups.Length - 1
