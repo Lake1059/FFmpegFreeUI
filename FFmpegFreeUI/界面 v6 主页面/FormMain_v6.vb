@@ -51,6 +51,8 @@ Public Class FormMain_v6
 
     Private Sub 同步主页面内容区域()
         If ModernTabListControl1 Is Nothing OrElse ModernTabListControl1.IsDisposed Then Return
+        ' 最小化时保留页面布局，避免按图标尺寸重排后，DX12 恢复时的重绘区域超出纹理范围。
+        If WindowState = FormWindowState.Minimized Then Return
 
         Dim 圆角额外底部预留 = ThisIsYourWindow1.GetRoundedBottomExtraInset(Me)
         ModernTabListControl1.BottomCornerRadius = ThisIsYourWindow1.GetRoundedBottomCornerRadius(Me)
