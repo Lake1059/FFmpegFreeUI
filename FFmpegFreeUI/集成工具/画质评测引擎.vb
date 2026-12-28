@@ -1,13 +1,12 @@
 Imports System.Globalization
 Imports System.IO
-Imports System.Runtime.InteropServices
 Imports System.Text
 Imports System.Text.RegularExpressions
 Imports System.Threading
 Imports System.Xml
 
 ' 每次评测创建一个引擎，资源预算和 FFmpeg 兼容性降级仅在本次任务内共享。
-Friend NotInheritable Class 画质评测引擎
+Partial Friend NotInheritable Class 画质评测引擎
     Private ReadOnly FFmpeg路径 As String
     Private ReadOnly 模型名称 As String
     Private ReadOnly 使用Cuda模型 As Boolean
@@ -29,6 +28,7 @@ Friend NotInheritable Class 画质评测引擎
     Friend NotInheritable Class 指标结果数据
         Public Property 成功 As Boolean = False
         Public Property 误差 As Double?
+        Public Property 坏帧占比 As Double?
         Public Property 总帧数 As Integer
         Public Property 抽样 As Boolean
         Public Property 汇总值 As Double = Double.NaN
@@ -126,10 +126,17 @@ Friend NotInheritable Class 画质评测引擎
             结果.总帧数 = If(Not 文件.同步 AndAlso 结果.帧间隔 = 1, 原始值.Count, 文件.帧数)
             结果.抽样 = Not stats.全量
             If Not stats.可以停止(上限) Then Return
-            If Double.IsNaN(stats.分数) Then Throw New InvalidDataException("无法汇总计分帧")
             SyncLock 结果.数据锁
                 结果.预览帧 = Nothing
+                If stats.坏帧过多 Then
+                    结果.坏帧占比 = stats.坏帧占比
+                    结果.错误信息 = 坏帧过多提示
+                    原始值 = Nothing
+                    本轮目标 = Nothing
+                    Return
+                End If
             End SyncLock
+            If Double.IsNaN(stats.分数) Then Throw New InvalidDataException("无法汇总计分帧")
             ' 单轮内按帧号顺序提交，只有补样后才需要合并排序。
             If 深度 > 2 Then 原始值.Sort(Function(a, b) a.帧号.CompareTo(b.帧号))
             Dim values As New List(Of Double)(原始值.Count)
@@ -152,222 +159,6 @@ Friend NotInheritable Class 画质评测引擎
 
 #End Region
 
-#Region "资源预算与分轮调度"
-
-    <StructLayout(LayoutKind.Sequential)>
-    Private Structure 内存状态
-        Public Size, Load As UInteger
-        Public Total, Available, CommitLimit, CommitFree, VirtualTotal, VirtualFree, Extended As ULong
-    End Structure
-
-    <DllImport("kernel32.dll", SetLastError:=True)>
-    Private Shared Function GlobalMemoryStatusEx(ByRef status As 内存状态) As Boolean
-    End Function
-
-    Private Const MiB As Long = 1024L * 1024
-
-    ' 预算以一整个滤镜图为单位发放。新批次在上个进程和输出管道全部退出后才准入。
-    Private Shared Function 并发上限(ram As Long, video As Long?, hostCost As Long, deviceCost As Long, cpu As Integer) As Integer
-        Dim n = Math.Min(4, Math.Max(1, cpu \ 3))
-        n = CInt(Math.Min(n, Math.Max(0L, ram - Math.Max(384 * MiB, ram \ 4)) \ Math.Max(hostCost, 1L)))
-        If deviceCost > 0 Then
-            If Not video.HasValue Then Return Math.Min(1, n)
-            n = CInt(Math.Min(n, Math.Max(0L, video.Value - Math.Max(256 * MiB, video.Value \ 4)) \ deviceCost))
-        End If
-        Return n
-    End Function
-
-    Private Shared Function 可用显存(cuda As Boolean) As Long?
-        Try
-            Dim cards = LakeUI.GpuMonitor.Sample().Where(Function(g) g.DedicatedVideoMemoryBytes > 0 AndAlso
-                         (Not cuda OrElse g.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase))).ToList()
-            If cards.Count <> 1 Then Return Nothing
-            Dim gpu = cards(0)
-            Return Math.Max(0L, CLng(gpu.DedicatedVideoMemoryBytes) - CLng(gpu.DedicatedMemoryUsedBytes))
-        Catch
-            Return Nothing
-        End Try
-    End Function
-
-    Private Shared Function 可用内存() As Long
-        Dim m As New 内存状态 With {.Size = CUInt(Marshal.SizeOf(Of 内存状态)())}
-        If GlobalMemoryStatusEx(m) Then Return CLng(Math.Min(m.Available, m.CommitFree))
-        Return CLng(My.Computer.Info.AvailablePhysicalMemory)
-    End Function
-
-    ' 评测窗口串行准入，窗口内部多个候选和滤镜由同一进程并行处理。
-    Private 已测每候选内存 As Long
-    Private 已测每候选显存 As Long
-    Private 限制共享候选数 As Integer = 4
-    Private 支持限制滤镜帧数 As Boolean = True
-    Private 使用旧版脚本参数 As Boolean
-    Private 支持分支进度 As Boolean = True
-
-    Private Function 预算(pairs As List(Of 候选任务), cpu As Integer) As (Count As Integer, Hardware As Boolean, Frames As Integer)
-        Dim pixels = pairs.Max(Function(p) Math.Max(CLng(p.参考信息.宽度) * p.参考信息.高度, CLng(p.对比信息.宽度) * p.对比信息.高度))
-        Dim n = pairs.Max(Function(p) p.项目.Where(Function(j) j.待处理).Count())
-        Dim hasVmaf = pairs.Any(Function(p) p.项目.Any(Function(j) j.类型 = 指标类型.VMAF AndAlso j.待处理))
-        Dim cuda = hasVmaf AndAlso 使用Cuda模型
-        Dim high = pairs.Any(Function(p) Regex.IsMatch(p.对比信息.像素格式 & " " & p.参考信息.像素格式, "10|12|14|16|48|64|444|rgb|bgr"))
-        ' 高位深 4:4:4 每像素 6 字节，普通格式至少按 3 字节估算含转换缓冲。
-        Dim frame = ((pixels + 255L) \ 256L) * 256L * If(high, 6L, 3L)
-        Dim hostCost = 96 * MiB + frame * (24 + 4 * n + If(hasVmaf, 10, 0)) + pairs.Max(Function(p) CLng(p.帧数)) * (48L * n + 96L)
-        Dim deviceCost = 96 * MiB + frame * 32
-        Dim cudaCost = If(cuda, 256 * MiB + pixels * If(high, 6L, 2L) * 20, 0L)
-        hostCost = Math.Max(hostCost, 已测每候选内存)
-        Dim ram = 可用内存()
-        Dim video = If(pairs(0).参考.图片 AndAlso Not cuda, Nothing, 可用显存(cuda))
-        Dim capacity = 并发上限(ram, video, hostCost, Math.Max(已测每候选显存, deviceCost + cudaCost), cpu)
-        Dim hardware = Not pairs(0).参考.图片 AndAlso capacity > 0 AndAlso video.HasValue AndAlso (Not cuda OrElse 可用显存(False).HasValue)
-        ' 无法确定硬解设备时，改由 CPU 共享解码。显存约束始终应用于 CUDA 评分。
-        If Not hardware Then
-            capacity = 并发上限(ram, video, hostCost, If(cuda, Math.Max(cudaCost, 已测每候选显存), 0L), cpu)
-        End If
-        Dim frames = If(ram > 4 * hostCost, 4096, If(ram > 2 * hostCost, 2048, 512))
-        If Not 支持限制滤镜帧数 Then frames = Math.Min(frames, 512)
-        Return (Math.Min(capacity, 限制共享候选数), hardware, frames)
-    End Function
-
-    Friend Async Function 调度Async(pairs As List(Of 候选任务), token As CancellationToken) As Task
-        Dim cpu = Math.Max(1, Environment.ProcessorCount - 1)
-        ' 同步候选才可共用相同的原帧表；普通模式的不等帧率素材按各自的连续时间轴处理。
-        Dim pending = pairs.Where(Function(p) p.项目.Any(Function(j) j.待处理)).OrderByDescending(Function(p) p.同步).ToList()
-        Dim previousCapacity = 1
-        While pending.Count > 0
-            token.ThrowIfCancellationRequested()
-            Dim group = pending.Take(If(pending(0).同步, Math.Min(4, previousCapacity + 1), 1)).
-                TakeWhile(Function(p) p.同步 = pending(0).同步).ToList()
-            Dim limits = 预算(group, cpu)
-            If limits.Count = 0 AndAlso group.Count > 1 Then
-                group = group.Take(1).ToList()
-                limits = 预算(group, cpu)
-            End If
-            If limits.Count = 0 Then
-                排除超预算项目(pending(0))
-                If Not pending(0).项目.Any(Function(j) j.待处理) Then pending.RemoveAt(0)
-                Continue While
-            End If
-            group = group.Take(limits.Count).ToList()
-            previousCapacity = group.Count
-            pending.RemoveRange(0, group.Count)
-            Dim active = group.SelectMany(Function(p) p.项目).Where(Function(j) j.待处理).ToList()
-            ' 连续计分无需帧表和分窗，直接让 FFmpeg 顺序解码到公共终点。
-            Dim round = 0
-            While active.Count > 0
-                token.ThrowIfCancellationRequested()
-                If group(0).同步 Then
-                    round += 1
-                    Dim targets As New Dictionary(Of (步长 As Integer, 起始深度 As Integer, 结束深度 As Integer), Integer())
-                    For Each job In active
-                        job.取目标(targets)
-                    Next
-                    追加评测记录($"第 {round} 轮：{String.Join("，", active.Select(Function(j) $"{Path.GetFileName(j.文件.对比.路径)} / {j.类型} +{j.本轮目标.Length}"))}")
-                    Await 执行一轮Async(active, cpu, limits.Frames, limits.Hardware, token).ConfigureAwait(False)
-                Else
-                    Dim branches = active.Select(Function(job) 创建分支(job, Nothing)).ToList()
-                    Await 执行窗口Async(branches, cpu, limits.Hardware, token).ConfigureAwait(False)
-                End If
-                For Each job In active
-                    token.ThrowIfCancellationRequested()
-                    If job.待处理 Then
-                        Try
-                            job.轮末统计()
-                        Catch ex As Exception
-                            job.结果.错误信息 = ex.Message
-                        End Try
-                    End If
-                    进度.Report(job)
-                Next
-                active.RemoveAll(Function(j) Not j.待处理)
-            End While
-        End While
-    End Function
-
-    Private Sub 排除超预算项目(pair As 候选任务)
-        ' 分开开销最大的 VMAF 项，再为剩余的 CPU 指标重新核算预算。
-        Dim jobs = pair.项目.Where(Function(j) j.待处理).ToList()
-        If jobs.Any(Function(j) j.类型 = 指标类型.VMAF) Then jobs.RemoveAll(Function(j) j.类型 <> 指标类型.VMAF)
-        For Each job In jobs
-            job.结果.错误信息 = "可用内存或显存不足，无法安全启动评测"
-            进度.Report(job)
-        Next
-    End Sub
-
-    Private Async Function 执行一轮Async(jobs As List(Of 评分项), cpu As Integer, size As Integer, hardware As Boolean, token As CancellationToken) As Task
-        Dim pair = jobs(0).文件
-        Dim offset = 0, cursor(jobs.Count - 1) As Integer
-        Dim lastSample = Environment.TickCount64
-        Dim capacity = Math.Min(限制共享候选数, jobs.Select(Function(j) j.文件).Distinct().Count())
-        While offset < pair.帧数
-            token.ThrowIfCancellationRequested()
-            Dim start = Integer.MaxValue
-            For i = 0 To jobs.Count - 1
-                Dim j = jobs(i)
-                If j.待处理 AndAlso cursor(i) < j.本轮目标.Length Then start = Math.Min(start, j.本轮目标(cursor(i)))
-            Next
-            If start = Integer.MaxValue Then Exit While
-            Dim finish = If(pair.同步, Math.Min(pair.帧数, start + size), pair.帧数)
-            ' 只有稀疏补样时才跳过长空洞。若必须从同一关键帧预滚，连续解码更省。
-            If jobs.All(Function(j) j.抽样) Then
-                Dim last = start
-                Dim gap = Math.Max(8, CInt(pair.参考.帧率))
-                Dim indices = jobs.SelectMany(Function(j, i) If(j.待处理, j.本轮目标.Skip(cursor(i)).TakeWhile(Function(x) x < finish), Enumerable.Empty(Of Integer)())).OrderBy(Function(x) x)
-                For Each index In indices
-                    If index - last > gap AndAlso pair.参考.上个关键帧(pair.参考.相对时间(pair.参考首帧 + index - 2)) > pair.参考.相对时间(pair.参考首帧 + last + 1) Then
-                        finish = index
-                        Exit For
-                    End If
-                    last = index
-                Next
-            End If
-            Dim branches As New List(Of 计分分支)
-            For i = 0 To jobs.Count - 1
-                Dim job = jobs(i)
-                If Not job.待处理 Then Continue For
-                Dim begin = cursor(i)
-                While cursor(i) < job.本轮目标.Length AndAlso job.本轮目标(cursor(i)) < finish
-                    cursor(i) += 1
-                End While
-                If cursor(i) = begin Then Continue For
-                Dim ids(cursor(i) - begin - 1) As Integer
-                Array.Copy(job.本轮目标, begin, ids, 0, ids.Length)
-                branches.Add(创建分支(job, ids))
-            Next
-            ' 同一候选的所有分支作为整体拆批。每次降档对本轮剩余窗口都生效。
-            Dim candidates = branches.Select(Function(b) b.项.文件).Distinct().ToList()
-            While candidates.Count > 0
-                token.ThrowIfCancellationRequested()
-                capacity = Math.Min(capacity, 限制共享候选数)
-                If Environment.TickCount64 - lastSample >= 1000 OrElse 可用内存() < 512 * MiB Then
-                    Dim limits = 预算(candidates, cpu)
-                    If limits.Count = 0 AndAlso candidates.Count > 1 Then
-                        capacity = 1
-                        limits = 预算(candidates.Take(1).ToList(), cpu)
-                    End If
-                    If limits.Count = 0 Then
-                        排除超预算项目(candidates(0))
-                        If Not candidates(0).项目.Any(Function(j) j.待处理) Then candidates.RemoveAt(0)
-                        Continue While
-                    End If
-                    lastSample = Environment.TickCount64
-                    hardware = hardware AndAlso limits.Hardware
-                    size = Math.Min(size, limits.Frames)
-                    capacity = Math.Min(capacity, limits.Count)
-                End If
-                Dim group = candidates.Take(capacity).ToList()
-                Dim batch = branches.Where(Function(b) b.项.待处理 AndAlso group.Contains(b.项.文件)).ToList()
-                Await 执行窗口Async(batch, cpu, hardware, token).ConfigureAwait(False)
-                candidates.RemoveRange(0, group.Count)
-            End While
-            For Each b In branches
-                进度.Report(b.项)
-            Next
-            offset = finish
-        End While
-    End Function
-
-#End Region
-
 #Region "输入对齐与滤镜图"
 
     ' 当两路像素格式不一致时，统一到常见且受全部四个滤镜支持的 10-bit 4:2:0 格式。
@@ -382,33 +173,74 @@ Friend NotInheritable Class 画质评测引擎
         Public 日志 As String
         Public 步长 As Integer = 1
         Public 连续 As Boolean
+        ' 全量组即使借用了另一组的索引，也只需记录连续区间前后的时域上下文。
+        Public 前置, 后置 As Integer
     End Class
 
     Private NotInheritable Class 输入路
         Public 源 As 评测时间轴
         Public 首帧 As Integer
         Public 末帧 As Integer
-        Public 端口 As New List(Of String)
+        Public ReadOnly 预处理 As New Dictionary(Of String, List(Of String))(StringComparer.Ordinal)
         Public 起点, 终点 As Long
-        Public 检查帧 As Boolean
+        Public 检查帧, 按时间, 图内核对 As Boolean
         Public 已读 As Integer
         Public 顺序异常 As Boolean
+
+        Public Sub 登记端口(filter As String, port As String)
+            Dim ports As List(Of String) = Nothing
+            If Not 预处理.TryGetValue(filter, ports) Then
+                ports = New List(Of String)
+                预处理.Add(filter, ports)
+            End If
+            ports.Add(port)
+        End Sub
+
+        Public Function 分流(head As String, index As Integer) As String
+            Dim graph As New StringBuilder(head)
+            If 预处理.Count > 1 Then
+                graph.Append($",split={预处理.Count}")
+                For i = 0 To 预处理.Count - 1
+                    graph.Append($"[src{index}_{i}]")
+                Next
+            End If
+            Dim branch = 0
+            For Each item In 预处理
+                graph.Append(If(预处理.Count > 1, $";[src{index}_{branch}]", ",")).Append(item.Key)
+                If item.Value.Count > 1 Then graph.Append($",split={item.Value.Count}")
+                For Each port In item.Value
+                    graph.Append($"[{port}]")
+                Next
+                branch += 1
+            Next
+            Return graph.ToString()
+        End Function
     End Class
 
     Private Shared Function 创建分支(job As 评分项, targets As Integer()) As 计分分支
         Dim owner = job.文件
         Dim branch As New 计分分支 With {.项 = job, .目标 = targets}
-        If Not owner.同步 Then
+        Dim context = 邻帧数(job)
+        If targets Is Nothing Then
             branch.连续 = True
             branch.步长 = job.结果.帧间隔
+            If owner.同步 AndAlso Not owner.参考.图片 Then
+                Dim available = Math.Min(owner.参考首帧, owner.对比首帧)
+                branch.前置 = Math.Min(context.前, available)
+                If branch.步长 > 1 AndAlso available > 0 Then
+                    If available >= branch.步长 Then
+                        branch.前置 = branch.步长
+                    Else
+                        ' 不足一个完整步长时按帧计算，再按全局相位保留目标。
+                        branch.步长 = 1
+                    End If
+                End If
+                Dim tail = Math.Min(owner.参考.数量 - owner.参考首帧, owner.对比.数量 - owner.对比首帧)
+                branch.后置 = Math.Min(context.后, tail - owner.帧数)
+            End If
             Return branch
         End If
-        Dim previous = 0, following = 0
-        If job.类型 = 指标类型.XPSNR Then previous = If(owner.参考.帧率 >= 32, 2, 1)
-        If job.类型 = 指标类型.VMAF Then
-            previous = 1
-            following = 1
-        End If
+        Dim previous = context.前, following = context.后
         Dim first = -Math.Min(owner.参考首帧, owner.对比首帧)
         Dim last = Math.Min(owner.参考.数量 - owner.参考首帧, owner.对比.数量 - owner.对比首帧) - 1
         If job.类型 = 指标类型.VMAF AndAlso Not job.抽样 AndAlso job.结果.帧间隔 > 1 Then
@@ -456,12 +288,12 @@ Friend NotInheritable Class 画质评测引擎
         Return $"if(lt(n,{ranges(mid).A}),{范围表达式(ranges, a, mid)},{范围表达式(ranges, mid, b)})"
     End Function
 
-    Private Shared Function 注册输入(inputs As List(Of 输入路), branch As 计分分支, isRef As Boolean, port As String) As 输入路
+    Private Shared Function 注册输入(inputs As List(Of 输入路), branch As 计分分支, isRef As Boolean) As 输入路
         Dim pair = branch.项.文件
         Dim source = If(isRef, pair.参考, pair.对比)
         Dim origin = If(isRef, pair.参考首帧, pair.对比首帧)
-        Dim first = If(branch.连续, origin, origin + branch.输入帧.First())
-        Dim last = If(source.仅元数据, 0, If(branch.连续, source.下界(pair.终点) - 1, origin + branch.输入帧.Last()))
+        Dim first = If(branch.连续, origin - branch.前置, origin + branch.输入帧.First())
+        Dim last = If(source.仅元数据, 0, If(branch.连续, origin + pair.帧数 - 1 + branch.后置, origin + branch.输入帧.Last()))
         Dim route = inputs.FirstOrDefault(Function(q) q.源 Is source)
         If route Is Nothing Then
             route = New 输入路 With {.源 = source, .首帧 = first, .末帧 = last}
@@ -469,22 +301,22 @@ Friend NotInheritable Class 画质评测引擎
         End If
         route.首帧 = Math.Min(route.首帧, first)
         route.末帧 = Math.Max(route.末帧, last)
+        route.按时间 = Not pair.同步
         route.起点 = pair.起点
         route.终点 = pair.终点
-        route.端口.Add(port)
         route.检查帧 = route.检查帧 OrElse branch.项.抽样
         Return route
     End Function
 
-    Private Shared Function 构建输入图(route As 输入路, number As Integer, args As List(Of String), hardware As Boolean, threads As Integer) As String
+    Private Shared Function 构建输入图(route As 输入路, number As Integer, args As List(Of String), hardware As Boolean, threads As Integer,
+                                   Optional inlineCheck As Boolean = True) As String
         Dim source = route.源
         args.AddRange({"-threads", threads.ToString(CultureInfo.InvariantCulture), "-hwaccel", If(hardware AndAlso Not source.图片, "auto", "none")})
-        Dim split = If(route.端口.Count = 1, "", $",split={route.端口.Count}") & String.Concat(route.端口.Select(Function(p) $"[{p}]"))
-        If source.仅元数据 Then
+        If route.按时间 Then
             If route.起点 > 0 Then args.AddRange({"-ss", (route.起点 / 1000000.0).ToString("0.######", CultureInfo.InvariantCulture)})
             If route.终点 < Long.MaxValue Then args.AddRange({"-t", ((route.终点 - route.起点) / 1000000.0).ToString("0.######", CultureInfo.InvariantCulture)})
             args.AddRange({"-i", source.路径})
-            Return $"[{number}:v:0]settb=AVTB" & split
+            Return route.分流($"[{number}:v:0]settb=AVTB", number)
         End If
         Dim firstUs = source.相对时间(route.首帧), endUs = source.相对时间(route.末帧 + 1)
         If firstUs > 0 AndAlso Not source.图片 Then
@@ -494,14 +326,34 @@ Friend NotInheritable Class 画质评测引擎
         End If
         args.AddRange({"-i", source.路径})
         Dim head = $"[{number}:v:0]settb=AVTB,trim=start_pts={source.开头 + firstUs}:end_pts={source.开头 + endUs}"
-        If route.检查帧 Then head &= $",showinfo@check{number}=checksum=0"
-        Return head & split
+        If route.检查帧 Then
+            Dim clock = If(inlineCheck, source.索引时间表达式(route.首帧), "")
+            route.图内核对 = clock <> ""
+            If route.图内核对 Then
+                ' 使用输入自带的序号和 PTS。仅给异常帧和末帧加临时标记，打印后删除，不改变评分帧。
+                ' 少帧则缺少末帧确认，多帧或提前收到标记都视为对齐失败。
+                Dim last = route.末帧 - route.首帧
+                Dim check = $"isnan(t)+gte(n,{last})+gt(abs(round(t*1000000)-({clock})),2)"
+                Dim key = $"lavfi.ffui.check{number}"
+                head &= $",metadata=mode=add:key={key}:value=1:enable='{check}'," &
+                        $"metadata@check{number}=mode=print:key={key},metadata=mode=delete:key={key}"
+            Else
+                head &= $",showinfo@check{number}=checksum=0"
+            End If
+        End If
+        Return route.分流(head, number)
     End Function
 
     Private Shared Function 输入筛选(route As 输入路, branch As 计分分支, origin As Integer) As String
         If branch.连续 Then
             Dim pair = branch.项.文件
-            If pair.参考.仅元数据 AndAlso pair.参考.帧率 > 0 AndAlso pair.参考.帧率 = pair.对比.帧率 Then
+            If pair.同步 AndAlso Not route.源.图片 Then
+                Dim skip = origin - branch.前置 - route.首帧
+                Dim finish = skip + branch.前置 + pair.帧数 + branch.后置
+                Dim trim = If(skip = 0 AndAlso finish = route.末帧 - route.首帧 + 1, "", $"trim=start_frame={skip}:end_frame={finish},")
+                Return trim & "setpts=N/(" & pair.参考.帧率.ToString("R", CultureInfo.InvariantCulture) & "*TB)"
+            End If
+            If Not pair.同步 AndAlso pair.参考.帧率 > 0 AndAlso pair.参考.帧率 = pair.对比.帧率 Then
                 ' 同帧率 MKV/MP4 的时间基可能不同。仅校正舍入偏差，变帧率和掉帧仍按实际时间配对。
                 Dim stepUs = (1000000.0 / pair.参考.帧率).ToString("R", CultureInfo.InvariantCulture)
                 Dim tolerance = Math.Min(1500, 250000 / pair.参考.帧率).ToString("R", CultureInfo.InvariantCulture)
@@ -535,8 +387,9 @@ Friend NotInheritable Class 画质评测引擎
                 orig &= ",hwupload"
             End If
         End If
-        Dim r = $"[r{index}]" & 输入筛选(reference, branch, pair.参考首帧) & orig & $"[ref{index}];"
-        Dim d = $"[d{index}]" & 输入筛选(candidate, branch, pair.对比首帧) & dist & $"[dist{index}];"
+        ' 只合并同一路输入上完整滤镜表达式相同的处理，含目标选择、邻帧、尺寸、色彩和设备。
+        reference.登记端口(输入筛选(reference, branch, pair.参考首帧) & orig, $"ref{index}")
+        candidate.登记端口(输入筛选(candidate, branch, pair.对比首帧) & dist, $"dist{index}")
         Dim inputs = If(metric = 指标类型.XPSNR, $"[ref{index}][dist{index}]", $"[dist{index}][ref{index}]")
         Dim path = 引用过滤器参数(branch.日志)
         Dim op As String
@@ -551,12 +404,12 @@ Friend NotInheritable Class 画质评测引擎
         Else
             op = $"{metric.ToString().ToLowerInvariant()}=eof_action=endall:stats_file={path}"
         End If
-        Return r & d & inputs & op & $"[out{index}]"
+        Return inputs & op & $"[out{index}]"
     End Function
 
-    Private Function 构建共享命令(branches As List(Of 计分分支), inputs As List(Of 输入路), folder As String, hardware As Boolean, budget As Integer) As List(Of String)
-        Dim args As New List(Of String) From {"-nostdin", "-hide_banner", "-nostats", "-filter_complex_threads", Math.Min(4, budget).ToString()}
-        If Not branches(0).项.文件.参考.仅元数据 Then args.Add("-copyts")
+    Private Function 构建共享命令(branches As List(Of 计分分支), inputs As List(Of 输入路), folder As String, limits As 启动预算, budget As Integer) As List(Of String)
+        Dim args As New List(Of String) From {"-nostdin", "-hide_banner", "-nostats"}
+        If branches(0).项.文件.同步 Then args.Add("-copyts")
         Dim graph As New List(Of String)
         Dim routes As New List(Of (R As 输入路, D As 输入路))
         Dim vmafCount = branches.Where(Function(b) b.项.类型 = 指标类型.VMAF).Count()
@@ -564,22 +417,49 @@ Friend NotInheritable Class 画质评测引擎
         For i = 0 To branches.Count - 1
             Dim b = branches(i)
             b.日志 = $"metric{i}.log"
-            routes.Add((注册输入(inputs, b, True, $"r{i}"), 注册输入(inputs, b, False, $"d{i}")))
+            routes.Add((注册输入(inputs, b, True), 注册输入(inputs, b, False)))
         Next
         If 支持限制滤镜帧数 Then
-            ' 上限涵盖整个滤镜图，防止稀疏分支与连续分支的进度差累积成无界队列。
-            Dim bufferLimit = Math.Max(64, 16 * inputs.Count + 8 * branches.Count)
-            args.AddRange({"-filter_buffered_frames", bufferLimit.ToString(CultureInfo.InvariantCulture)})
+            args.AddRange({"-filter_buffered_frames", limits.缓冲.ToString(CultureInfo.InvariantCulture)})
         End If
-        Dim threads = Math.Max(1, budget \ (inputs.Count + vmafCount + 1))
-        For i = 0 To inputs.Count - 1
-            graph.Add(构建输入图(inputs(i), i, args, hardware, Math.Min(threads, 4)))
-        Next
+        ' 每张图有独立的调度线程。把 XPSNR 等分支放到独立计算图，共用同一张输入图和同一进程。
+        ' 密集与稀疏分支所需帧差异很大时，跨图队列会反复等待。此时在同图内选帧和分流。
+        Dim linked = 支持图间分流 AndAlso 支持限制滤镜帧数 AndAlso limits.可分流 AndAlso
+            branches.Count > 1 AndAlso budget >= inputs.Count + branches.Count + 1 AndAlso
+            branches.Any(Function(b) b.项.类型 = 指标类型.XPSNR) AndAlso
+            branches.All(Function(b) b.目标 Is branches(0).目标)
+        Dim graphCount = If(linked, branches.Count + 1, 1)
+        ' 多文件抽样需要反复解码 GOP。先给每个图和 VMAF 评分器留线程，剩余预算优先供各路软解。
+        Dim sampleBatch = Not branches(0).连续 AndAlso inputs.Count > 2 AndAlso
+            Not limits.硬解 AndAlso Not (vmafCount > 0 AndAlso 使用Cuda模型)
+        Dim reserved = graphCount + 2 * vmafCount
+        Dim decoderThreads = Math.Clamp(If(sampleBatch, (budget - reserved) \ inputs.Count,
+                                            budget \ (inputs.Count + reserved)), 1, If(vmafCount > 0, 2, 4))
+        Dim remaining = Math.Max(1, budget - decoderThreads * inputs.Count)
+        Dim filterThreads = If(sampleBatch AndAlso vmafCount > 0, 1, Math.Clamp(remaining \ reserved, 1, 4))
+        Dim threads = Math.Clamp((remaining - graphCount * filterThreads) \ Math.Max(1, vmafCount), 1, 16)
+        If Not linked AndAlso vmafCount > 0 AndAlso vmafCount < branches.Count Then
+            ' 全量和抽样混跑时要给解码与选帧留出相应的线程。
+            decoderThreads = Math.Clamp(budget \ (inputs.Count + vmafCount + 1), 1, 4)
+            threads = decoderThreads
+            filterThreads = Math.Clamp(budget - decoderThreads * (inputs.Count + vmafCount), 1, 4)
+        End If
+        args.AddRange({"-filter_complex_threads", filterThreads.ToString(CultureInfo.InvariantCulture)})
+        Dim outputs As New List(Of String)
         For i = 0 To branches.Count - 1
-            graph.Add(构建分支图(branches(i), i, routes(i).R, routes(i).D, threads))
+            outputs.Add(构建分支图(branches(i), i, routes(i).R, routes(i).D, threads))
         Next
+        For i = 0 To inputs.Count - 1
+            graph.Add(构建输入图(inputs(i), i, args, limits.硬解, decoderThreads, 支持图内核对))
+        Next
+        If Not linked Then graph.AddRange(outputs)
         File.WriteAllText(Path.Combine(folder, "graph.txt"), String.Join(";" & vbLf, graph), New UTF8Encoding(False))
         args.AddRange({If(使用旧版脚本参数, "-filter_complex_script", "-/filter_complex"), "graph.txt"})
+        If linked Then
+            For Each output In outputs
+                args.AddRange({"-filter_complex", output})
+            Next
+        End If
         For i = 0 To branches.Count - 1
             args.AddRange({"-map", $"[out{i}]"})
         Next
@@ -701,8 +581,11 @@ Friend NotInheritable Class 画质评测引擎
         Dim accept As Action(Of 帧成绩) =
             Sub(row)
                 If branch.连续 Then
-                    row.帧号 = current
-                    result.Add(row)
+                    row.帧号 = current - branch.前置
+                    If Not branch.项.文件.同步 OrElse
+                        (row.帧号 >= 0 AndAlso row.帧号 < branch.项.文件.帧数 AndAlso row.帧号 Mod branch.项.结果.帧间隔 = 0) Then
+                        result.Add(row)
+                    End If
                 Else
                     If current >= branch.输入帧.Length Then Throw New InvalidDataException("返回帧数超过预期")
                     Dim frame = branch.输入帧(current)
@@ -762,6 +645,9 @@ Friend NotInheritable Class 画质评测引擎
                 accept(row)
             Next
             If needScore Then Throw New InvalidDataException("PSNR 元数据不完整")
+        End If
+        If branch.连续 AndAlso branch.项.文件.同步 AndAlso result.Count <> (branch.项.文件.帧数 - 1) \ branch.项.结果.帧间隔 + 1 Then
+            Throw New InvalidDataException("连续计分帧数与区间不符")
         End If
         If result.Count = 0 OrElse (Not branch.连续 AndAlso (cursor <> branch.目标.Length OrElse current < branch.输入帧.Length)) Then
             Throw New InvalidDataException("计分帧数或邻帧映射不符")
@@ -835,7 +721,7 @@ Friend NotInheritable Class 画质评测引擎
 
 #Region "FFmpeg 进程与失败重试"
 
-    Private Shared ReadOnly 帧位置 As New Regex("showinfo@check(?<id>\d+).*?\bn:\s*(?<n>\d+)\s+pts:\s*(?<pts>-?\d+)", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
+    Private Shared ReadOnly 帧位置 As New Regex("(?:showinfo|metadata)@check(?<id>\d+).*?\b(?:n|frame):\s*(?<n>\d+)\s+pts:\s*(?<pts>-?\d+|NOPTS)", RegexOptions.Compiled Or RegexOptions.CultureInvariant)
 
     Private Shared Sub 记录位置(line As String, inputs As List(Of 输入路))
         Dim m = 帧位置.Match(line)
@@ -844,8 +730,19 @@ Friend NotInheritable Class 画质评测引擎
         If Not Integer.TryParse(m.Groups("id").Value, index) OrElse index >= inputs.Count Then Return
         Dim route = inputs(index)
         Dim n = Integer.Parse(m.Groups("n").Value, CultureInfo.InvariantCulture)
-        Dim stamp = Long.Parse(m.Groups("pts").Value, CultureInfo.InvariantCulture)
+        Dim stamp As Long
+        If Not Long.TryParse(m.Groups("pts").Value, NumberStyles.Integer, CultureInfo.InvariantCulture, stamp) Then
+            route.顺序异常 = True
+            Return
+        End If
         Dim src = route.源
+        If route.图内核对 Then
+            Dim count = route.末帧 - route.首帧 + 1
+            If n <> count - 1 OrElse route.已读 <> 0 OrElse
+                Math.Abs(stamp - src.开头 - src.相对时间(route.末帧)) > 2 Then route.顺序异常 = True
+            route.已读 = count
+            Return
+        End If
         If n <> route.已读 OrElse route.首帧 + n > route.末帧 OrElse
             Math.Abs(stamp - src.开头 - src.相对时间(route.首帧 + n)) > 2 Then route.顺序异常 = True
         route.已读 += 1
@@ -869,8 +766,8 @@ Friend NotInheritable Class 画质评测引擎
         While True
             Dim line = Await reader.ReadLineAsync().ConfigureAwait(False)
             If line Is Nothing Then Exit While
-            If line.Contains("showinfo@check", StringComparison.Ordinal) Then
-                记录位置(line, inputs)
+            If line.Contains("metadata@check", StringComparison.Ordinal) OrElse line.Contains("showinfo@check", StringComparison.Ordinal) Then
+                If line.Contains("pts:", StringComparison.Ordinal) Then 记录位置(line, inputs)
             ElseIf Not String.IsNullOrWhiteSpace(line) Then
                 If messages.Count >= 48 Then messages.Dequeue()
                 messages.Enqueue(line)
@@ -894,7 +791,8 @@ Friend NotInheritable Class 画质评测引擎
             Dim branch = branches(index), job = branch.项
             Dim count As Integer
             If branch.连续 Then
-                count = n \ branch.步长 + 1
+                count = Math.Max(0, (n - branch.前置 + job.结果.帧间隔) \ job.结果.帧间隔)
+                If job.文件.同步 Then count = Math.Min(count, (job.文件.帧数 - 1) \ job.结果.帧间隔 + 1)
             Else
                 ' 只计目标帧，排除时域邻帧及 SubSample 的预滚帧。
                 If n >= branch.输入帧.Length Then Continue While
@@ -919,6 +817,7 @@ Friend NotInheritable Class 画质评测引擎
         Dim cuda = args.Contains("-init_hw_device")
         Dim video = If(cuda OrElse args.Contains("auto"), 可用显存(cuda), Nothing)
         Dim peak As Long = 0, deviceDelta As Long = 0
+        Dim warningCount = 0
         Dim message As String = ""
         Using p As New Process With {.StartInfo = start}
             token.ThrowIfCancellationRequested()
@@ -938,14 +837,19 @@ Friend NotInheritable Class 画质评测引擎
                         Catch ex As InvalidOperationException When p.HasExited
                             Exit While
                         End Try
-                        If 可用内存() < 256 * MiB Then message = "内存余量不足"
+                        Dim ram = 可用内存()
+                        Dim warning = ram < 512 * MiB
+                        If ram < 256 * MiB Then message = "内存余量不足"
                         If video.HasValue Then
                             Dim free = 可用显存(cuda)
                             If free.HasValue Then
                                 deviceDelta = Math.Max(deviceDelta, video.Value - free.Value)
+                                warning = warning OrElse free.Value < 256 * MiB
                                 If free.Value < 128 * MiB Then message = "显存余量不足"
                             End If
                         End If
+                        warningCount = If(warning, warningCount + 1, 0)
+                        If warningCount = 2 Then 调度.降档(Math.Max(1, inputs.Count - 1))
                         If message <> "" Then
                             终止工作进程(p)
                             Exit While
@@ -956,8 +860,8 @@ Friend NotInheritable Class 画质评测引擎
                     Await exited.ConfigureAwait(False)
                     token.ThrowIfCancellationRequested()
                     Dim count = Math.Max(1, inputs.Count - 1)
-                    已测每候选内存 = Math.Max(已测每候选内存, peak * 5 \ (4 * count))
-                    已测每候选显存 = Math.Max(已测每候选显存, deviceDelta * 5 \ (4 * count))
+                    调度.每候选内存 = Math.Max(调度.每候选内存, peak * 5 \ (4 * count))
+                    调度.每候选显存 = Math.Max(调度.每候选显存, deviceDelta * 5 \ (4 * count))
                     If message <> "" Then Return New 进程运行结果 With {.ExitCode = -1, .Output = message}
                     Return New 进程运行结果 With {.ExitCode = p.ExitCode, .Output = output}
                 Finally
@@ -976,13 +880,14 @@ Friend NotInheritable Class 画质评测引擎
                                    (r.顺序异常 OrElse r.已读 <> r.末帧 - r.首帧 + 1))
     End Function
 
-    Private Async Function 尝试窗口Async(branches As List(Of 计分分支), budget As Integer, hardware As Boolean,
+    Private Async Function 尝试窗口Async(branches As List(Of 计分分支), budget As Integer, limits As 启动预算,
                                       token As CancellationToken) As Task(Of String)
         Dim folder = Directory.CreateTempSubdirectory("ffui-metrics-")
         Try
             Dim inputs As New List(Of 输入路)
-            Dim args = 构建共享命令(branches, inputs, folder.FullName, hardware, budget)
-            追加评测记录($"共享解码：{inputs.Count} 路输入，{branches.Count} 个分支，硬解优先={hardware}，线程预算={budget}")
+            Dim args = 构建共享命令(branches, inputs, folder.FullName, limits, budget)
+            Dim linked = args.Contains("-filter_complex")
+            追加评测记录($"共享解码：{inputs.Count} 路输入，{branches.Count} 个分支（{String.Join("、", branches.Select(Function(b) b.项.类型))}），独立计算图={linked}，硬解优先={limits.硬解}，线程预算={budget}，滤镜缓冲上限={limits.缓冲}")
             Dim run = Await 运行共享进程Async(FFmpeg路径, args, folder.FullName, inputs, branches, token).ConfigureAwait(False)
             If run.ExitCode <> 0 Then
                 If Regex.IsMatch(run.Output, "Unrecognized option|Option not found", RegexOptions.IgnoreCase) Then
@@ -998,6 +903,17 @@ Friend NotInheritable Class 画质评测引擎
                         使用旧版脚本参数 = True
                         Return "重建滤镜参数"
                     End If
+                End If
+                If 支持图内核对 AndAlso inputs.Any(Function(r) r.图内核对) AndAlso
+                    Regex.IsMatch(run.Output, "timeline.*not supported.*metadata|no such filter: '?metadata|option.*enable.*not found|error applying option.*enable.*metadata", RegexOptions.IgnoreCase) Then
+                    支持图内核对 = False
+                    追加评测记录("当前 FFmpeg 不支持图内核对，改用逐帧 PTS 日志校验。")
+                    Return "重建滤镜参数"
+                End If
+                If linked AndAlso Regex.IsMatch(run.Output, "matches no streams|Invalid stream specifier|unconnected output|cannot find a matching stream|Invalid input file index|Invalid file index|unconnected input", RegexOptions.IgnoreCase) Then
+                    支持图间分流 = False
+                    追加评测记录("当前 FFmpeg 不支持图间分流，改用单图共享解码。")
+                    Return "重建滤镜参数"
                 End If
                 追加评测记录(run.Output)
                 Return If(String.IsNullOrWhiteSpace(run.Output), $"FFmpeg 退出码 {run.ExitCode}", run.Output)
@@ -1040,40 +956,45 @@ Friend NotInheritable Class 画质评测引擎
         End Try
     End Function
 
-    Private Async Function 执行窗口Async(branches As List(Of 计分分支), budget As Integer, hardware As Boolean,
-                                     token As CancellationToken) As Task
+    Private Async Function 执行窗口Async(branches As List(Of 计分分支), cpu As Integer, token As CancellationToken,
+                                      Optional 批准 As 启动预算? = Nothing, Optional soft As Boolean = False) As Task
         If branches.Count = 0 Then Return
         token.ThrowIfCancellationRequested()
-        Dim problem = Await 尝试窗口Async(branches, budget, hardware, token).ConfigureAwait(False)
-        If problem = "" Then Return
-        If problem = "重建滤镜参数" Then
-            Await 执行窗口Async(branches, budget, hardware, token).ConfigureAwait(False)
-            Return
-        End If
-        Dim pressure = Regex.IsMatch(problem, "out of memory|cannot allocate memory|CUDA_ERROR_OUT_OF_MEMORY|insufficient memory|buffered frames|buffered.*limit|[内显]存余量不足", RegexOptions.IgnoreCase)
-        If pressure Then
-            限制共享候选数 = 1
-            If 可用内存() < 256 * MiB Then
-                For Each b In branches
-                    b.项.结果.错误信息 = "内存余量不足，已停止该项"
-                Next
+        Dim limits = If(批准.HasValue, 批准.Value, 预算(branches.Select(Function(b) b.项).ToList(), cpu, soft))
+        Dim files = branches.Select(Function(b) b.项.文件).Distinct().ToList()
+        Dim problem = 预算不足
+        If limits.数量 >= files.Count Then
+            Dim start = Stopwatch.GetTimestamp()
+            problem = Await 尝试窗口Async(branches, cpu, limits, token).ConfigureAwait(False)
+            token.ThrowIfCancellationRequested()
+            If problem = "" Then
+                If branches.All(Function(b) b.项.待处理) Then
+                    Dim frames = branches.Sum(Function(b) If(b.连续, CLng(b.项.结果.已处理帧数), b.目标.LongLength))
+                    调度.完成(files.Count, frames, Stopwatch.GetElapsedTime(start).TotalSeconds)
+                End If
                 Return
             End If
+            If problem = "重建滤镜参数" Then
+                Await 执行窗口Async(branches, cpu, token, soft:=soft).ConfigureAwait(False)
+                Return
+            End If
+            Dim pressure = Regex.IsMatch(problem, "out of memory|cannot allocate memory|CUDA_ERROR_OUT_OF_MEMORY|insufficient memory|buffered frames|buffered.*limit|[内显]存余量不足", RegexOptions.IgnoreCase)
+            If pressure Then 调度.降档(files.Count)
         End If
-        If hardware AndAlso Not pressure Then
-            追加评测记录("硬件优先执行失败，改用软件解码，保留原评分模型。")
-            Await 执行窗口Async(branches, budget, False, token).ConfigureAwait(False)
-            Return
-        End If
-        ' 失败的窗口尚未提交任何分数。先隔离候选，再隔离滤镜，避免一个失败项污染其余成绩。
-        If branches.Count > 1 Then
-            Dim count = branches.TakeWhile(Function(b) b.项.文件 Is branches(0).项.文件).Count()
-            If count = branches.Count Then count = branches.Count \ 2
-            For Each part In {branches.GetRange(0, count), branches.GetRange(count, branches.Count - count)}
-                Await 执行窗口Async(part, Math.Max(1, budget \ 2), False, token).ConfigureAwait(False)
+        ' 进程失败时尚未提交日志。先隔离文件，每次重新核算余量；失败的单文件再降为软解或拆指标。
+        If files.Count > 1 Then
+            Dim count = If(limits.数量 < files.Count, Math.Max(1, limits.数量), 1)
+            For Each part In files.Chunk(count)
+                Dim subset = branches.Where(Function(b) part.Contains(b.项.文件)).ToList()
+                Await 执行窗口Async(subset, cpu, token, soft:=soft).ConfigureAwait(False)
             Next
-        ElseIf pressure AndAlso hardware Then
-            Await 执行窗口Async(branches, 1, False, token).ConfigureAwait(False)
+        ElseIf limits.硬解 AndAlso limits.数量 > 0 Then
+            追加评测记录("硬件优先执行失败，改用软件解码，保留原评分模型。")
+            Await 执行窗口Async(branches, cpu, token, soft:=True).ConfigureAwait(False)
+        ElseIf branches.Count > 1 Then
+            For Each branch In branches
+                Await 执行窗口Async(New List(Of 计分分支) From {branch}, cpu, token, soft:=soft).ConfigureAwait(False)
+            Next
         Else
             branches(0).项.结果.错误信息 = 提取错误信息(problem)
             追加评测记录($"{branches(0).项.类型}：{problem}")

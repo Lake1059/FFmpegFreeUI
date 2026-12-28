@@ -121,7 +121,9 @@ Public Class Form_v6_集成工具_质量评测
                 SyncLock result.数据锁
                     If Not result.成功 Then
                         If Not String.IsNullOrEmpty(result.错误信息) Then
-                            row.成绩(entry.Key.ToString()) = New 质量评测设置.最终成绩 With {.状态 = 获取指标文本(entry.Key, result, "失败")}
+                            row.成绩(entry.Key.ToString()) = New 质量评测设置.最终成绩 With {
+                                .状态 = 获取指标文本(entry.Key, result, "失败"), .坏帧占比 = result.坏帧占比, .抽样 = result.抽样,
+                                .已处理帧数 = result.已处理帧数, .总帧数 = result.总帧数, .帧间隔 = result.帧间隔, .实际模型 = result.实际模型}
                         End If
                         Continue For
                     End If
@@ -176,10 +178,13 @@ Public Class Form_v6_集成工具_质量评测
                         Select Case reason
                             Case "非HDR" : reason = Vmaf非Hdr源错误
                             Case "ERROR" : reason = Vmaf奇数边错误
-                            Case "已取消", "对齐失败", "失败"
+                            Case "已取消", "对齐失败", "失败", 坏帧过多提示
                             Case Else : Continue For
                         End Select
-                        data.指标结果(metric) = New 指标结果数据 With {.错误信息 = reason}
+                        data.指标结果(metric) = New 指标结果数据 With {
+                            .错误信息 = reason, .坏帧占比 = score.坏帧占比, .抽样 = score.抽样,
+                            .已处理帧数 = score.已处理帧数, .总帧数 = score.总帧数, .帧间隔 = Math.Max(1, score.帧间隔),
+                            .实际模型 = If(score.实际模型, "")}
                         恢复指标文本(item, metric)
                         Continue For
                     End If
@@ -1155,7 +1160,7 @@ Public Class Form_v6_集成工具_质量评测
         For Each metric In metrics
             If 抽样项目.Contains(metric) Then sb.AppendLine($"{metric} 2SE 上限：{阈值框(metric).Text}")
         Next
-        sb.AppendLine($"掐头去尾：{If(MCB_掐头去尾.Checked, "开启", "关闭")}，剔除最高、最低各 5%：{If(MCB_去极值.Checked, "开启", "关闭")}")
+        sb.AppendLine($"掐头去尾：{If(MCB_掐头去尾.Checked, "开启", "关闭")}，{MCB_去极值.Text}：{If(MCB_去极值.Checked, "开启", "关闭")}")
         If metrics.Contains(指标类型.VMAF) Then
             sb.AppendLine($"VMAF 汇总方式：{获取下拉框文本(MCB_Pooling, "mean")}，SubSample：{获取下拉框文本(MCB_SubSample, "1")}")
         End If
@@ -1255,7 +1260,7 @@ Public Class Form_v6_集成工具_质量评测
         Dim primary = If(metric = 指标类型.XPSNR, pair.参考, pair.对比)
         result.评测帧率 = primary.帧率
         result.原始首帧号 = If(metric = 指标类型.XPSNR, pair.参考首帧, pair.对比首帧)
-        result.评测起始秒数 = If(primary.仅元数据, pair.起点, primary.相对时间(result.原始首帧号)) / 1000000.0
+        result.评测起始秒数 = If(pair.同步, primary.相对时间(result.原始首帧号), pair.起点) / 1000000.0
         If 抽样项目.Contains(metric) AndAlso Not primary.图片 Then
             job.上限 = Double.Parse(阈值框(metric).Text, CultureInfo.InvariantCulture)
             If job.抽样 AndAlso Not pair.同步 Then result.错误信息 = "无法对齐抽样帧，请检查帧率和时间戳，或将 2SE 上限设为 0"
@@ -1296,22 +1301,20 @@ Public Class Form_v6_集成工具_质量评测
                                      stage As String, cells As List(Of (项 As UltraDetailListView.ListItem, 指标 As 指标类型))) As Task(Of 评测时间轴)
         token.ThrowIfCancellationRequested()
         Dim rate = 解析帧率值(info.帧率)
-        If Not scan Then
-            Return New 评测时间轴(file, rate) With {.可抽样 = False, .时长 = If(info.时长 > 0, info.时长, Long.MaxValue)}
-        End If
+        Dim index = 时间轴缓存.FindIndex(Function(c) String.Equals(c.轴.路径, file, StringComparison.OrdinalIgnoreCase))
+        If Not scan AndAlso index < 0 Then Return 评测时间轴.连续评测(file, rate, info.时长, Nothing)
         Dim source As New FileInfo(file)
         Dim length = source.Length, modified = source.LastWriteTimeUtc
-        Dim index = 时间轴缓存.FindIndex(Function(c) String.Equals(c.轴.路径, file, StringComparison.OrdinalIgnoreCase))
         If index >= 0 Then
             Dim cached = 时间轴缓存(index)
             时间轴缓存.RemoveAt(index)
             If cached.长度 = length AndAlso cached.修改时间 = modified AndAlso cached.探测器 = probe AndAlso cached.轴.帧率.Equals(rate) Then
                 时间轴缓存.Add(cached)
                 追加评测记录($"复用{stage}时间轴：{file}，{cached.轴.数量} 个视频包")
-                Return cached.轴
+                Return If(scan, cached.轴, 评测时间轴.连续评测(file, rate, info.时长, cached.轴))
             End If
         End If
-
+        If Not scan Then Return 评测时间轴.连续评测(file, rate, info.时长, Nothing)
         Dim active = True, lastText = ""
         Dim update As Action(Of Long) =
             Sub(position)
@@ -1345,17 +1348,14 @@ Public Class Form_v6_集成工具_质量评测
         Return axis
     End Function
 
-    Private Async Function 探测切点Async(axis As 评测时间轴, offset As Long, stamp As Long, token As CancellationToken) As Task
-        ' 只读切点附近的 GOP，不为自动掐头去尾建立整片索引。
-        Dim time = ((offset + stamp) / 1000000.0).ToString("0.######", CultureInfo.InvariantCulture)
-        Dim result = Await 运行FFprobeAsync($"-v error -select_streams v:0 -read_intervals {time}%+15 -show_entries packet=pts_time,flags -of compact=p=0:nk=1 {引用参数(axis.路径)}", token)
-        If result.ExitCode <> 0 Then Return
-        For Each line In result.Output.Split(ChrW(10))
-            Dim fields = line.Split("|"c)
-            Dim seconds As Double
-            If fields.Length < 2 OrElse Not fields(1).Contains("K"c) OrElse Not Double.TryParse(fields(0), NumberStyles.Float, CultureInfo.InvariantCulture, seconds) Then Continue For
-            axis.添加切点关键帧(CLng(seconds * 1000000) - offset)
-        Next
+    Private Async Function 探测切点Async(axis As 评测时间轴, offset As Long, stamp As Long, probe As String, token As CancellationToken) As Task
+        Try
+            If Await axis.补查切点Async(probe, offset, stamp, token) Then Return
+        Catch ex As Exception When Not TypeOf ex Is OperationCanceledException
+            追加评测记录($"{axis.路径}：{ex.Message}")
+        End Try
+        token.ThrowIfCancellationRequested()
+        追加评测记录($"{axis.路径}：无法确认关键帧组边界，沿用预定切点 {stamp / 1000000.0} 秒。")
     End Function
 
     Private Async Function 评测候选Async(reference As String, info As 视频流信息, items As List(Of UltraDetailListView.ListItem),
@@ -1369,9 +1369,10 @@ Public Class Form_v6_集成工具_质量评测
             Next
         Next
         If pending.Count = 0 Then Return
-        Dim scan = 是图片扩展名(reference) OrElse pending.Any(Function(c) 抽样项目.Contains(c.指标) AndAlso
-            Double.Parse(阈值框(c.指标).Text, CultureInfo.InvariantCulture) > 0)
-        If Not scan Then 追加评测记录("常规连续评测：不扫描逐包索引，码率使用视频流标称值。")
+        Dim sampling = metrics.Where(Function(m) 抽样项目.Contains(m) AndAlso
+            Double.Parse(阈值框(m).Text, CultureInfo.InvariantCulture) > 0).ToHashSet()
+        Dim scan = 是图片扩展名(reference) OrElse pending.Any(Function(c) sampling.Contains(c.指标))
+        If Not scan Then 追加评测记录("常规连续评测：不新建逐包索引。")
         Dim src = Await 读取时间轴Async(reference, info, scan, probe, token, "原片", pending)
         For Each cell In pending
             设置指标文本(cell.项, cell.指标, "等待")
@@ -1389,8 +1390,9 @@ Public Class Form_v6_集成工具_质量评测
                 Dim sameFile = String.Equals(Path.GetFullPath(reference), Path.GetFullPath(data.文件路径), StringComparison.OrdinalIgnoreCase)
                 Dim other = If(sameFile, info, Await 获取视频流信息Async(data.文件路径, token))
                 Dim cells = pending.Where(Function(c) c.项 Is item).ToList()
-                If Not scan AndAlso 是图片扩展名(data.文件路径) Then Throw New InvalidDataException("图片与视频不能共用评测区间")
-                Dim dst = If(sameFile, src, Await 读取时间轴Async(data.文件路径, other, scan, probe, token, "对比", cells))
+                Dim scanFile = src.图片 OrElse cells.Any(Function(c) sampling.Contains(c.指标))
+                If Not scanFile AndAlso 是图片扩展名(data.文件路径) Then Throw New InvalidDataException("图片与视频不能共用评测区间")
+                Dim dst = If(sameFile, src, Await 读取时间轴Async(data.文件路径, other, scanFile, probe, token, "对比", cells))
                 For Each cell In cells
                     设置指标文本(item, cell.指标, "已就绪")
                 Next
@@ -1411,34 +1413,40 @@ Public Class Form_v6_集成工具_质量评测
         If MTB_片尾时间戳.Text.Trim() <> "" Then last = CLng(Decimal.Ceiling(解析秒数(MTB_片尾时间戳.Text) * 1000000D))
         Dim axes = pairs.Select(Function(p) p.对比).Prepend(src).Distinct().ToArray()
         Dim autoTrim = MCB_掐头去尾.Checked AndAlso src.时长 <> Long.MaxValue AndAlso src.时长 >= 1800000000L
-        If Not scan AndAlso autoTrim Then
+        If autoTrim AndAlso (Not first.HasValue OrElse Not last.HasValue) Then
             For Each axis In axes
                 Dim offset = If(axis Is src, info.开头, pairs.First(Function(p) p.对比 Is axis).对比信息.开头)
-                If Not first.HasValue Then Await 探测切点Async(axis, offset, 300000000L, token)
-                If Not last.HasValue Then Await 探测切点Async(axis, offset, src.时长 - 300000000L, token)
+                If Not first.HasValue Then Await 探测切点Async(axis, offset, 300000000L, probe, token)
+                If Not last.HasValue Then Await 探测切点Async(axis, offset, src.时长 - 300000000L, probe, token)
             Next
         End If
         Dim bounds = 评测时间轴.公共区间(axes, first, last, autoTrim)
         Dim start = If(scan, src.下界(bounds.StartUs), src.估算帧号(bounds.StartUs))
         Dim count = If(scan, src.下界(bounds.EndUs) - start, Math.Max(0, src.估算帧号(bounds.EndUs) - start))
-        Dim trim = MCB_去极值.Checked AndAlso Not src.图片 AndAlso src.时长 <> Long.MaxValue AndAlso src.时长 >= 600000000L
+        Dim trim = 应剔除异常帧(MCB_去极值.Checked, src.图片, src.时长)
         Dim seed = Random.Shared.Next()
         Dim plan As 分层帧表 = Nothing
         Dim goal = If(抽样项目.Contains(指标类型.VMAF), Double.Parse(阈值框(指标类型.VMAF).Text, CultureInfo.InvariantCulture), 0.1)
         Dim endText = If(bounds.EndUs = Long.MaxValue, "EOF", (bounds.EndUs / 1000000.0).ToString(CultureInfo.InvariantCulture))
-        追加评测记录($"有效区间 [{bounds.StartUs / 1000000.0}, {endText}) 秒，剔除极值：{If(trim, "是", "否")}")
+        追加评测记录($"有效区间 [{bounds.StartUs / 1000000.0}, {endText}) 秒，{MCB_去极值.Text}：{If(trim, "是", "否")}")
         If scan Then 追加评测记录($"{count} 帧，随机种子={seed}")
         For Each pair In pairs
             Dim item = 列表项(pair), data = 获取项数据(item)
             pair.参考首帧 = start
             pair.起点 = bounds.StartUs
-            pair.对比首帧 = If(scan, pair.对比.下界(bounds.StartUs), pair.对比.估算帧号(bounds.StartUs))
+            pair.对比首帧 = If(pair.对比.仅元数据, pair.对比.估算帧号(bounds.StartUs), pair.对比.下界(bounds.StartUs))
             pair.帧数 = count
             pair.终点 = bounds.EndUs
             pair.截尾 = trim
             pair.同步 = scan AndAlso 可按帧配对(pair)
             data.状态 = "处理中"
-            data.体积或码率 = If(src.图片, 大小文本(New FileInfo(data.文件路径).Length, True), 大小文本(If(scan, pair.对比.码率(bounds.StartUs, bounds.EndUs), pair.对比信息.码率), False))
+            If src.图片 Then
+                data.体积或码率 = 大小文本(New FileInfo(data.文件路径).Length, True)
+            Else
+                ' 原始视频包只按公共区间统计一次。评分输出包、跨组重读和邻帧均不计入。
+                Dim rate = pair.对比.码率(bounds.StartUs, bounds.EndUs)
+                data.体积或码率 = 大小文本(If(Double.IsFinite(rate), rate, pair.对比信息.码率), False)
+            End If
             item.SubItems(码率列).Text = data.体积或码率
             For Each metric In metrics
                 If Not overwrite AndAlso 指标已有成绩(data, metric) Then Continue For
@@ -1456,7 +1464,7 @@ Public Class Form_v6_集成工具_质量评测
         Dim progress As New Progress(Of 评分项)(Sub(job)
                                                  If IsDisposed OrElse token.IsCancellationRequested OrElse 取消令牌源 Is Nothing OrElse 取消令牌源.Token <> token Then Return
                                                  反映进度(列表项(job.文件), job)
-                                                 If job.结果.成功 Then 安排同步评测设置()
+                                                 If Not job.待处理 Then 安排同步评测设置()
                                                  If Environment.TickCount64 - lastRefresh < 150 Then Return
                                                  lastRefresh = Environment.TickCount64
                                                  刷新列表项显示()
@@ -1793,6 +1801,7 @@ Public Class Form_v6_集成工具_质量评测
         If result.成功 Then Return 成绩文本(result.汇总值, result.误差)
         If If(result.错误信息, "").Contains("对齐") Then Return "对齐失败"
         If result.错误信息 = "已取消" Then Return "已取消"
+        If result.错误信息 = 坏帧过多提示 Then Return 坏帧过多提示
         If metric = 指标类型.VMAF Then
             If String.Equals(result.错误信息, Vmaf非Hdr源错误, StringComparison.Ordinal) Then Return "非HDR"
             If Not 用于日志 AndAlso String.Equals(result.错误信息, Vmaf奇数边错误, StringComparison.Ordinal) Then Return "ERROR"
@@ -1802,6 +1811,14 @@ Public Class Form_v6_集成工具_质量评测
 
     Private Shared Function 格式化指标记录(metric As 指标类型, result As 指标结果数据, Optional fallback As String = "未评测") As String
         If result IsNot Nothing AndAlso Not result.成功 AndAlso Not String.IsNullOrWhiteSpace(result.错误信息) Then
+            If result.错误信息 = 坏帧过多提示 Then
+                If Not result.坏帧占比.HasValue Then Return 坏帧过多提示
+                Dim percent = (result.坏帧占比.Value * 100).ToString("0.#####", CultureInfo.InvariantCulture)
+                Dim rate = If(percent = "30", "超过 30% 且不足 30.00001%", percent & "%")
+                Dim mode = If(result.抽样, $"，抽样估计 {result.已处理帧数}/{result.总帧数} 帧",
+                              If(result.帧间隔 > 1, $"，SubSample {result.帧间隔}", ""))
+                Return $"{坏帧过多提示}（坏帧占比 {rate}{mode}）"
+            End If
             Return $"{获取指标文本(metric, result, "失败", 用于日志:=True)}，{result.错误信息}"
         End If
         Dim text = 获取指标文本(metric, result, fallback, 用于日志:=True)
