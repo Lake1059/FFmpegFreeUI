@@ -97,6 +97,7 @@ Partial Class Form_v6_起始页面
         Panel1.BackColor = Color.Transparent
         Panel1.BackColor1 = Color.Transparent
         Panel1.BorderSize = 0
+        Panel1.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         Panel1.Controls.Add(MCB_清理内存)
         Panel1.Controls.Add(HCL_作者信息)
         Panel1.Dock = DockStyle.Right
@@ -206,6 +207,7 @@ Partial Class Form_v6_起始页面
         ModernPanel5.BackColor1 = Color.Empty
         ModernPanel5.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         ModernPanel5.BorderSize = 0
+        ModernPanel5.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel5.Controls.Add(MarkDownViewer2)
         ModernPanel5.Controls.Add(HCL_3F生态合集)
         ModernPanel5.Controls.Add(ModernPanel9)
@@ -262,6 +264,7 @@ Partial Class Form_v6_起始页面
         ModernPanel9.AutoSize = True
         ModernPanel9.BackColor1 = Color.Empty
         ModernPanel9.BorderSize = 0
+        ModernPanel9.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel9.Controls.Add(MB_更新器更新)
         ModernPanel9.Controls.Add(MB_软件本体更新)
         ModernPanel9.Controls.Add(HCL_软件更新)
@@ -327,6 +330,7 @@ Partial Class Form_v6_起始页面
         ' 
         ModernPanel8.BackColor1 = Color.Empty
         ModernPanel8.BorderSize = 0
+        ModernPanel8.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel8.Controls.Add(JustEmptyControl2)
         ModernPanel8.Dock = DockStyle.Right
         ModernPanel8.Location = New Point(618, 106)
@@ -349,6 +353,7 @@ Partial Class Form_v6_起始页面
         ' 
         ModernPanel7.BackColor1 = Color.Empty
         ModernPanel7.BorderSize = 0
+        ModernPanel7.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel7.Controls.Add(JustEmptyControl1)
         ModernPanel7.Dock = DockStyle.Left
         ModernPanel7.Location = New Point(305, 106)
@@ -371,6 +376,7 @@ Partial Class Form_v6_起始页面
         ' 
         ModernPanel4.BackColor1 = Color.Empty
         ModernPanel4.BorderSize = 0
+        ModernPanel4.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel4.Controls.Add(MarkDownViewer1)
         ModernPanel4.Controls.Add(HCL_链接和文档)
         ModernPanel4.Dock = DockStyle.Left
@@ -421,6 +427,7 @@ Partial Class Form_v6_起始页面
         MP_动态栏.BackColor1 = Color.Empty
         MP_动态栏.BorderColor = Color.FromArgb(CByte(80), CByte(220), CByte(220), CByte(220))
         MP_动态栏.BorderSize = 0
+        MP_动态栏.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         MP_动态栏.Controls.Add(MarkDownViewer3)
         MP_动态栏.Controls.Add(HCL_动态剧场)
         MP_动态栏.Dock = DockStyle.Right
@@ -475,6 +482,7 @@ Partial Class Form_v6_起始页面
         ' 
         ModernPanel6.BackColor1 = Color.Empty
         ModernPanel6.BorderSize = 0
+        ModernPanel6.TransparentRenderMode = LakeUI.ModernPanel.TransparentRenderModeEnum.SkipWhenFullyTransparent
         ModernPanel6.Controls.Add(JustEmptyControl4)
         ModernPanel6.Dock = DockStyle.Top
         ModernPanel6.Location = New Point(5, 95)
