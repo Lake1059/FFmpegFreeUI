@@ -285,8 +285,6 @@ Public Class 设置_v6
     End Sub
 
     Public Shared Sub 初始化界面外观()
-        应用图形性能设置()
-        应用HDR设置()
         界面主题_v6.初始化()
         界面主题_v6.应用窗口圆角设置()
         LakeUI.MessageDialogOptions.BackdropTintColor = Color.FromArgb(120, 0, 0, 0)
@@ -349,6 +347,7 @@ Public Class 设置_v6
     Public Shared Sub 设置SP毛玻璃背景来源(index As Integer)
         If Not SP_UnLock Then Return
         实例对象.SP_毛玻璃背景来源 = index
+        If 实例对象.SP_毛玻璃模式 <= 0 Then Return
         Select Case index
             Case 0
                 FormMain_v6.ThisIsYourWindow1.BackdropMode = LakeUI.ThisIsYourWindow.BackdropModeEnum.Image
@@ -458,6 +457,9 @@ Public Class 设置_v6
     Friend Shared Sub 启动时选择图形后端()
         Dim 后端 = If(实例对象.图形DX版本 = 1, LakeUI.RenderBackend.Direct3D12, LakeUI.RenderBackend.Direct3D11)
         LakeUI.GlobalOptions.SetRenderBackendAsync(后端).GetAwaiter().GetResult()
+        ' 主窗体 Load 前可能已经提交控件首帧，避免先按默认质量分配一套资源。
+        应用图形性能设置()
+        应用HDR设置()
     End Sub
 
     Public Shared Sub 启动时加载设置()
@@ -555,7 +557,13 @@ Public Class 设置_v6
         Form_v6_设置_个性化.MCB_边框宽度.SelectedIndex = 实例对象.SP_边框宽度
         设置组合框选中索引(Form_v6_设置_个性化.MCB_标题栏分割线, If(实例对象.SP_标题栏分割线 > 0, 1, 0))
         Form_v6_设置_个性化.MCB_毛玻璃模式.SelectedIndex = 实例对象.SP_毛玻璃模式
-        Form_v6_设置_个性化.MCB_背景来源.SelectedIndex = 实例对象.SP_毛玻璃背景来源
+        ' 同步选中项会触发背景加载；索引未变时才需要显式应用。
+        Dim 来源 = 实例对象.SP_毛玻璃背景来源
+        If Form_v6_设置_个性化.MCB_背景来源.SelectedIndex = 来源 Then
+            设置SP毛玻璃背景来源(来源)
+        Else
+            Form_v6_设置_个性化.MCB_背景来源.SelectedIndex = 来源
+        End If
         Form_v6_设置_个性化.MCB_噪点颗粒.SelectedIndex = 实例对象.SP_毛玻璃噪点颗粒
     End Sub
 

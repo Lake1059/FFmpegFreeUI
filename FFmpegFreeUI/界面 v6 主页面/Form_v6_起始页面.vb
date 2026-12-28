@@ -68,7 +68,7 @@ Public Class Form_v6_起始页面
 
     Friend Const 动态剧场Markdown As String = "
 #### 2026/12/28   v6.6.17
-再见 2026！作为今年的最后一个更新也有非常值得一看的内容：由社区提供的更好的质量评测已实装，现在你能根据自己的情况选择更加合适的评测方案；重做了部分设置交互，在性能监控页的处理器视图中有一个隐藏操作，另外 LakeUI 也重新调整了状态面板控件的呈现。让我们共同期待 2028 年的船新内容！
+再见 2026！作为今年的最后一个更新也有非常值得一看的内容：由社区提供的更好的质量评测已实装，现在你能根据自己的情况选择更加合适的评测方案；重做了部分设置交互，在性能监控页的处理器视图中有一个隐藏操作，另外 LakeUI 也重新调整了状态面板控件的呈现。让我们共同期待 2027 年的船新内容！
 -----
 #### 2026/12/25   [全新官网](https://ffmpegfreeui.top/) 现已上线
 大肥鱼累计吃掉了3亿token喵~
@@ -133,7 +133,7 @@ LakeUI 现在拥有全局界面缩放功能，可以像主流游戏引擎和 Web
             Case 3
                 CleanupD2DResources(D3DCacheCleanupLevel.ReleaseAllCaches, Me)
             Case 4
-                CleanupD2DResources(D3DCacheCleanupLevel.ReleaseEverything, Me)
+                CleanupD2DResources(D3DCacheCleanupLevel.ReleaseRenderTargets, invalidateAfterCleanup:=True)
         End Select
         MCB_清理内存.SelectedIndex = -1
     End Sub
