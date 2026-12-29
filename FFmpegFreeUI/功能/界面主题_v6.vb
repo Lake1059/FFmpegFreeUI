@@ -78,6 +78,13 @@ Public Module 界面主题_v6
         Return If(_当前浅色, 转换为浅色(original, "ForeColor", Nothing, 最低对比度), original)
     End Function
 
+    ' 常驻窗口的 Load、ControlAdded 和主题切换会同步颜色。重新显示时不强制失效整棵控件树。
+    Friend Sub 确保窗体主题已挂接(form As Form)
+        If form Is Nothing OrElse form.IsDisposed Then Return
+        If Not _已初始化 Then 刷新主题(True)
+        应用控件树(form, False)
+    End Sub
+
     Public Sub 应用当前主题到窗体(form As Form)
         If form Is Nothing OrElse form.IsDisposed Then Return
         If Not _已初始化 Then 刷新主题(True)
